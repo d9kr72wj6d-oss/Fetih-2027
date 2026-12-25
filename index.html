@@ -101,6 +101,35 @@ header.show{display:flex}
 .splash-sub{color:#f7e8cf;font-size:clamp(14px,2.5vw,16.5px);line-height:1.68;max-width:500px}
 .enter-btn{font-size:18px;padding:15px 38px}
 
+/* Sade Ana Sayfa (Hub) */
+.hub-wrap{
+  max-width:680px;width:100%;margin:auto;
+  display:flex;flex-direction:column;gap:16px;text-align:center;padding:16px 0
+}
+.hub-hero{
+  background:linear-gradient(165deg,rgba(46,16,14,.92),rgba(17,9,8,.96));
+  border:2px solid var(--gold);border-radius:24px;padding:28px 20px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  box-shadow:0 20px 55px rgba(0,0,0,.6)
+}
+.hub-play-btn{
+  font-size:20px;padding:16px 44px;border-radius:16px;width:min(340px,100%)
+}
+.hub-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px
+}
+@media(max-width:480px){.hub-grid{grid-template-columns:1fr}}
+.hub-tile{
+  background:linear-gradient(160deg,#2d1713,#160b09);
+  border:1.5px solid var(--line);border-radius:18px;padding:18px 16px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;color:var(--ink);font-weight:900;font-size:16px;
+  transition:transform .12s ease,border-color .15s ease
+}
+.hub-tile:hover{border-color:var(--gold2);transform:translateY(-2px)}
+.hub-tile:active{transform:scale(.97)}
+.hub-tile span.sub{font-size:12px;font-weight:600;color:var(--muted)}
+
 .wrap{max-width:1440px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .mode-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
@@ -185,9 +214,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <header id="topBar">
   <div class="brand"><span class="logo-mark">FETİH 2027</span></div>
   <div class="nav-btns">
+    <button class="btn ghost sm" id="hubNavBtn" type="button">Ana Sayfa</button>
     <button class="btn ghost sm" id="gameNavBtn" type="button">Harita</button>
     <button class="btn ghost sm" id="palaceNavBtn" type="button">Saray</button>
-    <button class="btn ghost sm" id="armyNavBtn" type="button">Ordu</button>
     <button class="btn ghost sm" id="shopNavBtn" type="button">Market</button>
     <button class="btn ghost sm" id="menuDrawerBtn" type="button" aria-label="Menü">☰</button>
   </div>
@@ -202,7 +231,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
     <span>Hücum / Savaş Sesi</span>
     <button class="btn ghost sm" id="sfxBtn" type="button">Açık</button>
   </div>
-  <button class="btn ghost sm" id="setupNavBtn" type="button">Mod &amp; Divan Ayarları</button>
+  <button class="btn ghost sm" id="drawerHubBtn" type="button">Ana Sayfa</button>
+  <button class="btn ghost sm" id="setupNavBtn" type="button">Divan Ayarları</button>
+  <button class="btn ghost sm" id="armyNavBtn" type="button">Ordu</button>
   <button class="btn ghost sm" id="invNavBtn" type="button">Envanter</button>
   <button class="btn ghost sm" id="lbNavBtn" type="button">En İyi Padişahlar</button>
   <button class="btn crimson sm" id="drawerFinishBtn" type="button">Seferi Bitir</button>
@@ -221,9 +252,30 @@ svg#riskSvg{width:100%;height:100%;display:block}
   </div>
 </section>
 
+<section id="hubView" class="view">
+  <div class="hub-wrap">
+    <div class="hub-hero">
+      <span class="event-chip" id="hubEventChip">Haftalık Etkinlik</span>
+      <h1 class="splash-title" style="font-size:clamp(32px,7vw,48px);animation:none;">FETİH 2027</h1>
+      <p class="muted">Sefer modunu seçmek için başla, ya da doğrudan saray ve ordunu yönet.</p>
+      <button class="btn hub-play-btn" id="hubPlayBtn" type="button">OYNA / FETİH ET</button>
+    </div>
+    <div class="hub-grid">
+      <button class="hub-tile" id="hubPalaceBtn" type="button">Saray<span class="sub">Havuz, burç ve çini</span></button>
+      <button class="hub-tile" id="hubArmyBtn" type="button">Ordu<span class="sub">Asker yerleştir</span></button>
+      <button class="hub-tile" id="hubInvBtn" type="button">Envanter<span class="sub">Kuşanılan donanım</span></button>
+      <button class="hub-tile" id="hubShopBtn" type="button">Market<span class="sub">Süvari ve teçhizat</span></button>
+      <button class="hub-tile" id="hubLbBtn" type="button" style="grid-column:1 / -1;">Sıralama<span class="sub">En iyi padişahlar</span></button>
+    </div>
+  </div>
+</section>
+
 <section id="setupView" class="view">
   <div class="wrap">
-    <h2>Fetih 2027 — Mod, Komutan &amp; Saray Ayarları</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <h2>Divan Ayarları</h2>
+      <button class="btn ghost sm" id="setupBackHubBtn" type="button">Ana Sayfa</button>
+    </div>
     <div class="panel">
       <strong>Savaş Modu Seç</strong>
       <div class="mode-cards">
@@ -328,7 +380,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <div><h1>Saray Özelleştirme</h1><p class="muted" id="palaceSummary"></p></div>
-      <button class="btn ghost sm" id="palaceBackBtn" type="button">Haritaya Dön</button>
+      <button class="btn ghost sm" id="palaceBackBtn" type="button">Ana Sayfa</button>
     </div>
     <div class="panel" id="palacePreviewWrap" style="display:flex;flex-direction:column;gap:10px;align-items:center;"></div>
     <div id="palaceGrid" class="palace-grid"></div>
@@ -339,7 +391,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <div><h1>Ordu Yönetimi</h1><p class="muted" id="armySummary"></p></div>
-      <button class="btn ghost sm" id="armyBackBtn" type="button">Haritaya Dön</button>
+      <button class="btn ghost sm" id="armyBackBtn" type="button">Ana Sayfa</button>
     </div>
     <div id="armyGrid" class="army-grid"></div>
   </div>
@@ -349,7 +401,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <div><h1>Envanter</h1><p class="muted" id="invSummary"></p></div>
-      <button class="btn ghost sm" id="invBackBtn" type="button">Haritaya Dön</button>
+      <button class="btn ghost sm" id="invBackBtn" type="button">Ana Sayfa</button>
     </div>
     <div id="invStage" class="panel"></div>
   </div>
@@ -359,7 +411,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <div><h1>Osmanlı Marketi</h1><p class="muted" id="shopSummary"></p></div>
-      <button class="btn ghost sm" id="shopBackBtn" type="button">Haritaya Dön</button>
+      <button class="btn ghost sm" id="shopBackBtn" type="button">Ana Sayfa</button>
     </div>
     <div id="shopGrid" class="shop-grid"></div>
   </div>
@@ -367,7 +419,10 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
 <section id="lbView" class="view">
   <div class="wrap">
-    <h1>EN İYİ PADİŞAHLAR</h1>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1>EN İYİ PADİŞAHLAR</h1>
+      <button class="btn ghost sm" id="lbBackBtn" type="button">Ana Sayfa</button>
+    </div>
     <div class="panel">
       <table class="lb-table">
         <thead><tr><th>#</th><th>Komutan</th><th>Devlet</th><th>Ülke</th><th>Akçe</th><th>Saray</th><th>Fetih</th></tr></thead>
@@ -410,7 +465,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
 <script>
 (function(){
-  var STORAGE_KEY = 'fetih_2027_palaces_v11';
+  var STORAGE_KEY = 'fetih_2027_palaces_v12';
   var memStore = {};
   var COLORS = ['#dc2626','#2563eb','#059669','#9333ea'];
   var uidCounter = 1;
@@ -653,13 +708,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
     }catch(e){}
   }
 
-  function playRifleSalvo(){
-    playNoiseBurst(0.11,1600,0.2,0);
-    playNoiseBurst(0.12,1450,0.18,0.09);
-  }
-  function playCannonBoom(){
-    playNoiseBurst(0.42,160,0.34,0);
-  }
+  function playRifleSalvo(){playNoiseBurst(0.11,1600,0.2,0);playNoiseBurst(0.12,1450,0.18,0.09);}
+  function playCannonBoom(){playNoiseBurst(0.42,160,0.34,0);}
   function playConquestFanfare(){
     playCannonBoom();
     playChoirShout(146.83,0.48,0.04);
@@ -693,16 +743,13 @@ svg#riskSvg{width:100%;height:100%;display:block}
         flt.type='lowpass';flt.frequency.setValueAtTime(1600,t);
         g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(0.055,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+0.22);
         o.connect(flt);flt.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.23);
-
         if(step%2===0){
           var b=ctx.createOscillator(),bg=ctx.createGain();
           b.type='sine';b.frequency.setValueAtTime(bass[(step/2)%bass.length],t);
           bg.gain.setValueAtTime(0.09,t);bg.gain.exponentialRampToValueAtTime(0.001,t+0.34);
           b.connect(bg);bg.connect(ctx.destination);b.start(t);b.stop(t+0.35);
         }
-        if(step%4===0){
-          playNoiseBurst(0.06,2400,0.04,0);
-        }
+        if(step%4===0)playNoiseBurst(0.06,2400,0.04,0);
         mehterStep++;
       }catch(e){}
     };
@@ -1140,8 +1187,22 @@ svg#riskSvg{width:100%;height:100%;display:block}
     advanceTurn();
   }
 
+  function ensurePlayerContext(){
+    if(!players.length){
+      loadDraftFromDB(0);
+      var d=slotDrafts[0];
+      players=[{
+        key:(d.ruler||'oyuncu 1').toLowerCase(),ruler:d.ruler,name:d.empire,flag:d.flag,
+        gold:d.gold,morale:d.morale,conquests:0,pool:5,defeated:false,
+        inv:(d.inv||[]).slice(),eq:JSON.parse(JSON.stringify(d.eq||{})),
+        palaceOwned:(d.palaceOwned||[]).slice(),palace:JSON.parse(JSON.stringify(d.palace||{})),
+        color:COLORS[0],isAI:false
+      }];
+    }
+  }
+
   function openPalaceView(){
-    if(!players.length)startCampaign();
+    ensurePlayerContext();
     var p=players[turn],fl=getFlagObj(p.flag);
     byId('palaceSummary').textContent=p.ruler+' • '+fl.emoji+' '+fl.name+' Sarayı • Akçe: '+p.gold;
     var wrap=byId('palacePreviewWrap');wrap.innerHTML='';wrap.appendChild(buildPalaceEl(p,true));
@@ -1169,17 +1230,17 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
 
   function openArmyView(){
-    if(!players.length)startCampaign();
+    ensurePlayerContext();
     var p=players[turn],owned=[];byId('armySummary').textContent=p.ruler+' • Havuz: '+p.pool+' • Sahada: '+totalDeployed(turn);
     for(var i=0;i<districts.length;i++)if(districts[i].owner===turn)owned.push({d:districts[i],i:i});
     var h='';for(var k=0;k<owned.length;k++){var it=owned[k];h+='<div class="card-box"><strong>'+esc(it.d.name)+'</strong><span class="muted">Asker: '+it.d.troops+'</span><button class="btn sm" data-idx="'+it.i+'">Havuzdan +1 Koy</button></div>';}
-    byId('armyGrid').innerHTML=h||'<div class="card-box"><strong>Henüz bölgen yok.</strong><span class="muted">Haritaya dönüp başlangıç bölgeni seçebilirsin.</span></div>';
+    byId('armyGrid').innerHTML=h||'<div class="card-box"><strong>Henüz bölgen yok.</strong><span class="muted">OYNA / FETİH ET ile sefere başla.</span></div>';
     var bs=byId('armyGrid').querySelectorAll('button[data-idx]');for(var m=0;m<bs.length;m++)(function(b){b.addEventListener('click',function(){var idx=+b.getAttribute('data-idx');if(p.pool<=0)return;p.pool-=1;districts[idx].troops+=1;saveProfile(p);playRifleSalvo();openArmyView();});})(bs[m]);
     showView('armyView');
   }
 
   function openInvView(){
-    if(!players.length)startCampaign();
+    ensurePlayerContext();
     var p=players[turn],eq=p.eq||{};byId('invSummary').textContent=p.ruler+' • Kuşanılan Donanım';
     var slots=[['mount','Süvari'],['weapon','Silah'],['armor','Zırh'],['crown','Kavuk'],['pet','Evcil']];
     var sHtml='<div class="slot-row">';for(var i=0;i<slots.length;i++)sHtml+='<div class="slot-pill"><strong>'+slots[i][1]+'</strong><div class="muted">'+(eq[slots[i][0]]||'Boş')+'</div></div>';sHtml+='</div>';
@@ -1189,7 +1250,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
 
   function openShopView(){
-    if(!players.length)startCampaign();
+    ensurePlayerContext();
     var p=players[turn],eq=p.eq||{};byId('shopSummary').textContent=p.ruler+' • Akçe: '+p.gold;
     var h='';for(var i=0;i<SHOP_ITEMS.length;i++){var it=SHOP_ITEMS[i],owned=p.inv.indexOf(it.id)!==-1,eqd=eq[it.slot]===it.id;h+='<div class="card-box"><strong>'+esc(it.name)+'</strong><span class="muted">'+esc(it.desc)+'</span><strong>'+it.price+' Akçe</strong><button class="btn sm" data-id="'+it.id+'">'+(eqd?'Kuşanıldı':(owned?'Kuşan':'Satın Al'))+'</button></div>';}
     byId('shopGrid').innerHTML=h;
@@ -1249,16 +1310,35 @@ svg#riskSvg{width:100%;height:100%;display:block}
     },{passive:true});
   }
 
+  document.addEventListener('pointerdown',function(ev){
+    var drawer=byId('menuDrawer'),btn=byId('menuDrawerBtn');
+    if(!drawer||!drawer.classList.contains('open'))return;
+    if(drawer.contains(ev.target)||(btn&&btn.contains(ev.target)))return;
+    closeDrawer();
+  },true);
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeDrawer();});
+
   function initUI(){
     try{
       byId('splashEventChip').textContent=activeEvent.title+' • '+activeEvent.desc;
+      byId('hubEventChip').textContent=activeEvent.title;
       byId('sidebarEvent').innerHTML='<strong>'+esc(activeEvent.title)+'</strong><div>'+esc(activeEvent.desc)+'</div>';
       spawnEmbers();
 
-      byId('enterGameBtn').onclick=function(){byId('topBar').classList.add('show');renderSetupCards(false);showView('setupView');};
-      byId('menuDrawerBtn').onclick=toggleDrawer;
+      byId('enterGameBtn').onclick=function(){byId('topBar').classList.add('show');showView('hubView');};
+      byId('hubPlayBtn').onclick=function(){renderSetupCards(false);showView('setupView');};
+      byId('hubPalaceBtn').onclick=openPalaceView;
+      byId('hubArmyBtn').onclick=openArmyView;
+      byId('hubInvBtn').onclick=openInvView;
+      byId('hubShopBtn').onclick=openShopView;
+      byId('hubLbBtn').onclick=openLeaderboard;
+
+      byId('menuDrawerBtn').onclick=function(ev){ev.stopPropagation();toggleDrawer();};
       byId('musicBtn').onclick=toggleMehter;
       byId('sfxBtn').onclick=toggleSfx;
+      byId('hubNavBtn').onclick=function(){showView('hubView');};
+      byId('drawerHubBtn').onclick=function(){showView('hubView');};
+      byId('setupBackHubBtn').onclick=function(){showView('hubView');};
       byId('setupNavBtn').onclick=function(){renderSetupCards(false);showView('setupView');};
       byId('gameNavBtn').onclick=function(){if(!players.length)startCampaign();else showView('gameView');};
       byId('palaceNavBtn').onclick=openPalaceView;
@@ -1275,10 +1355,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
       };
       byId('finishBtn').onclick=function(){openVictory('SEFER SONLANDIRILDI');};
       byId('drawerFinishBtn').onclick=function(){openVictory('SEFER SONLANDIRILDI');};
-      byId('palaceBackBtn').onclick=function(){showView('gameView');renderMap();};
-      byId('armyBackBtn').onclick=function(){showView('gameView');renderMap();};
-      byId('invBackBtn').onclick=function(){showView('gameView');renderMap();};
-      byId('shopBackBtn').onclick=function(){showView('gameView');renderMap();};
+      byId('palaceBackBtn').onclick=function(){showView('hubView');};
+      byId('armyBackBtn').onclick=function(){showView('hubView');};
+      byId('invBackBtn').onclick=function(){showView('hubView');};
+      byId('shopBackBtn').onclick=function(){showView('hubView');};
+      byId('lbBackBtn').onclick=function(){showView('hubView');};
       byId('endRestartBtn').onclick=startCampaign;
       byId('endSetupBtn').onclick=function(){byId('endOv').classList.remove('active');renderSetupCards(false);showView('setupView');};
       byId('endLbBtn').onclick=function(){byId('endOv').classList.remove('active');openLeaderboard();};
