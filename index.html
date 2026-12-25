@@ -20,13 +20,13 @@ body{
   display:flex;flex-direction:column
 }
 header{
-  display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  display:none;align-items:center;justify-content:space-between;gap:8px;
   padding:10px 14px;background:rgba(12,6,5,.96);border-bottom:2px solid var(--line);
   position:sticky;top:0;z-index:60
 }
 header.show{display:flex}
-.brand{display:flex;align-items:center;gap:8px;font-size:15px}
-.nav-btns{display:flex;gap:6px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
+.nav-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .btn{
   border:none;border-radius:12px;padding:10px 15px;font-weight:900;cursor:pointer;
   background:linear-gradient(135deg,#fef08a,#f59e0b 52%,#b45309);color:#170b05;font-size:13px;
@@ -34,11 +34,21 @@ header.show{display:flex}
 }
 .btn:hover{filter:brightness(1.08)}
 .btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn.sm{padding:7px 11px;font-size:12px;border-radius:9px}
 .btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .btn.crimson{background:linear-gradient(135deg,#ef4444,#7f1d1d);color:#fff}
 .muted{color:var(--muted);font-size:13px}
 .err-txt{color:#fca5a5;font-size:13px;font-weight:700;min-height:18px}
+
+.drawer{
+  position:fixed;top:56px;right:12px;width:min(320px,calc(100vw - 24px));
+  background:rgba(20,10,8,.98);border:2px solid var(--gold);border-radius:18px;
+  padding:14px;z-index:120;display:none;flex-direction:column;gap:10px;
+  box-shadow:0 24px 60px rgba(0,0,0,.8)
+}
+.drawer.open{display:flex}
+.drawer-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
 
 .view{display:none;flex:1;padding:14px;flex-direction:column;gap:14px}
 .view.active{display:flex;animation:viewIn .28s ease}
@@ -102,7 +112,7 @@ select,input{background:#0d0706;color:var(--ink);border:1px solid var(--line);bo
   background:#140908;position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center;
   box-shadow:0 8px 22px rgba(0,0,0,.45)
 }
-.palace-card.lg{width:min(340px,100%);height:208px;margin:0 auto}
+.palace-card.lg{width:min(360px,100%);height:220px;margin:0 auto}
 .palace-card svg{width:100%;height:100%;display:block}
 .palace-badge{
   position:absolute;bottom:0;left:0;right:0;background:rgba(10,6,5,.92);
@@ -142,7 +152,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .lb-table{width:100%;border-collapse:collapse}
 .lb-table th,.lb-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
 
-.overlay{position:fixed;inset:0;background:rgba(5,3,3,.92);display:none;align-items:center;justify-content:center;padding:14px;z-index:999}
+.overlay{position:fixed;inset:0;background:rgba(5,3,3,.94);display:none;align-items:center;justify-content:center;padding:14px;z-index:999}
 .overlay.active{display:flex}
 .modal{background:radial-gradient(circle at 50% 0%,rgba(185,28,28,.38),var(--card) 72%);border:2px solid var(--gold);border-radius:22px;padding:22px;max-width:580px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow-y:auto}
 .tactic-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -164,17 +174,28 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <header id="topBar">
   <div class="brand"><strong>Fetih 2027</strong><span class="muted" id="modeBadge">Sefer</span></div>
   <div class="nav-btns">
-    <button class="btn ghost sm" id="musicBtn" type="button">Mehter: Kapalı</button>
-    <button class="btn ghost sm" id="sfxBtn" type="button">Ses: Açık</button>
-    <button class="btn ghost sm" id="setupNavBtn" type="button">Mod &amp; Divan</button>
     <button class="btn ghost sm" id="gameNavBtn" type="button">Harita</button>
     <button class="btn ghost sm" id="palaceNavBtn" type="button">Saray</button>
     <button class="btn ghost sm" id="armyNavBtn" type="button">Ordu</button>
-    <button class="btn ghost sm" id="invNavBtn" type="button">Envanter</button>
     <button class="btn ghost sm" id="shopNavBtn" type="button">Market</button>
-    <button class="btn ghost sm" id="lbNavBtn" type="button">Sıralama</button>
+    <button class="btn ghost sm" id="menuDrawerBtn" type="button" aria-label="Menü">☰</button>
   </div>
 </header>
+
+<aside id="menuDrawer" class="drawer" aria-label="Ayarlar ve Menüler">
+  <div class="drawer-row">
+    <span>Fon Müziği (Mehter)</span>
+    <button class="btn ghost sm" id="musicBtn" type="button">Kapalı</button>
+  </div>
+  <div class="drawer-row">
+    <span>Silah / Top Efektleri</span>
+    <button class="btn ghost sm" id="sfxBtn" type="button">Açık</button>
+  </div>
+  <button class="btn ghost sm" id="setupNavBtn" type="button">Mod &amp; Divan Ayarları</button>
+  <button class="btn ghost sm" id="invNavBtn" type="button">Envanter</button>
+  <button class="btn ghost sm" id="lbNavBtn" type="button">En İyi Padişahlar</button>
+  <button class="btn crimson sm" id="drawerFinishBtn" type="button">Seferi Bitir</button>
+</aside>
 
 <section id="splashView" class="view active">
   <div class="splash-ring"></div>
@@ -183,7 +204,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <div class="splash-card">
     <span class="event-chip" id="splashEventChip">Haftalık Etkinlik: Altın Kervan Yolu</span>
     <h1 class="splash-title">FETİH 2027</h1>
-    <p class="splash-sub">Ülkene özel sarayı kur, akçelerle havuz ve süslü taşlarla donat, asker havuzunu yönet ve dünyayı fethet.</p>
+    <p class="splash-sub">Ülkene özel sarayı kur, akçelerle havuz, burç ve süslü taşlarla donat, asker havuzunu yönet ve dünyayı fethet.</p>
     <button id="enterGameBtn" class="btn enter-btn" type="button">DİVANA GİRİŞ YAP</button>
     <div id="splashErr" class="err-txt"></div>
   </div>
@@ -268,9 +289,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
       <div class="cam-controls">
         <button class="btn ghost sm" id="zoomInBtn" type="button">Z+</button>
         <button class="btn ghost sm" id="zoomOutBtn" type="button">Z-</button>
-        <button class="btn ghost sm" id="deployPoolBtn" type="button">+1 Asker (Havuz)</button>
-        <button class="btn ghost sm" id="caravanBtn" type="button">Kervan (+30)</button>
-        <button class="btn crimson sm" id="finishBtn" type="button">Seferi Bitir</button>
+        <button class="btn ghost sm" id="deployPoolBtn" type="button">+1 Asker</button>
+        <button class="btn ghost sm" id="caravanBtn" type="button">Kervan (+15)</button>
+        <button class="btn crimson sm" id="finishBtn" type="button">Bitir</button>
       </div>
     </div>
     <aside class="sidebar">
@@ -342,7 +363,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       <span id="qTime" style="color:var(--gold2);font-weight:900;font-size:18px;"></span>
     </div>
     <div class="tactic-row">
-      <button class="btn ghost sm" id="barrageBtn" type="button">Topçu Yaylımı (-30 Akçe • -1 Savunma)</button>
+      <button class="btn ghost sm" id="barrageBtn" type="button">Topçu Yaylımı (-25 Akçe • -1 Savunma)</button>
       <button class="btn ghost sm" id="scoutBtn" type="button">İstihbarat (İpucu)</button>
     </div>
     <h2 id="qText" class="q-text"></h2>
@@ -358,7 +379,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
     <div id="endSummary" class="muted"></div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
       <button class="btn" id="endRestartBtn" type="button">Yeni Sefer</button>
-      <button class="btn ghost" id="endCloseBtn" type="button">Kapat</button>
+      <button class="btn ghost" id="endSetupBtn" type="button">Divan Ayarları</button>
+      <button class="btn ghost" id="endLbBtn" type="button">Sıralama</button>
     </div>
   </div>
 </div>
@@ -367,15 +389,15 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
 <script>
 (function(){
-  var STORAGE_KEY = 'fetih_2027_palaces_v8';
+  var STORAGE_KEY = 'fetih_2027_palaces_v9';
   var memStore = {};
   var COLORS = ['#dc2626','#2563eb','#059669','#9333ea'];
   var uidCounter = 1;
 
   var WEEKLY_EVENTS = [
-    {title:'Haftalık Etkinlik: Altın Kervan Yolu',bonusGold:25,bonusPool:0,desc:'Her fetihte ekstra +25 akçe.'},
+    {title:'Haftalık Etkinlik: Altın Kervan Yolu',bonusGold:10,bonusPool:0,desc:'Her fetihte ekstra +10 akçe.'},
     {title:'Haftalık Etkinlik: Yeniçeri Seferberi',bonusGold:0,bonusPool:1,desc:'Her fetihte ekstra +1 havuz askeri.'},
-    {title:'Haftalık Etkinlik: Divan Bereketi',bonusGold:15,bonusPool:1,desc:'Ekstra +15 akçe ve +1 asker.'}
+    {title:'Haftalık Etkinlik: Divan Bereketi',bonusGold:6,bonusPool:1,desc:'Ekstra +6 akçe ve +1 asker.'}
   ];
 
   var STATE_FLAGS = [
@@ -402,12 +424,14 @@ svg#riskSvg{width:100%;height:100%;display:block}
   ];
 
   var PALACE_ITEMS = [
-    {id:'pool_fountain',slot:'pool',name:'Fıskiyeli Havuz',price:80,desc:'Saray avlusuna mermer havuz ekler.'},
-    {id:'pool_gold',slot:'pool',name:'Altın Şadırvan',price:150,desc:'Altın havuz + her tur +5 akçe.'},
-    {id:'stone_carved',slot:'stone',name:'Süslü Taş Cephe',price:90,desc:'Kemeri ve duvarları oymalı taşla süsler.'},
-    {id:'stone_tile',slot:'stone',name:'Çini & Altın Kaplama',price:160,desc:'Saraya çini desen ve altın bordür ekler.'},
-    {id:'dome_gold',slot:'dome',name:'Altın Kubbe & Alem',price:110,desc:'Kubbe ve sancağı altınla taçlandırır.'},
-    {id:'garden_lamps',slot:'garden',name:'Lale Bahçesi & Kandil',price:85,desc:'Avluya laleler ve sıcak kandiller kurar.'}
+    {id:'pool_fountain',slot:'pool',name:'Fıskiyeli Havuz',price:70,desc:'Saray avlusuna mermer havuz ekler.'},
+    {id:'pool_gold',slot:'pool',name:'Altın Şadırvan',price:135,desc:'Altın havuz + her tur +2 akçe.'},
+    {id:'stone_carved',slot:'stone',name:'Süslü Taş Cephe',price:80,desc:'Kemeri ve duvarları oymalı taşla süsler.'},
+    {id:'stone_tile',slot:'stone',name:'Çini & Altın Kaplama',price:145,desc:'Saraya çini desen ve altın bordür ekler.'},
+    {id:'dome_gold',slot:'dome',name:'Altın Kubbe & Alem',price:105,desc:'Kubbe ve sancağı altınla taçlandırır.'},
+    {id:'garden_lamps',slot:'garden',name:'Lale Bahçesi & Kandil',price:75,desc:'Avluya laleler ve sıcak kandiller kurar.'},
+    {id:'towers_twin',slot:'towers',name:'Çifte Burç Kulesi',price:120,desc:'Sarayın iki yanına yüksek burçlar ekler.'},
+    {id:'gate_royal',slot:'gate',name:'Kemerli Saltanat Kapısı',price:95,desc:'Altın işlemeli anıtsal giriş kapısı.'}
   ];
 
   var DEFAULT_SLOTS = [
@@ -418,10 +442,10 @@ svg#riskSvg{width:100%;height:100%;display:block}
   ];
 
   var slotDrafts = [
-    {empire:'Kızıl Tuğ Devleti',ruler:'Oyuncu 1',flag:'TR',gold:280,morale:88,conquests:0,pool:5,defeated:false,inv:[],eq:{},palaceOwned:[],palace:{}},
-    {empire:'Bozkır Hanlığı',ruler:'Oyuncu 2',flag:'AZ',gold:280,morale:88,conquests:0,pool:5,defeated:false,inv:[],eq:{},palaceOwned:[],palace:{}},
-    {empire:'Altın Divan',ruler:'Oyuncu 3',flag:'DE',gold:280,morale:88,conquests:0,pool:5,defeated:false,inv:[],eq:{},palaceOwned:[],palace:{}},
-    {empire:'Fırtına Sancağı',ruler:'Oyuncu 4',flag:'FR',gold:280,morale:88,conquests:0,pool:5,defeated:false,inv:[],eq:{},palaceOwned:[],palace:{}}
+    {empire:'Kızıl Tuğ Devleti',ruler:'Oyuncu 1',flag:'TR',gold:140,morale:88,conquests:0,pool:5,defeated:false,inv:[],eq:{},palaceOwned:[],palace:{}},
+    {empire:'Bozkır Hanlığı',ruler:'Oyuncu 2',flag:'AZ',gold:140,morale:88,conquests:0,pool:5,defeated:false,inv:[],eq:{},palaceOwned:[],palace:{}},
+    {empire:'Altın Divan',ruler:'Oyuncu 3',flag:'DE',gold:140,morale:88,conquests:0,pool:5,defeated:false,inv:[],eq:{},palaceOwned:[],palace:{}},
+    {empire:'Fırtına Sancağı',ruler:'Oyuncu 4',flag:'FR',gold:140,morale:88,conquests:0,pool:5,defeated:false,inv:[],eq:{},palaceOwned:[],palace:{}}
   ];
 
   var REGIONS = [
@@ -431,11 +455,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
   ];
 
   var SHOP_ITEMS = [
-    {id:'mnt_sivari',slot:'mount',name:'Bozkır Süvarisi',price:180,desc:'Haritada her bölgeye serbest sefer açar.'},
-    {id:'wpn_yatagan',slot:'weapon',name:'Yatağan Kılıç',price:110,desc:'Kuşatma prestiji verir.'},
-    {id:'arm_zirh',slot:'armor',name:'Demir Zırh',price:130,desc:'Garnizon savunmasını güçlendirir.'},
-    {id:'crn_kavuk',slot:'crown',name:'Hünkar Kavuğu',price:140,desc:'Moral +10 ve prestij.'},
-    {id:'pet_sahin',slot:'pet',name:'Akıncı Şahini',price:120,desc:'Her fetihte +25 akçe.'}
+    {id:'mnt_sivari',slot:'mount',name:'Bozkır Süvarisi',price:160,desc:'Haritada her bölgeye serbest sefer açar.'},
+    {id:'wpn_yatagan',slot:'weapon',name:'Yatağan Kılıç',price:95,desc:'Kuşatma prestiji verir.'},
+    {id:'arm_zirh',slot:'armor',name:'Demir Zırh',price:115,desc:'Garnizon savunmasını güçlendirir.'},
+    {id:'crn_kavuk',slot:'crown',name:'Hünkar Kavuğu',price:125,desc:'Moral +10 ve prestij.'},
+    {id:'pet_sahin',slot:'pet',name:'Akıncı Şahini',price:110,desc:'Her fetihte +10 akçe.'}
   ];
 
   var EXAM_BANK = {
@@ -470,6 +494,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   var activeEvent = WEEKLY_EVENTS[weekIdx] || WEEKLY_EVENTS[0];
   var setupBuilt=false, gameMode='lightning_mul', examSubject='karma';
   var players=[], districts=[], turn=0, phase='pick', gameEnded=false, targetIdx=null;
+  var caravanUsedTurn=-1;
   var siegeRemaining=0, currentAnswer=null, currentHint='', scoutUsed=false, streakCount=0;
   var recentQuestionKeys = [];
   var qTimerId=null, qTimeLeft=0;
@@ -510,7 +535,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   function palaceLevelCount(p){
     var pal=p.palace||{}, c=0;
-    if(pal.pool)c++;if(pal.stone)c++;if(pal.dome)c++;if(pal.garden)c++;
+    ['pool','stone','dome','garden','towers','gate'].forEach(function(k){if(pal[k])c++;});
     return c;
   }
 
@@ -520,10 +545,17 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var hasPool=!!pal.pool, goldPool=pal.pool==='pool_gold';
     var hasStone=!!pal.stone, tileStone=pal.stone==='stone_tile';
     var hasDome=!!pal.dome, hasGarden=!!pal.garden;
+    var hasTowers=!!pal.towers, hasGate=!!pal.gate;
     var domeColor=hasDome?'#fbbf24':fl.roof;
     var stonePattern=tileStone
       ?'<rect x="64" y="102" width="172" height="10" fill="#0ea5e9" opacity=".85"/><rect x="64" y="148" width="172" height="7" fill="#fbbf24" opacity=".85"/>'
       :(hasStone?'<rect x="64" y="102" width="172" height="8" fill="#fde68a" opacity=".65"/><path d="M74,116 h152 M74,132 h152 M74,148 h152" stroke="#94a3b8" stroke-width="1.2" opacity=".55"/>':'');
+    var towersSvg=hasTowers
+      ?'<rect x="26" y="56" width="24" height="108" rx="4" fill="'+fl.wall+'" stroke="#fbbf24" stroke-width="2"/><polygon points="24,56 38,32 52,56" fill="'+domeColor+'" stroke="#fef08a" stroke-width="1.5"/><rect x="250" y="56" width="24" height="108" rx="4" fill="'+fl.wall+'" stroke="#fbbf24" stroke-width="2"/><polygon points="248,56 262,32 276,56" fill="'+domeColor+'" stroke="#fef08a" stroke-width="1.5"/>'
+      :'';
+    var gateSvg=hasGate
+      ?'<path d="M124,164 L124,118 Q150,94 176,118 L176,164 Z" fill="#5c2408" stroke="#fef08a" stroke-width="3"/><rect x="136" y="128" width="28" height="36" rx="3" fill="#2c0f04"/>'
+      :'<path d="M134,164 L134,126 Q150,110 166,126 L166,164 Z" fill="#451a03" stroke="#fbbf24" stroke-width="2.2"/>';
     var gardenSvg=hasGarden
       ?'<circle cx="44" cy="176" r="8" fill="#ec4899"/><circle cx="58" cy="180" r="7" fill="#facc15"/><circle cx="244" cy="178" r="8" fill="#f43f5e"/><circle cx="258" cy="174" r="7" fill="#fbbf24"/><circle cx="38" cy="144" r="5" fill="#fef08a"/><circle cx="262" cy="144" r="5" fill="#fef08a"/>'
       :'';
@@ -534,13 +566,13 @@ svg#riskSvg{width:100%;height:100%;display:block}
       +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+fl.sky+'"/><stop offset="100%" stop-color="#170c0a"/></linearGradient></defs>'
       +'<rect width="300" height="210" fill="url(#'+gid+')"/>'
       +'<rect x="0" y="162" width="300" height="48" fill="#14532d"/>'
-      +gardenSvg
+      +gardenSvg+towersSvg
       +'<rect x="64" y="96" width="172" height="68" rx="6" fill="'+fl.wall+'" stroke="'+fl.trim+'" stroke-width="3"/>'
       +stonePattern
       +'<path d="M98,96 Q150,36 202,96 Z" fill="'+domeColor+'" stroke="#fef08a" stroke-width="2.5"/>'
       +'<rect x="44" y="78" width="26" height="86" rx="4" fill="'+fl.wall+'" stroke="'+fl.trim+'" stroke-width="2"/>'
       +'<rect x="230" y="78" width="26" height="86" rx="4" fill="'+fl.wall+'" stroke="'+fl.trim+'" stroke-width="2"/>'
-      +'<path d="M134,164 L134,126 Q150,110 166,126 L166,164 Z" fill="#451a03" stroke="#fbbf24" stroke-width="2.2"/>'
+      +gateSvg
       +'<line x1="150" y1="12" x2="150" y2="44" stroke="#fef08a" stroke-width="3"/>'
       +'<rect x="150" y="14" width="34" height="18" rx="3" fill="'+fl.roof+'" stroke="#fef08a" stroke-width="1.5"/>'
       +'<text x="167" y="27" text-anchor="middle" font-size="11">'+fl.emoji+'</text>'
@@ -587,15 +619,12 @@ svg#riskSvg{width:100%;height:100%;display:block}
     playNoiseBurst(0.12,1450,0.20,0.09);
     playNoiseBurst(0.13,1750,0.18,0.19);
   }
-
   function playCannonBoom(){
     playNoiseBurst(0.45,170,0.38,0);
     playNoiseBurst(0.16,1200,0.14,0.08);
   }
-
   function playConquestFanfare(){
-    playCannonBoom();
-    playRifleSalvo();
+    playCannonBoom();playRifleSalvo();
     if(!sfxOn)return;
     try{
       var ctx=ensureAudio();if(!ctx)return;
@@ -610,25 +639,41 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
 
   function toggleMehter(){
-    mehterOn=!mehterOn;byId('musicBtn').textContent=mehterOn?'Mehter: Açık':'Mehter: Kapalı';
+    mehterOn=!mehterOn;
+    byId('musicBtn').textContent=mehterOn?'Açık':'Kapalı';
     clearInterval(mehterTimer);if(!mehterOn)return;
-    var mel=[587.33,587.33,659.25,783.99,659.25,587.33,523.25,587.33];
+    var mel=[293.66,329.63,392.00,440.00,392.00,329.63,293.66,220.00];
     var tick=function(){
       try{
         var ctx=ensureAudio();if(!ctx)return;
         var t=ctx.currentTime,f=mel[mehterStep%mel.length];
-        var o=ctx.createOscillator(),g=ctx.createGain();
-        o.type='sawtooth';o.frequency.setValueAtTime(f,t);
-        g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(0.03,t+0.02);g.gain.exponentialRampToValueAtTime(0.0008,t+0.17);
-        o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.18);mehterStep++;
+        var o=ctx.createOscillator(),flt=ctx.createBiquadFilter(),g=ctx.createGain();
+        o.type='triangle';o.frequency.setValueAtTime(f,t);
+        flt.type='lowpass';flt.frequency.setValueAtTime(1100,t);
+        g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(0.045,t+0.04);g.gain.exponentialRampToValueAtTime(0.001,t+0.36);
+        o.connect(flt);flt.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.37);
+        if(mehterStep%2===0){
+          var d=ctx.createOscillator(),dg=ctx.createGain();
+          d.type='sine';d.frequency.setValueAtTime(92,t);d.frequency.exponentialRampToValueAtTime(48,t+0.16);
+          dg.gain.setValueAtTime(0.08,t);dg.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+          d.connect(dg);dg.connect(ctx.destination);d.start(t);d.stop(t+0.19);
+        }
+        mehterStep++;
       }catch(e){}
     };
-    tick();mehterTimer=setInterval(tick,310);
+    tick();mehterTimer=setInterval(tick,420);
   }
 
   function toggleSfx(){
-    sfxOn=!sfxOn;byId('sfxBtn').textContent=sfxOn?'Ses: Açık':'Ses: Kapalı';
+    sfxOn=!sfxOn;byId('sfxBtn').textContent=sfxOn?'Açık':'Kapalı';
     if(sfxOn)playRifleSalvo();
+  }
+
+  function toggleDrawer(){
+    byId('menuDrawer').classList.toggle('open');
+  }
+  function closeDrawer(){
+    byId('menuDrawer').classList.remove('open');
   }
 
   function applyCam(){
@@ -722,6 +767,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
 
   function showView(id){
+    closeDrawer();
     var vs=document.querySelectorAll('.view');
     for(var i=0;i<vs.length;i++)vs[i].classList.remove('active');
     var el=byId(id);if(el)el.classList.add('active');
@@ -787,7 +833,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       tries++;
     }while(players[turn].defeated && tries<=players.length);
     if(players[turn].palace && players[turn].palace.pool==='pool_gold'){
-      players[turn].gold+=5;
+      players[turn].gold+=2;
     }
     renderMap();
     if(players[turn].isAI && !players[turn].defeated)aiTimer=setTimeout(runAI,450);
@@ -795,7 +841,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   function startCampaign(){
     stopAllTimers();
-    gameEnded=false;streakCount=0;recentQuestionKeys=[];
+    gameEnded=false;streakCount=0;recentQuestionKeys=[];caravanUsedTurn=-1;
     byId('endOv').classList.remove('active');
     var pm=byId('playModeSel').value;
     byId('modeBadge').textContent='2027 • '+(gameMode==='exam_6'?'6. Sınıf Sınav':'Şimşek Çarpma');
@@ -817,7 +863,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       saveProfile(players[i]);
     }
     districts=buildMap();turn=0;phase='pick';marchState=null;shockWave=null;
-    resetCam();showView('gameView');renderMap();
+    resetCam();renderEventBanners();showView('gameView');renderMap();
     if(players[0].isAI)aiTimer=setTimeout(runAI,450);
   }
 
@@ -849,7 +895,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       var ownerColor=own?players[d.owner].color:'#4a2c18';
       var fill=own?ownerColor+'ad':'#4a2c18',stroke=mine?'#fef08a':(canAtk?'#fb923c':'#1c110c');
       var ownerFlag=own?getFlagObj(players[d.owner].flag).emoji:'';
-      boxes+='<g data-idx="'+k+'" style="cursor:pointer;opacity:'+(mine||canAtk||own?1:.64)+'">'
+      boxes+='<g data-idx="'+k+'" style="cursor:'+(gameEnded?'default':'pointer')+';opacity:'+(mine||canAtk||own?1:.64)+'">'
         +'<rect x="'+d.x+'" y="'+d.y+'" width="'+d.w+'" height="'+d.h+'" rx="18" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(mine?4:2.2)+'"/>'
         +'<text x="'+d.cx+'" y="'+(d.y+42)+'" text-anchor="middle" fill="#fff" font-size="19" font-weight="900">'+esc(d.name)+'</text>'
         +(own?renderTroopIcons(d.cx,d.y+96,d.troops,ownerColor):'<text x="'+d.cx+'" y="'+(d.y+100)+'" text-anchor="middle" fill="#fde68a" font-size="16" font-weight="800">Bağımsız</text>')
@@ -887,6 +933,10 @@ svg#riskSvg{width:100%;height:100%;display:block}
         +'</div>';
     }
     byId('scores').innerHTML=sc;
+
+    byId('deployPoolBtn').disabled=gameEnded||phase!=='play';
+    byId('caravanBtn').disabled=gameEnded||phase!=='play'||caravanUsedTurn===turn;
+    byId('finishBtn').disabled=gameEnded;
   }
 
   function triggerShockWave(x,y){
@@ -1002,20 +1052,19 @@ svg#riskSvg{width:100%;height:100%;display:block}
     clearInterval(qTimerId);
     var p=players[turn],d=districts[targetIdx];
     if(!ok){
-      streakCount=0;
-      playCannonBoom();
+      streakCount=0;playCannonBoom();
       byId('qMsg').textContent='Savunma geçilemedi!';p.morale=Math.max(15,p.morale-5);saveProfile(p);
       setTimeout(function(){byId('qOv').classList.remove('active');advanceTurn();},650);return;
     }
     streakCount++;
-    if(streakCount>=2)p.gold+=10;
+    if(streakCount%3===0)p.gold+=8;
     playRifleSalvo();
     siegeRemaining--;
     if(siegeRemaining>0){byId('qMsg').textContent='1 asker düştü! Kalan: '+siegeRemaining;setTimeout(startSiegeQuestion,360);return;}
     var fromIdx=0;for(var i=0;i<districts.length;i++)if(districts[i].owner===turn){fromIdx=i;break;}
     d.owner=turn;d.troops=1;p.conquests++;
     p.pool+=2+activeEvent.bonusPool;
-    p.gold+=60+(p.eq&&p.eq.pet==='pet_sahin'?25:0)+activeEvent.bonusGold;
+    p.gold+=28+(p.eq&&p.eq.pet==='pet_sahin'?10:0)+activeEvent.bonusGold;
     saveProfile(p);byId('qOv').classList.remove('active');
     playConquestFanfare();
     byId('logBox').textContent=d.name+' fethedildi! +'+(2+activeEvent.bonusPool)+' havuz askeri kazanıldı.';
@@ -1055,7 +1104,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     wrap.appendChild(buildPalaceEl(p,true));
     var pal=p.palace||{};
     var info=document.createElement('div');info.className='muted';
-    info.textContent='Havuz: '+(pal.pool||'Yok')+' • Taş: '+(pal.stone||'Yok')+' • Kubbe: '+(pal.dome||'Yok')+' • Bahçe: '+(pal.garden||'Yok');
+    info.textContent='Havuz: '+(pal.pool||'Yok')+' • Taş: '+(pal.stone||'Yok')+' • Kubbe: '+(pal.dome||'Yok')+' • Bahçe: '+(pal.garden||'Yok')+' • Burç: '+(pal.towers||'Yok')+' • Kapı: '+(pal.gate||'Yok');
     wrap.appendChild(info);
 
     var h='';
@@ -1125,6 +1174,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function openVictory(reason){
     gameEnded=true;
     stopAllTimers();
+    closeDrawer();
     byId('qOv').classList.remove('active');
     byId('endTitle').textContent=reason||'SEFER SONA ERDİ';
     var sorted=players.slice().sort(function(a,b){
@@ -1137,7 +1187,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
       var pl=sorted[i],idx=players.indexOf(pl);
       h+='<div>#'+(i+1)+' <strong>'+esc(pl.ruler)+'</strong> — '+(pl.defeated?'BOZGUN':(regionCount(idx)+' il • '+pl.conquests+' fetih'))+' • '+pl.gold+' akçe</div>';
     }
-    byId('endSummary').innerHTML=h;byId('endOv').classList.add('active');
+    byId('endSummary').innerHTML=h;
+    byId('endOv').classList.add('active');
     renderMap();
   }
 
@@ -1181,6 +1232,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
         renderSetupCards(false);
         showView('setupView');
       };
+      byId('menuDrawerBtn').onclick=toggleDrawer;
       byId('musicBtn').onclick=toggleMehter;
       byId('sfxBtn').onclick=toggleSfx;
       byId('setupNavBtn').onclick=function(){renderSetupCards(false);showView('setupView');};
@@ -1192,17 +1244,23 @@ svg#riskSvg{width:100%;height:100%;display:block}
       byId('lbNavBtn').onclick=openLeaderboard;
       byId('startBtn').onclick=startCampaign;
       byId('deployPoolBtn').onclick=deployPoolBtnAction;
-      byId('caravanBtn').onclick=function(){if(!players.length||gameEnded)return;var p=players[turn];p.gold+=30;saveProfile(p);byId('logBox').textContent='Kervan geliri: +30 Akçe.';renderMap();};
+      byId('caravanBtn').onclick=function(){
+        if(!players.length||gameEnded||phase!=='play'||caravanUsedTurn===turn)return;
+        var p=players[turn];p.gold+=15;caravanUsedTurn=turn;saveProfile(p);
+        byId('logBox').textContent='Kervan geliri: +15 Akçe (Bu tur kullanıldı).';renderMap();
+      };
       byId('finishBtn').onclick=function(){openVictory('SEFER SONLANDIRILDI');};
+      byId('drawerFinishBtn').onclick=function(){openVictory('SEFER SONLANDIRILDI');};
       byId('palaceBackBtn').onclick=function(){showView('gameView');renderMap();};
       byId('armyBackBtn').onclick=function(){showView('gameView');renderMap();};
       byId('invBackBtn').onclick=function(){showView('gameView');renderMap();};
       byId('shopBackBtn').onclick=function(){showView('gameView');renderMap();};
       byId('endRestartBtn').onclick=startCampaign;
-      byId('endCloseBtn').onclick=function(){byId('endOv').classList.remove('active');};
+      byId('endSetupBtn').onclick=function(){byId('endOv').classList.remove('active');renderSetupCards(false);showView('setupView');};
+      byId('endLbBtn').onclick=function(){byId('endOv').classList.remove('active');openLeaderboard();};
       byId('barrageBtn').onclick=function(){
-        var p=players[turn],d=districts[targetIdx];if(!p||!d||p.gold<30||siegeRemaining<=1)return;
-        p.gold-=30;siegeRemaining--;saveProfile(p);playCannonBoom();
+        var p=players[turn],d=districts[targetIdx];if(!p||!d||p.gold<25||siegeRemaining<=1)return;
+        p.gold-=25;siegeRemaining--;saveProfile(p);playCannonBoom();
         byId('qMsg').textContent='Topçu yaylımı! Kalan savunma: '+siegeRemaining;
       };
       byId('scoutBtn').onclick=function(){if(scoutUsed)return;scoutUsed=true;byId('qMsg').textContent='İstihbarat: '+currentHint;};
