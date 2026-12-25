@@ -25,7 +25,14 @@ header{
   position:sticky;top:0;z-index:60
 }
 header.show{display:flex}
-.brand{display:flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:7px;white-space:nowrap;flex-shrink:0}
+.logo-mark{
+  font-size:17px;font-weight:950;letter-spacing:2px;
+  background:linear-gradient(180deg,#fffbeb 0%,#fde047 52%,#d97706 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 10px rgba(245,158,11,.45));
+  text-transform:uppercase
+}
 .nav-btns{
   display:flex;gap:5px;flex-wrap:nowrap;align-items:center;
   overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch
@@ -176,7 +183,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <body>
 
 <header id="topBar">
-  <div class="brand"><strong>Fetih 2027</strong><span class="muted" id="modeBadge">Sefer</span></div>
+  <div class="brand"><span class="logo-mark">FETİH 2027</span></div>
   <div class="nav-btns">
     <button class="btn ghost sm" id="gameNavBtn" type="button">Harita</button>
     <button class="btn ghost sm" id="palaceNavBtn" type="button">Saray</button>
@@ -188,11 +195,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
 <aside id="menuDrawer" class="drawer" aria-label="Ayarlar ve Menüler">
   <div class="drawer-row">
-    <span>Fon Müziği (Mehter)</span>
+    <span>Fon Müziği (Ritim)</span>
     <button class="btn ghost sm" id="musicBtn" type="button">Kapalı</button>
   </div>
   <div class="drawer-row">
-    <span>Silah / Top Efektleri</span>
+    <span>Hücum / Savaş Sesi</span>
     <button class="btn ghost sm" id="sfxBtn" type="button">Açık</button>
   </div>
   <button class="btn ghost sm" id="setupNavBtn" type="button">Mod &amp; Divan Ayarları</button>
@@ -403,7 +410,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
 <script>
 (function(){
-  var STORAGE_KEY = 'fetih_2027_palaces_v10';
+  var STORAGE_KEY = 'fetih_2027_palaces_v11';
   var memStore = {};
   var COLORS = ['#dc2626','#2563eb','#059669','#9333ea'];
   var uidCounter = 1;
@@ -520,13 +527,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
   function getFlagObj(code){for(var i=0;i<STATE_FLAGS.length;i++)if(STATE_FLAGS[i].code===code)return STATE_FLAGS[i];return STATE_FLAGS[0];}
 
-  function modeLabel(){
-    if(gameMode==='exam_6')return '6. Sınıf Sınav';
-    if(gameMode==='time_rush')return 'Zamanlı Akın';
-    if(gameMode==='siege_def')return 'Kalede Savunma';
-    return 'Şimşek Çarpma';
-  }
-
   function readDB(){try{var r=window.localStorage.getItem(STORAGE_KEY);return r?JSON.parse(r):memStore;}catch(e){return memStore;}}
   function writeDB(db){memStore=db;try{window.localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}catch(e){}}
 
@@ -634,19 +634,46 @@ svg#riskSvg{width:100%;height:100%;display:block}
       src.start(t);src.stop(t+duration);
     }catch(e){}
   }
-  function playRifleSalvo(){playNoiseBurst(0.11,1600,0.22,0);playNoiseBurst(0.12,1450,0.20,0.09);playNoiseBurst(0.13,1750,0.18,0.19);}
-  function playCannonBoom(){playNoiseBurst(0.45,170,0.38,0);playNoiseBurst(0.16,1200,0.14,0.08);}
-  function playConquestFanfare(){
-    playCannonBoom();playRifleSalvo();
+
+  function playChoirShout(freq, dur, delay){
     if(!sfxOn)return;
     try{
       var ctx=ensureAudio();if(!ctx)return;
-      var notes=[523.25,659.25,783.99,1046.5];
+      var t=ctx.currentTime+(delay||0);
+      var detunes=[-9,0,8,15];
+      for(var i=0;i<detunes.length;i++){
+        var o=ctx.createOscillator(),f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter(),g=ctx.createGain();
+        o.type='sawtooth';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*1.08,t+dur*0.65);o.detune.setValueAtTime(detunes[i],t);
+        f1.type='bandpass';f1.frequency.setValueAtTime(680,t);f1.Q.setValueAtTime(3.2,t);
+        f2.type='bandpass';f2.frequency.setValueAtTime(1250,t);f2.Q.setValueAtTime(4.0,t);
+        g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(0.055,t+0.07);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+        o.connect(f1);f1.connect(g);o.connect(f2);f2.connect(g);g.connect(ctx.destination);
+        o.start(t);o.stop(t+dur+0.02);
+      }
+    }catch(e){}
+  }
+
+  function playRifleSalvo(){
+    playNoiseBurst(0.11,1600,0.2,0);
+    playNoiseBurst(0.12,1450,0.18,0.09);
+  }
+  function playCannonBoom(){
+    playNoiseBurst(0.42,160,0.34,0);
+  }
+  function playConquestFanfare(){
+    playCannonBoom();
+    playChoirShout(146.83,0.48,0.04);
+    playChoirShout(196.00,0.52,0.22);
+    playChoirShout(220.00,0.72,0.45);
+    if(!sfxOn)return;
+    try{
+      var ctx=ensureAudio();if(!ctx)return;
+      var notes=[293.66,440.00,587.33];
       for(var i=0;i<notes.length;i++){
-        var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+0.25+i*0.09;
+        var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+0.52+i*0.08;
         o.type='triangle';o.frequency.setValueAtTime(notes[i],t);
-        g.gain.setValueAtTime(0.08,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.22);
-        o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.23);
+        g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.25);
+        o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.26);
       }
     }catch(e){}
   }
@@ -654,28 +681,34 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function toggleMehter(){
     mehterOn=!mehterOn;byId('musicBtn').textContent=mehterOn?'Açık':'Kapalı';
     clearInterval(mehterTimer);if(!mehterOn)return;
-    var mel=[293.66,329.63,392.00,440.00,392.00,329.63,293.66,220.00];
+    var arp=[293.66,349.23,440.00,523.25,440.00,349.23,392.00,493.88];
+    var bass=[73.42,73.42,87.31,98.00];
     var tick=function(){
       try{
         var ctx=ensureAudio();if(!ctx)return;
-        var t=ctx.currentTime,f=mel[mehterStep%mel.length];
+        var t=ctx.currentTime,step=mehterStep;
+        var note=arp[step%arp.length];
         var o=ctx.createOscillator(),flt=ctx.createBiquadFilter(),g=ctx.createGain();
-        o.type='triangle';o.frequency.setValueAtTime(f,t);
-        flt.type='lowpass';flt.frequency.setValueAtTime(1100,t);
-        g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(0.045,t+0.04);g.gain.exponentialRampToValueAtTime(0.001,t+0.36);
-        o.connect(flt);flt.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.37);
-        if(mehterStep%2===0){
-          var d=ctx.createOscillator(),dg=ctx.createGain();
-          d.type='sine';d.frequency.setValueAtTime(92,t);d.frequency.exponentialRampToValueAtTime(48,t+0.16);
-          dg.gain.setValueAtTime(0.08,t);dg.gain.exponentialRampToValueAtTime(0.001,t+0.18);
-          d.connect(dg);dg.connect(ctx.destination);d.start(t);d.stop(t+0.19);
+        o.type='triangle';o.frequency.setValueAtTime(note,t);
+        flt.type='lowpass';flt.frequency.setValueAtTime(1600,t);
+        g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(0.055,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+0.22);
+        o.connect(flt);flt.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.23);
+
+        if(step%2===0){
+          var b=ctx.createOscillator(),bg=ctx.createGain();
+          b.type='sine';b.frequency.setValueAtTime(bass[(step/2)%bass.length],t);
+          bg.gain.setValueAtTime(0.09,t);bg.gain.exponentialRampToValueAtTime(0.001,t+0.34);
+          b.connect(bg);bg.connect(ctx.destination);b.start(t);b.stop(t+0.35);
+        }
+        if(step%4===0){
+          playNoiseBurst(0.06,2400,0.04,0);
         }
         mehterStep++;
       }catch(e){}
     };
-    tick();mehterTimer=setInterval(tick,420);
+    tick();mehterTimer=setInterval(tick,250);
   }
-  function toggleSfx(){sfxOn=!sfxOn;byId('sfxBtn').textContent=sfxOn?'Açık':'Kapalı';if(sfxOn)playRifleSalvo();}
+  function toggleSfx(){sfxOn=!sfxOn;byId('sfxBtn').textContent=sfxOn?'Açık':'Kapalı';if(sfxOn)playChoirShout(174.61,0.35,0);}
   function toggleDrawer(){byId('menuDrawer').classList.toggle('open');}
   function closeDrawer(){byId('menuDrawer').classList.remove('open');}
 
@@ -846,7 +879,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
     gameEnded=false;streakCount=0;recentQuestionKeys=[];caravanUsedTurn=-1;rushLeft=60;
     byId('endOv').classList.remove('active');
     var pm=byId('playModeSel').value;
-    byId('modeBadge').textContent='2027 • '+modeLabel();
     players=[];
     for(var i=0;i<slotDrafts.length;i++){
       loadDraftFromDB(i);
@@ -857,7 +889,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       d.ruler=ruler;d.empire=empire;
       players.push({
         key:ruler.toLowerCase(),ruler:ruler,name:empire,flag:d.flag,
-        gold:d.gold,morale:d.morale,conquests:d.conquests,pool:5,defeated:false,
+        gold:d.gold,morale:d.morale,conquests:0,pool:5,defeated:false,
         inv:(d.inv||[]).slice(),eq:JSON.parse(JSON.stringify(d.eq||{})),
         palaceOwned:(d.palaceOwned||[]).slice(),palace:JSON.parse(JSON.stringify(d.palace||{})),
         color:COLORS[i],isAI:(pm==='solo'&&i>0)
@@ -996,7 +1028,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(d.owner===turn){deployFromPool(idx);return;}
     if(!hasBorderAccess(turn,idx)){byId('logBox').textContent='Sınır dışı fetih kapalı! Marketten Bozkır Süvarisi al.';return;}
     targetIdx=idx;siegeRemaining=Math.max(1,d.troops||1);scoutUsed=false;
-    playRifleSalvo();
+    playChoirShout(164.81,0.34,0);
     startSiegeQuestion();
   }
 
@@ -1079,8 +1111,10 @@ svg#riskSvg{width:100%;height:100%;display:block}
     playConquestFanfare();
     byId('logBox').textContent=d.name+' fethedildi! +'+(2+activeEvent.bonusPool)+' havuz askeri kazanıldı.';
     triggerMarchAnimation(fromIdx,targetIdx,p.flag);
-    var target=byId('paceSel').value==='blitz'?12:24;
-    if(p.conquests>=target){openVictory('HEDEF FETİH TAMAMLANDI');return;}
+    if(gameMode!=='time_rush'){
+      var target=byId('paceSel').value==='blitz'?12:24;
+      if(p.conquests>=target){openVictory('HEDEF FETİH TAMAMLANDI');return;}
+    }
     advanceTurn();
   }
 
