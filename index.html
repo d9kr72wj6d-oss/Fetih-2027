@@ -32,18 +32,29 @@ body.shake{animation:screenShake .34s ease}
 .dove-ping{animation:doveHop .75s ease}
 @keyframes doveHop{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.16) rotate(-10deg)}65%{transform:scale(1.08) rotate(8deg)}}
 
+/* Tek satır kombo esprisi + yanarak sönme efekti */
 .combo-popup{
   position:fixed;z-index:1450;pointer-events:none;opacity:0;
-  transform:translate(-50%,-12%) scale(.75);
-  transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.35,.4,1);
-  background:linear-gradient(135deg,rgba(69,26,3,.96),rgba(153,27,27,.96) 55%,rgba(180,83,9,.96));
-  border:2px solid #fef08a;border-radius:16px;padding:10px 16px;
+  transform:translate(-50%,-18%) scale(.82);
+  transition:opacity .18s ease,transform .24s cubic-bezier(.2,1.35,.4,1);
+  background:linear-gradient(135deg,rgba(69,26,3,.97),rgba(153,27,27,.97) 55%,rgba(180,83,9,.97));
+  border:2px solid #fef08a;border-radius:999px;padding:8px 18px;
   box-shadow:0 12px 30px rgba(0,0,0,.72),0 0 18px rgba(254,240,138,.45);
-  text-align:center;max-width:min(82vw,310px)
+  text-align:center;white-space:nowrap;max-width:min(94vw,680px);overflow:hidden;
+  display:inline-flex;align-items:center;gap:8px
 }
 .combo-popup.show{opacity:1;transform:translate(-50%,-105%) scale(1)}
-.combo-popup-top{font-family:var(--calligraphy);font-size:16px;font-weight:900;color:#fef08a;letter-spacing:.8px}
-.combo-popup-sub{font-size:12px;font-weight:800;color:#fffbeb;margin-top:2px}
+.combo-popup.burning{
+  animation:comboBurnAway .65s cubic-bezier(.4,0,.8,.5) forwards;
+  box-shadow:0 -10px 28px rgba(251,146,60,.9),0 0 32px rgba(239,68,68,.95)
+}
+@keyframes comboBurnAway{
+  0%{opacity:1;filter:brightness(1.35) contrast(1.1);transform:translate(-50%,-105%) scale(1.03)}
+  45%{opacity:.85;filter:brightness(1.9) saturate(1.8) blur(1px);transform:translate(-50%,-132%) scale(1.06)}
+  100%{opacity:0;filter:brightness(2.8) saturate(2.4) blur(7px);transform:translate(-50%,-178%) scale(.84)}
+}
+.combo-popup-top{font-family:var(--calligraphy);font-size:15px;font-weight:900;color:#fef08a;letter-spacing:.6px;flex:0 0 auto}
+.combo-popup-sub{font-size:12.5px;font-weight:800;color:#fffbeb;overflow:hidden;text-overflow:ellipsis}
 
 .attack-arrow-pulse{animation:arrowPulse .95s ease-in-out infinite alternate}
 @keyframes arrowPulse{0%{opacity:.65}100%{opacity:1}}
@@ -95,15 +106,20 @@ header.show{display:flex}
   white-space:normal;overflow-wrap:anywhere;vertical-align:middle
 }
 .title-ribbon svg{flex:0 0 auto;width:15px;height:15px}
+.title-crown-top{
+  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  width:18px;height:12px;pointer-events:none;
+  filter:drop-shadow(0 0 6px rgba(254,240,138,.95))
+}
 .tr-common{color:#d1fae5;background:linear-gradient(90deg,#064e3b,#047857);border:1px solid rgba(167,243,208,.45)}
 .tr-rare{color:#e0f2fe;background:linear-gradient(90deg,#0c4a6e,#0369a1);border:1px solid rgba(186,230,253,.55)}
 .tr-purple{color:#f3e8ff;background:linear-gradient(90deg,#4c1d95,#6d28d9);border:1px solid rgba(216,180,254,.6)}
 .tr-epic{color:#fff1f2;font-weight:900;border-radius:12px 4px 12px 4px;background:linear-gradient(100deg,#7f1d1d,#dc2626 52%,#991b1b);border:1.5px solid #fda4af;box-shadow:0 0 14px rgba(225,29,72,.55)}
 .tr-elite{color:#fefce8;font-weight:900;border-radius:999px;background:linear-gradient(100deg,#854d0e,#eab308 52%,#a16207);border:1.5px solid #fef08a;box-shadow:0 0 16px rgba(250,204,21,.6)}
 .tr-vip{color:#fff7ed;font-weight:900;border-radius:4px 14px 4px 14px;background:linear-gradient(100deg,#7c2d12,#f97316 50%,#c2410c);border:1.5px solid #fdba74;box-shadow:0 0 18px rgba(249,115,22,.68)}
-.tr-mythic-revan{position:relative;overflow:hidden;color:#fff1f2;font-weight:900;font-size:13px;letter-spacing:1.2px;padding:6px 16px;border-radius:999px;background:linear-gradient(105deg,#4c0519 0%,#be123c 35%,#f59e0b 54%,#9f1239 82%,#4c0519 100%);border:2px solid #fef08a;box-shadow:0 0 24px rgba(244,63,94,.78),0 0 10px rgba(254,240,138,.55)}
-.tr-mythic-revan::after,.tr-fatih::after{content:"";position:absolute;top:0;left:-85%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,251,235,.78),transparent);animation:ribbonShine 2.2s ease-in-out infinite}
-.tr-fatih{position:relative;overflow:hidden;color:#fffbeb;font-weight:900;font-size:13px;letter-spacing:1.2px;padding:6px 16px;border-radius:16px 4px 16px 4px;background:linear-gradient(105deg,#451a03 0%,#d97706 45%,#fef08a 55%,#92400e 90%);border:2px solid #fffbeb;box-shadow:0 0 26px rgba(245,158,11,.85)}
+.tr-mythic-revan{position:relative;overflow:visible;color:#fff1f2;font-weight:900;font-size:13px;letter-spacing:1.2px;padding:6px 16px;margin-top:8px;border-radius:999px;background:linear-gradient(105deg,#4c0519 0%,#be123c 35%,#f59e0b 54%,#9f1239 82%,#4c0519 100%);border:2px solid #fef08a;box-shadow:0 0 24px rgba(244,63,94,.78),0 0 10px rgba(254,240,138,.55)}
+.tr-fatih{position:relative;overflow:visible;color:#fffbeb;font-weight:900;font-size:13px;letter-spacing:1.2px;padding:6px 16px;margin-top:10px;border-radius:16px 4px 16px 4px;background:linear-gradient(105deg,#451a03 0%,#d97706 45%,#fef08a 55%,#92400e 90%);border:2px solid #fffbeb;box-shadow:0 0 26px rgba(245,158,11,.85)}
+.tr-mythic-revan::after,.tr-fatih::after{content:"";position:absolute;top:0;left:-85%;width:55%;height:100%;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,251,235,.78),transparent);animation:ribbonShine 2.2s ease-in-out infinite}
 @keyframes ribbonShine{0%{left:-85%}100%{left:145%}}
 
 .drawer{position:fixed;top:56px;right:12px;width:min(300px,calc(100vw - 24px));background:rgba(20,10,8,.98);border:2px solid var(--gold);border-radius:16px;padding:12px;z-index:120;display:none;flex-direction:column;gap:8px}
@@ -131,7 +147,7 @@ header.show{display:flex}
 .splash-motto{font-family:var(--calligraphy);font-style:italic;max-width:600px;font-size:clamp(16px,2.4vw,21px);color:#fef08a;text-shadow:0 0 18px rgba(245,158,11,.45);letter-spacing:.6px}
 
 .hub-column{max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:8px 0}
-.hub-profile-card{background:linear-gradient(145deg,#331812,#180b09);border:2px solid var(--gold);border-radius:20px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;overflow:hidden}
+.hub-profile-card{background:linear-gradient(145deg,#331812,#180b09);border:2px solid var(--gold);border-radius:20px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;overflow:visible}
 .hub-profile-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
 .hub-btn{width:100%;min-height:66px;padding:13px 18px;border-radius:16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:2px solid var(--gold);transition:transform .14s ease}
 .hub-btn:hover{transform:translateY(-2px)}
@@ -160,7 +176,6 @@ header.show{display:flex}
 .map-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:640px){.map-cards{grid-template-columns:1fr}}
 
-/* Süslü Ankara Haritası Kartı */
 .map-card{min-height:245px;border-radius:22px;padding:20px;cursor:pointer;position:relative;overflow:hidden;border:2px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:linear-gradient(180deg,rgba(12,7,6,.16),rgba(12,7,6,.94)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Crect width='600' height='320' fill='%23291416'/%3E%3Ccircle cx='490' cy='72' r='34' fill='%23f59e0b' opacity='.35'/%3E%3Cpolygon points='115,320 135,108 155,320' fill='%23f5f5f4' opacity='.42'/%3E%3Crect x='100' y='88' width='70' height='26' rx='8' fill='%23fef08a' opacity='.72'/%3E%3C/svg%3E") center/cover no-repeat;transition:transform .2s ease,box-shadow .2s ease}
 .map-card.ankara-ornate{
   border:2.5px solid #fef08a;
@@ -210,7 +225,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .hud-pill{position:absolute;top:10px;left:10px;z-index:10;background:rgba(10,6,5,.92);padding:8px 13px;border-radius:12px;font-weight:800;font-size:12.5px;border:1px solid var(--line)}
 .map-ctrl{position:absolute;bottom:12px;right:12px;z-index:10;display:flex;gap:6px;background:rgba(10,6,5,.88);padding:6px;border-radius:12px;border:1px solid var(--line)}
 .sidebar{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px;display:flex;flex-direction:column;gap:10px}
-.active-box{background:var(--card2);border-radius:14px;padding:11px;border:1px solid rgba(245,158,11,.28);overflow:hidden}
+.active-box{background:var(--card2);border-radius:14px;padding:11px;border:1px solid rgba(245,158,11,.28);overflow:visible}
 .scores{display:flex;flex-direction:column;gap:7px}
 .empire-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;background:var(--card2);border:2px solid transparent;font-size:12.5px}
 .empire-row.active{border-color:var(--gold2)}
@@ -235,10 +250,10 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .villager{animation:walker 6s ease-in-out infinite alternate}
 @keyframes walker{0%{transform:translate(0,0)}50%{transform:translate(28px,-12px)}100%{transform:translate(-22px,14px)}}
 
-.rp-track-wrap{display:flex;gap:12px;overflow-x:auto;padding:14px 6px 20px}
+.rp-track-wrap{display:flex;gap:12px;overflow-x:auto;padding:18px 6px 20px}
 .rp-card{flex:0 0 250px;background:linear-gradient(170deg,#2d1713,#140a08);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .shop-grid,.city-grid,.title-grid,.quest-grid,.rank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.card-box{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.card-box{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:visible}
 .rank-card.current{border-color:#fef08a;box-shadow:0 0 18px rgba(254,240,138,.28)}
 .rank-card.hype-rank{background:linear-gradient(155deg,#450a0a,#78350f 55%,#290909);border-color:#fef08a}
 .parchment-mail{background:linear-gradient(165deg,#f7ebd2,#ecd5a7 60%,#dfc088);color:#2b1506;border:2px solid #92400e;border-radius:14px;padding:16px;cursor:pointer}
@@ -275,7 +290,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <div id="snowLayer" class="snow-layer"></div>
 <div id="defeatFlash" class="defeat-flash"><div class="defeat-banner" id="defeatBannerText">BOZGUN</div></div>
 <div id="promoToast" class="promo-toast"><div id="promoToastTitle" style="font-family:var(--calligraphy);font-size:18px;font-weight:900;color:#fef08a;">TERFİ ETTİN!</div><div id="promoToastSub" style="font-size:12.5px;margin-top:2px;"></div></div>
-<div id="comboPopup" class="combo-popup"><div id="comboPopupTop" class="combo-popup-top"></div><div id="comboPopupSub" class="combo-popup-sub"></div></div>
+<div id="comboPopup" class="combo-popup"><span id="comboPopupTop" class="combo-popup-top"></span><span id="comboPopupSub" class="combo-popup-sub"></span></div>
 
 <header id="topBar">
   <span class="logo-mark">FETİH 2027</span>
@@ -306,7 +321,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <button class="btn ghost sm" id="drawerChatBtn" type="button">Divan Sohbeti</button>
   <button class="btn ghost sm" id="drawerEventBtn" type="button">Soru Etkinliği (1 Kişilik)</button>
   <button class="btn ghost sm" id="drawerSettingsBtn" type="button">Ayarlar</button>
-  <button class="btn ghost sm" id="drawerSeasonBtn" type="button">1. Sezon • Fatih Sultan Mehmed</button>
+  <button class="btn ghost sm" id="drawerSeasonBtn" type="button">1. Sezon • Fatih Sultan Süleyman</button>
   <button class="btn ghost sm" id="drawerShopBtn" type="button">Sandık &amp; Market</button>
   <button class="btn ghost sm" id="drawerFeedbackBtn" type="button">Görüş &amp; Öneri</button>
   <button class="btn ghost sm" id="drawerPalaceBtn" type="button">Devlet</button>
@@ -349,7 +364,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     <button class="hub-btn quest-btn" id="hubQuestBtn" type="button"><div><div class="hub-btn-title">GÜNLÜK 5 GÖREV</div><div class="hub-btn-sub" id="hubQuestSub">Sezonda ilerlemek için SP kazan</div></div><span>📜</span></button>
     <button class="hub-btn chat-btn" id="hubChatBtn" type="button"><div><div class="hub-btn-title">DİVAN SOHBETİ</div><div class="hub-btn-sub">Müttefiklerinle (arkadaşlarınla) yazış • Günlük sıfırlanır</div></div><span>🕊</span></button>
     <button class="hub-btn event-btn" id="hubEventBtn" type="button"><div><div class="hub-btn-title">SORU ETKİNLİĞİ</div><div class="hub-btn-sub">Şimşek, Bölme Operasyonu, Çorba • Ayrı tablo</div></div><span>⚡</span></button>
-    <button class="hub-btn secondary" id="hubSeasonBtn" type="button"><div><div class="hub-btn-title">1. SEZON • FATİH SULTAN MEHMED</div><div class="hub-btn-sub">100 Tekrarsız Kurdele &amp; Tamamını Al</div></div><span>✦</span></button>
+    <button class="hub-btn secondary" id="hubSeasonBtn" type="button"><div><div class="hub-btn-title">1. SEZON • FATİH SULTAN SÜLEYMAN</div><div class="hub-btn-sub">100 Tekrarsız Kurdele &amp; Tamamını Al</div></div><span>✦</span></button>
     <button class="hub-btn crate" id="hubCrateBtn" type="button"><div><div class="hub-btn-title">MİTİK SANDIK</div><div class="hub-btn-sub">10.000 Akçe / 10x • Âteş-i Revan Hünkârı</div></div><span>🔥</span></button>
     <button class="hub-btn castle-crate" id="hubCastleCrateBtn" type="button"><div><div class="hub-btn-title">ŞATO SANDIĞI</div><div class="hub-btn-sub">1.000 Tek • 10.000 10x • Karlı Gökyüzü Şatosu</div></div><span>❄</span></button>
     <button class="hub-btn feedback" id="hubFeedbackBtn" type="button"><div><div class="hub-btn-title">GÖRÜŞ &amp; ÖNERİ</div><div class="hub-btn-sub">Divan güverciniyle öneri ilet</div></div><span>✉</span></button>
@@ -380,7 +395,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <section id="questView" class="view">
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><h1>Günlük 5 Görev</h1><p class="muted">Görevleri tamamlayarak 1. Sezon (Fatih Sultan Mehmed) için SP kazan.</p></div>
+      <div><h1>Günlük 5 Görev</h1><p class="muted">Görevleri tamamlayarak 1. Sezon (Fatih Sultan Süleyman) için SP kazan.</p></div>
       <button class="btn ghost sm" data-back type="button">← Geri</button>
     </div>
     <div id="questGrid" class="quest-grid"></div>
@@ -533,7 +548,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <section id="seasonView" class="view">
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <h1>1. Sezon • Fatih Sultan Mehmed Sezonu</h1>
+      <h1>1. Sezon • Fatih Sultan Süleyman Sezonu</h1>
       <div style="display:flex;gap:8px;">
         <button class="btn sm" id="claimAllSeasonBtn" type="button">Tamamını Al</button>
         <button class="btn ghost sm" data-back type="button">← Geri</button>
@@ -734,7 +749,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   ];
 
   var PATCH_NOTES=[
-    'Yama Notu v3.0: Yönlü fetih okları, süslü Ankara kartı, Online Eşleşme Çok Yakında',
+    'Yama Notu v3.1: Fatih Sultan Süleyman tacı & yanan kombo esprisi',
     'Yama Notu v2.9: Sefer yalnızca tüm rakipler elenince biter',
     'Yama Notu v2.6: Sezon boyu sıralama korunur • 🥇 100.000 • 🥈 50.000 • 🥉 25.000 Akçe'
   ];
@@ -806,7 +821,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     'Zümrüt-i Safa Hazretleri','Süreyya-ı Hümayun','Lâl-i Cihan Efendimiz','Gül-i Sultan-ı Âlem','İnci-i Divan-ı Zarif','Kamer-i Devlet-i Âli','Bahar-ı Kasr-ı Nur','Misk-i Enderun','Nilüfer-i Hilafet','Şebnem-i Saltanat',
     'Hünkâr-ı Lütuf','Padişah-ı Kerem','Sultan-ı Münevver','Hakan-ı Zarif','Kağan-ı Âli','Şah-ı Cihan','Mir-i Hümayun','Bey-i Safa','Reis-i Divan','Sadr-ı Enderun',
     'Cihan-ı Müstesna','Gülzar-ı Saltanat','Ravza-i Hilafet','Cennet-i Kubbe','Firdövs-i Nur','Buhur-ı Şeref','Anber-i Hümayun','Kafur-ı Safa','Selsebil-i Lütuf','Kevser-i Cihan',
-    'Zıllullah-ı Âlem','Sahib-i Kıran-ı Zarif','Sultanü’l-Berreyn','Hakanü’l-Bahreyn','Kaysar-ı Rum-ı Âli','Mühr-i Süleyman-ı Nur','Tâc-ı Cihan-ı Hümayun','Hünkâr-ı Zü’l-Celâl','Şehinşah-ı Safa','Fatih Sultan Mehmet Hazretleri'
+    'Zıllullah-ı Âlem','Sahib-i Kıran-ı Zarif','Sultanü’l-Berreyn','Hakanü’l-Bahreyn','Kaysar-ı Rum-ı Âli','Mühr-i Süleyman-ı Nur','Tâc-ı Cihan-ı Hümayun','Hünkâr-ı Zü’l-Celâl','Şehinşah-ı Safa','Fatih Sultan Süleyman'
   ];
 
   var SEASON_REWARDS=[];
@@ -889,13 +904,15 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var el=byId('comboPopup');
     byId('comboPopupTop').textContent='⚡ '+title;
     byId('comboPopupSub').textContent=sub;
-    el.style.left=Math.max(110,Math.min(window.innerWidth-110,x))+'px';
-    el.style.top=Math.max(92,Math.min(window.innerHeight-40,y))+'px';
-    el.classList.remove('show');
+    el.style.left=Math.max(120,Math.min(window.innerWidth-120,x))+'px';
+    el.style.top=Math.max(115,Math.min(window.innerHeight-50,y))+'px';
+    el.classList.remove('burning','show');
     void el.offsetWidth;
     el.classList.add('show');
-    clearTimeout(showComboAtTouch._t);
-    showComboAtTouch._t=setTimeout(function(){el.classList.remove('show');},1350);
+    clearTimeout(showComboAtTouch._burnT);
+    clearTimeout(showComboAtTouch._hideT);
+    showComboAtTouch._burnT=setTimeout(function(){el.classList.add('burning');},2600);
+    showComboAtTouch._hideT=setTimeout(function(){el.classList.remove('show','burning');},3250);
   }
 
   function readSession(){try{var r=window.localStorage.getItem(SESSION_KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
@@ -1051,10 +1068,14 @@ svg#riskSvg{width:100%;height:100%;display:block}
     return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 1.5-5 3-7 .5 2 2 2.5 3 2-1-2-1-4 0-6z"/></svg>';
   }
 
+  function topCrownSvg(){
+    return '<svg class="title-crown-top" viewBox="0 0 28 18" fill="none"><path d="M2 15L5 5l6.5 5L14 2l2.5 8L23 5l3 10H2z" fill="#fef08a" stroke="#b45309" stroke-width="1.6" stroke-linejoin="round"/><circle cx="14" cy="1.8" r="1.7" fill="#fffbeb"/></svg>';
+  }
+
   function renderTitle(id){
     if(!id)return '<span class="muted">Ünvansız</span>';
-    if(id==='crate_fire_mythic')return '<span class="title-ribbon tr-mythic-revan">'+iconSvg('flame')+'Âteş-i Revan Hünkârı</span>';
-    if(id==='sr_100')return '<span class="title-ribbon tr-fatih">'+iconSvg('crown')+'Fatih Sultan Mehmet Hazretleri</span>';
+    if(id==='crate_fire_mythic')return '<span class="title-ribbon tr-mythic-revan">'+topCrownSvg()+iconSvg('flame')+'Âteş-i Revan Hünkârı</span>';
+    if(id==='sr_100')return '<span class="title-ribbon tr-fatih">'+topCrownSvg()+iconSvg('crown')+'Fatih Sultan Süleyman</span>';
     for(var a=0;a<ACHIEVEMENT_TITLES.length;a++){var at=ACHIEVEMENT_TITLES[a];if(at.id===id)return '<span class="'+at.cls+'">'+iconSvg(at.icon)+esc(at.name)+'</span>';}
     for(var i=0;i<SEASON_REWARDS.length;i++){var sr=SEASON_REWARDS[i];if(sr.id===id){var ic=sr.tier===100?'crown':sr.tier>=85?'flame':sr.tier>=45?'shield':'book';return '<span class="'+sr.cls+'">'+iconSvg(ic)+esc(sr.name)+'</span>';}}
     return '<span class="title-ribbon tr-common">'+esc(id)+'</span>';
@@ -1492,8 +1513,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
     currentUser.activeTitle='sr_100';
     saveAccount(currentUser);
     sfxFanfare();
-    if(added>0)pushGlobalFeed(currentUser.ruler+' Fatih Sultan Mehmed Sezonu ödüllerinin tamamını aldı!',true);
-    showPromotionToast('1. SEZON TAMAMLANDI','Fatih Sultan Mehmed Hazretleri ünvanı ve açık tüm ödüller alındı.');
+    if(added>0)pushGlobalFeed(currentUser.ruler+' Fatih Sultan Süleyman Sezonu ödüllerinin tamamını aldı!',true);
+    showPromotionToast('1. SEZON TAMAMLANDI','Fatih Sultan Süleyman ünvanı ve açık tüm ödüller alındı.');
     openSeason();
   }
 
