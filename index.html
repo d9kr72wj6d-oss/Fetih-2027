@@ -46,40 +46,54 @@ header.show{display:flex}
 .ticker-bar.show{display:block}
 .ticker-track{display:inline-block;white-space:nowrap;will-change:transform;font-size:12.5px;font-weight:800;color:#fef08a}
 
-/* PUBG Tarzı Ünvanlar — Sezon Zirvesi vs Mitik Ayrımı */
-.pubg-title{
-  position:relative;display:inline-flex;align-items:center;gap:6px;
-  font-family:var(--calligraphy);font-style:italic;font-weight:900;letter-spacing:1.1px;
-  padding:3px 10px;border-radius:6px;line-height:1.2
+/* Sezon & Divan Ünvanları */
+.divan-title{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--calligraphy);font-style:italic;font-weight:900;letter-spacing:1.2px;
+  padding:3px 11px;border-radius:7px;line-height:1.25
 }
-.pubg-t1{color:#86efac;background:rgba(6,78,59,.45);border-bottom:1.5px solid #34d399}
-.pubg-t2{color:#7dd3fc;background:rgba(30,58,138,.45);border-bottom:1.5px solid #38bdf8}
-.pubg-t3{color:#e9d5ff;background:rgba(76,29,149,.48);border-bottom:1.5px solid #c084fc}
-.pubg-t4{color:#fecaca;background:rgba(127,29,29,.52);border-bottom:1.5px solid #f87171}
-.pubg-t5{color:#fef08a;background:rgba(120,53,15,.55);border-bottom:1.5px solid #fbbf24}
+.dt-1{color:#86efac;background:rgba(6,78,59,.42);border-bottom:1.5px solid #34d399}
+.dt-2{color:#7dd3fc;background:rgba(30,58,138,.42);border-bottom:1.5px solid #38bdf8}
+.dt-3{color:#e9d5ff;background:rgba(76,29,149,.45);border-bottom:1.5px solid #c084fc}
+.dt-4{color:#fecaca;background:rgba(127,29,29,.48);border-bottom:1.5px solid #f87171}
+.dt-5{color:#fef08a;background:rgba(120,53,15,.52);border-bottom:1.5px solid #fbbf24}
 
-/* Sezon Sonu: Fatih Sultan Mehmet (Altın-Kor Hattı) */
+/* 1. Sezon Sonu: Fatih Sultan Mehmet (Kor-Altın Mühür) */
+.fatih-flame-box{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:8px 18px;isolation:isolate}
+.fatih-flame-box::before{
+  content:"";position:absolute;inset:-11px -16px -4px -16px;border-radius:999px;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 35% 110% at 22% 85%,rgba(254,240,138,.85),rgba(245,158,11,.5) 58%,transparent 78%),
+    radial-gradient(ellipse 42% 120% at 50% 78%,rgba(255,251,235,.92),rgba(234,88,12,.62) 58%,transparent 78%),
+    radial-gradient(ellipse 35% 110% at 78% 85%,rgba(253,224,71,.82),rgba(153,27,27,.48) 58%,transparent 78%);
+  filter:blur(7px);animation:flameRise 1.1s ease-in-out infinite alternate
+}
 .title-fatih{
-  position:relative;display:inline-flex;align-items:center;gap:6px;padding:5px 15px;border-radius:8px;
-  font-family:var(--calligraphy);font-style:italic;font-weight:900;font-size:14.5px;letter-spacing:1.8px;
-  color:#fffbeb;background:linear-gradient(90deg,rgba(124,45,18,.88),rgba(180,83,9,.92),rgba(124,45,18,.88));
-  border:1px solid rgba(254,240,138,.8);box-shadow:0 0 18px rgba(245,158,11,.5)
+  font-family:var(--calligraphy);font-style:italic;font-weight:900;font-size:14.5px;letter-spacing:1.9px;
+  color:#fffbeb;background:linear-gradient(90deg,#7c2d12,#b45309 50%,#7c2d12);
+  padding:5px 15px;border-radius:8px;border:1px solid rgba(254,240,138,.88);box-shadow:0 0 18px rgba(245,158,11,.55)
 }
 
-/* Mitik Sandık: Savaş Tanrısı (Ayrı Yakut-Kıvılcım Çerçevesi) */
-.title-mythic-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:7px 18px;isolation:isolate}
-.title-mythic-wrap::before{
-  content:"";position:absolute;inset:-8px -12px;border-radius:999px;z-index:-1;pointer-events:none;
-  background:conic-gradient(from 0deg,#f43f5e,#fef08a,#dc2626,#fb923c,#f43f5e);
-  filter:blur(7px);opacity:.9;animation:mythicSpin 3.4s linear infinite
+/* Mitik Sandık Ünvanı: Âteş-i Cihan-ı Hünkâr (Ateş & Kıvılcım — Dönme Yok) */
+.mythic-flame-box{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;isolation:isolate}
+.mythic-flame-box::before{
+  content:"";position:absolute;inset:-18px -22px -6px -22px;border-radius:999px;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 26% 115% at 16% 82%,#fef08a,rgba(220,38,38,.88) 52%,transparent 76%),
+    radial-gradient(ellipse 34% 130% at 42% 74%,#fffbeb,rgba(249,115,22,.92) 54%,transparent 78%),
+    radial-gradient(ellipse 34% 130% at 62% 74%,#fef08a,rgba(190,18,60,.92) 54%,transparent 78%),
+    radial-gradient(ellipse 26% 115% at 85% 82%,#f59e0b,rgba(127,29,29,.88) 52%,transparent 76%);
+  filter:blur(6px);animation:flameRise .88s ease-in-out infinite alternate
 }
-@keyframes mythicSpin{to{transform:rotate(360deg)}}
-.title-mythic{
-  position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;
-  font-family:var(--calligraphy);font-style:italic;font-weight:900;font-size:14.5px;letter-spacing:2px;
-  color:#fff1f2;background:linear-gradient(135deg,#2a0410,#881337 55%,#4c0519);
-  border:1.5px solid #fda4af;text-shadow:0 0 12px rgba(251,113,133,.95)
+@keyframes flameRise{0%{transform:translateY(2px) scale(.96);opacity:.86}100%{transform:translateY(-7px) scale(1.1);opacity:1}}
+.title-mythic-seal{
+  position:relative;overflow:hidden;
+  font-family:var(--calligraphy);font-style:italic;font-weight:900;font-size:15px;letter-spacing:2px;
+  color:#fffbeb;background:linear-gradient(110deg,#450a0a 0%,#b91c1c 36%,#f59e0b 55%,#7f1d1d 84%,#450a0a 100%);
+  padding:7px 20px;border-radius:999px;border:1.5px solid #fef08a;box-shadow:0 0 28px rgba(239,68,68,.9)
 }
+.title-mythic-seal::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.68),transparent);animation:sealGleam 2.1s ease-in-out infinite}
+@keyframes sealGleam{0%{left:-80%}100%{left:140%}}
 
 .drawer{position:fixed;top:56px;right:12px;width:min(300px,calc(100vw - 24px));background:rgba(20,10,8,.98);border:2px solid var(--gold);border-radius:16px;padding:12px;z-index:120;display:none;flex-direction:column;gap:8px}
 .drawer.open{display:flex}
@@ -88,8 +102,12 @@ header.show{display:flex}
 @keyframes viewIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 
 #splashView.active{position:relative;overflow:hidden;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(circle at 50% 24%,rgba(251,191,36,.24),transparent 54%),radial-gradient(circle at 18% 92%,rgba(185,28,28,.58),transparent 52%),linear-gradient(180deg,#2d080f 0%,#140707 58%,#050202 100%)}
-.compass-ring{position:absolute;width:min(540px,88vw);aspect-ratio:1/1;border-radius:50%;pointer-events:none;border:2px dashed rgba(254,240,138,.32);animation:compassRot 26s linear infinite}
+.compass-wrap{position:absolute;width:min(540px,88vw);aspect-ratio:1/1;display:grid;place-items:center;pointer-events:none}
+.compass-ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(254,240,138,.36);animation:compassRot 28s linear infinite}
 @keyframes compassRot{to{transform:rotate(360deg)}}
+.compass-letters{position:relative;width:100%;height:100%;font-family:var(--calligraphy);font-weight:900;font-size:clamp(22px,4vw,34px);color:rgba(254,240,138,.52);letter-spacing:4px}
+.compass-letters span{position:absolute;transform:translate(-50%,-50%)}
+.cl-n{top:10%;left:50%}.cl-e{top:50%;right:4%}.cl-s{bottom:2%;left:50%}.cl-w{top:50%;left:10%}
 .splash-hero{position:relative;z-index:2;max-width:740px;width:100%;text-align:center;padding:24px 18px;display:flex;flex-direction:column;gap:14px;align-items:center}
 .calligraphy-title{display:inline-flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;font-family:var(--calligraphy);font-style:italic;font-size:clamp(48px,10.5vw,90px);font-weight:900;line-height:1;letter-spacing:5px}
 .gold-letter{background:linear-gradient(180deg,#ffffff 0%,#fef08a 40%,#f59e0b 76%,#7f1d1d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -149,7 +167,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .chat-panel{background:#0d0706;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .chat-feed{max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
 .chat-msg{background:#1b0e0b;border:1px solid rgba(251,191,36,.2);border-radius:9px;padding:6px 8px;font-size:11.5px}
-.chat-msg.mythic{border-color:#fda4af;background:linear-gradient(90deg,#4c0519,#881337);color:#fff1f2;font-weight:800}
+.chat-msg.mythic{border-color:#fef08a;background:linear-gradient(90deg,#7f1d1d,#b45309);color:#fffbeb;font-weight:800}
 .chat-form{display:flex;gap:6px}
 .chat-form input{margin-top:0;padding:8px 10px;font-size:12.5px}
 
@@ -181,7 +199,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .choice{padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer}
 .roll-list{display:flex;flex-direction:column;gap:6px;text-align:left}
 .roll-item{padding:8px 10px;border-radius:10px;background:#120807;border:1px solid rgba(251,191,36,.28);font-size:12.5px}
-.roll-item.hit-relic{border-color:#fda4af;background:linear-gradient(90deg,#4c0519,#881337);color:#fff1f2;font-weight:900}
+.roll-item.hit-relic{border-color:#fef08a;background:linear-gradient(90deg,#991b1b,#d97706);color:#fffbeb;font-weight:900}
 </style>
 </head>
 <body>
@@ -215,7 +233,15 @@ svg#riskSvg{width:100%;height:100%;display:block}
 </aside>
 
 <section id="splashView" class="view active">
-  <div class="compass-ring"></div>
+  <div class="compass-wrap">
+    <div class="compass-ring"></div>
+    <div class="compass-letters">
+      <span class="cl-n">F</span>
+      <span class="cl-e">T</span>
+      <span class="cl-s">H</span>
+      <span class="cl-w">E</span>
+    </div>
+  </div>
   <div class="splash-hero">
     <div class="calligraphy-title"><span class="gold-letter">FETİH</span><span class="year-script">2027</span></div>
     <p class="muted" style="max-width:520px;font-size:15px;">Ateş, barut ve divan stratejisi. Pusulayı çevir, surları aş, En İyi Padişahlar arasına adını yazdır.</p>
@@ -239,7 +265,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     </div>
     <button class="hub-btn primary" id="hubPlayBtn" type="button"><div><div class="hub-btn-title">SEFERE BAŞLA</div><div class="hub-btn-sub">Harita → Mod → 20 Ülke Bayrağı</div></div><span>⚔</span></button>
     <button class="hub-btn secondary" id="hubSeasonBtn" type="button"><div><div class="hub-btn-title">1. SEZON</div><div class="hub-btn-sub">Fatih Sultan Mehmet • Sezon Unvanları</div></div><span>✦</span></button>
-    <button class="hub-btn crate" id="hubCrateBtn" type="button"><div><div class="hub-btn-title">SANDIK</div><div class="hub-btn-sub">10.000 Akçe / 10x • Savaş Tanrısı</div></div><span>♛</span></button>
+    <button class="hub-btn crate" id="hubCrateBtn" type="button"><div><div class="hub-btn-title">SANDIK</div><div class="hub-btn-sub">10.000 Akçe / 10x • Âteş-i Cihan-ı Hünkâr</div></div><span>🔥</span></button>
     <button class="hub-btn feedback" id="hubFeedbackBtn" type="button"><div><div class="hub-btn-title">GÖRÜŞ &amp; ÖNERİ</div><div class="hub-btn-sub">Divan güverciniyle öneri ilet</div></div><span>✉</span></button>
     <button class="hub-btn palace" id="hubPalaceBtn" type="button"><div><div class="hub-btn-title">DEVLET</div><div class="hub-btn-sub">Şehir haritası, çarşı &amp; dolaşan halk</div></div><span>🏰</span></button>
     <button class="hub-btn link-acc" id="hubLinkAccountBtn" type="button"><div><div class="hub-btn-title">HESAP BAĞLA</div><div class="hub-btn-sub">Yeni oyuncu aç veya hesabına geç</div></div><span>⇄</span></button>
@@ -250,7 +276,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;"><h1>Ayarlar</h1><button class="btn ghost sm" data-back type="button">← Geri</button></div>
     <div class="panel" style="display:flex;justify-content:space-between;align-items:center;">
-      <div><strong>Ses Efektleri</strong><div class="muted">Kılıç, top, kurşun, fanfar ve tuş sesi</div></div>
+      <div><strong>Ses Efektleri</strong><div class="muted">Kurşun, top, kılıç, fanfar ve tuş sesi</div></div>
       <button class="btn sm" id="soundToggleBtn" type="button">Açık</button>
     </div>
   </div>
@@ -318,7 +344,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;"><div><h1>Sandık &amp; Market</h1><p class="muted" id="shopSummary"></p></div><button class="btn ghost sm" data-back type="button">← Geri</button></div>
     <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-      <div><h2 style="color:var(--gold2);">10x Mitik Sandık (10.000 Akçe)</h2><div id="cratePreview" style="margin-top:6px;"></div></div>
+      <div><h2 style="color:var(--gold2);">10x Mitik Sandık (10.000 Akçe)</h2><div id="cratePreview" style="margin-top:8px;"></div></div>
       <button class="btn" id="openCrateBtn" type="button">10x Çevir (10.000 Akçe)</button>
     </div>
     <div id="shopGrid" class="shop-grid"></div>
@@ -377,22 +403,22 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <script>
 (function(){
   var FIREBASE_URL='https://fetih-2027-default-rtdb.firebaseio.com';
-  var DB_KEY='fetih_2027_lb_v17', MAIL_KEY='fetih_2027_mail_v17', CHAT_KEY='fetih_2027_chat_v17', ACC_KEY='fetih_2027_acc_v17', FEED_KEY='fetih_2027_feed_v17';
+  var DB_KEY='fetih_2027_lb_v18', MAIL_KEY='fetih_2027_mail_v18', CHAT_KEY='fetih_2027_chat_v18', ACC_KEY='fetih_2027_acc_v18', FEED_KEY='fetih_2027_feed_v18';
   var CRATE_COST=10000, FURKAN_GOLD=99999999999999, MAX_LEVEL=300, FURKAN_SP=15000;
   var REGIONS=['Çankaya','Keçiören','Yenimahalle','Mamak','Etimesgut','Sincan','Altındağ','Pursaklar','Polatlı','Gölbaşı','Beypazarı','Nallıhan','Haymana','Kızılcahamam','Akyurt','Elmadağ','Çubuk','Kahramankazan','Ayaş','Bala','Şereflikoçhisar','Kalmış','Güdül','Evren'];
 
   var SEED_PLAYERS={
     'yavuz_han':{key:'yavuz_han',ruler:'Yavuz Han',empire:'Kızıl Sancak',flag:'TR',level:240,gold:485000,sp:12000,conquests:64,activeTitle:'sr_100',updated:1},
-    'alparslan_bey':{key:'alparslan_bey',ruler:'Alparslan Bey',empire:'Otağ-ı Kübra',flag:'AZ',level:185,gold:290000,sp:9250,conquests:49,activeTitle:'crate_war_god',updated:1},
+    'alparslan_bey':{key:'alparslan_bey',ruler:'Alparslan Bey',empire:'Otağ-ı Kübra',flag:'AZ',level:185,gold:290000,sp:9250,conquests:49,activeTitle:'crate_fire_mythic',updated:1},
     'selim_divan':{key:'selim_divan',ruler:'Selim Divan',empire:'Altın Kubbe',flag:'DE',level:140,gold:142000,sp:7000,conquests:38,activeTitle:'sr_65',updated:1},
     'emir_kagan':{key:'emir_kagan',ruler:'Emir Kağan',empire:'Gök Tuğ',flag:'JP',level:95,gold:88000,sp:4750,conquests:27,activeTitle:'sr_40',updated:1}
   };
 
   var DEFAULT_NEWS=[
-    'Mitik Sandık Divanda: Savaş Tanrısı mührü için 10x çevirmeler açık',
+    'Mitik Sandık Divanda: Âteş-i Cihan-ı Hünkâr mührü için 10x çevirmeler açık',
     'Mod Duyurusu: 60 Saniye Fetih ve Şimşek Çarpması oynanabilir',
     'Yakında: İstanbul Haritası Boğaz seferleriyle geliyor',
-    '1. Sezon Zirvesi: Fatih Sultan Mehmet unvanı seni bekliyor'
+    '1. Sezon Zirvesi: Fatih Sultan Mehmet mührü seni bekliyor'
   ];
 
   var COUNTRIES=[
@@ -418,11 +444,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
     {id:'divan_siege',name:'Divan Kuşatması',sec:5,desc:'Kalın surlu merkezler ve ağır top atışlarıyla kuşatma modu.'}
   ];
 
-  var PUBG_TITLES=['Asil Sancak','Fatih-i Divan','Kıyamet Muhafızı','Son Hükümdar','Yıkılmaz Cephe','Kızıl Komutan','Göklerin Efendisi','Sınır Avcısı','Altın Taktisyen','Demir İrade','Efsanevi Akıncı','Gece Kartalı','Ateş Hattı','Hükümran','Büyük Stratejist'];
+  var DIVAN_TITLES=['Tuğra-yı Âli','Sancak-ı Şerif','Kubbealtı Hünkârı','Divan-ı Hümayun','Akıncı Serdarı','Nizam-ı Cedit','Mühür-i Devlet','Ferman-ı Kadim','Otağ-ı Zafer','Burç-ı Metin','Kasır-ı Cennet','Hazine-i Cihan','Kızıl-ı Tuğ','Altın-ı Divan','Demir-i Sur'];
   var SEASON_REWARDS=[];
   for(var t=1;t<=100;t++){
-    var name=t===100?'Fatih Sultan Mehmet':PUBG_TITLES[(t-1)%PUBG_TITLES.length];
-    var cls=t===100?'title-fatih':'pubg-title pubg-t'+Math.min(5,Math.ceil(t/20));
+    var name=t===100?'Fatih Sultan Mehmet':DIVAN_TITLES[(t-1)%DIVAN_TITLES.length];
+    var cls=t===100?'title-fatih':'divan-title dt-'+Math.min(5,Math.ceil(t/20));
     SEASON_REWARDS.push({tier:t,needSp:t*50,id:'sr_'+t,name:name,cls:cls});
   }
 
@@ -433,12 +459,12 @@ svg#riskSvg{width:100%;height:100%;display:block}
     {ruler:'Hakan 4',empire:'Mor Kule',flag:'JP'}
   ];
 
-  var currentUser={key:'furkan',ruler:'Furkan',empire:'Divan-ı Âli',flag:'TR',code:'',isFurkan:true,level:MAX_LEVEL,gold:FURKAN_GOLD,pool:5,sp:FURKAN_SP,conquests:0,titlesOwned:['crate_war_god','sr_100'],activeTitle:'crate_war_god',claimed:[100],welcomeClaimed:true,city:{palace:1,houses:4,farm:2,well:2,bazaar:1,barracks:1}};
+  var currentUser={key:'furkan',ruler:'Furkan',empire:'Divan-ı Âli',flag:'TR',code:'',isFurkan:true,level:MAX_LEVEL,gold:FURKAN_GOLD,pool:5,sp:FURKAN_SP,conquests:0,titlesOwned:['crate_fire_mythic','sr_100'],activeTitle:'crate_fire_mythic',claimed:[100],welcomeClaimed:true,city:{palace:1,houses:4,farm:2,well:2,bazaar:1,barracks:1}};
   var players=[],districts=[],turn=0,phase='pick',targetIdx=null,siegeLeft=0,ans=0,qTimer=null,qLeft=0,playerCount=1,selectedMode='classic',allyIdx=null,aiTimer=null;
   var navHistory=['hubView'];
   var sfxOn=true,audioCtx=null,memDB={},memFeed=[],tickerPos=0,tickerRaf=null;
   var cScale=1,cX=0,cY=0,cPan=false,cSX=0,cSY=0;
-  var bc=(typeof BroadcastChannel!=='undefined')?new BroadcastChannel('fetih_2027_bc_v17'):null;
+  var bc=(typeof BroadcastChannel!=='undefined')?new BroadcastChannel('fetih_2027_bc_v18'):null;
 
   function byId(id){return document.getElementById(id);}
   function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
@@ -462,16 +488,17 @@ svg#riskSvg{width:100%;height:100%;display:block}
     try{var t=ctx.currentTime+(delay||0),len=Math.max(1,Math.floor(ctx.sampleRate*dur)),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len*.35));var src=ctx.createBufferSource();src.buffer=buf;var f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(freq,t);var g=ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);src.stop(t+dur);}catch(e){}
   }
   function sfxClick(){tone(740,560,.05,'sine',.05,0);}
+  function sfxShot(){noise(.06,3600,.22,0);tone(980,220,.08,'square',.08,0);}
   function sfxSword(){tone(1600,520,.14,'sawtooth',.1,0);noise(.09,2800,.14,.04);}
-  function sfxBomb(){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');noise(.55,130,.38,0);tone(110,36,.45,'sine',.18,0);}
+  function sfxBomb(){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');sfxShot();noise(.55,130,.38,.05);tone(110,36,.45,'sine',.18,.05);}
   function sfxFanfare(){tone(523.25,523.25,.16,'triangle',.11,0);tone(659.25,659.25,.16,'triangle',.11,.12);tone(783.99,1046.5,.35,'triangle',.14,.24);}
 
   function renderTitle(id){
     if(!id)return '<span class="muted">Ünvansız</span>';
-    if(id==='crate_war_god')return '<span class="title-mythic-wrap"><span class="title-mythic">⚔ Savaş Tanrısı</span></span>';
-    if(id==='sr_100')return '<span class="title-fatih">♛ Fatih Sultan Mehmet</span>';
+    if(id==='crate_fire_mythic')return '<span class="mythic-flame-box"><span class="title-mythic-seal">🔥 Âteş-i Cihan-ı Hünkâr 🔥</span></span>';
+    if(id==='sr_100')return '<span class="fatih-flame-box"><span class="title-fatih">♛ Fatih Sultan Mehmet</span></span>';
     var found=null;for(var i=0;i<SEASON_REWARDS.length;i++)if(SEASON_REWARDS[i].id===id){found=SEASON_REWARDS[i];break;}
-    if(!found)return '<span class="pubg-title pubg-t5">'+esc(id)+'</span>';
+    if(!found)return '<span class="divan-title dt-5">'+esc(id)+'</span>';
     return '<span class="'+found.cls+'">'+esc(found.name)+'</span>';
   }
 
@@ -565,7 +592,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
     else showView('hubView',false);
   }
 
-  /* Haritada Belirgin Saray */
   function palaceSvg(color,x,y,w,h){
     var cx=x+w/2;
     return '<g>'
@@ -644,7 +670,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function onRegion(idx){
     var d=districts[idx],p=players[turn];
     if(phase==='pick'){if(d.owner!==null)return;d.owner=turn;d.troops=2;d.capital=true;p.pool=Math.max(0,p.pool-1);sfxFanfare();var pk=0;for(var i=0;i<districts.length;i++)if(districts[i].owner!==null)pk++;if(pk>=players.length){phase='play';turn=0;renderMap();showTurnCurtain(0,function(){});}else endTurn();return;}
-    if(d.owner===turn){if(p.pool>0){p.pool--;d.troops++;sfxSword();renderMap();}return;}
+    if(d.owner===turn){if(p.pool>0){p.pool--;d.troops++;sfxShot();renderMap();}return;}
     if(allyIdx!==null&&d.owner===allyIdx){byId('banterBox').textContent='İttifak topraklarına saldıramazsın!';return;}
     if(d.owner!==null&&d.capital&&regCount(d.owner)>1){byId('banterBox').textContent='Saray dokunulmaz!';return;}
     if(!hasAccess(turn,idx))return;
@@ -662,19 +688,19 @@ svg#riskSvg{width:100%;height:100%;display:block}
     qLeft=getModeObj().sec;byId('qInfo').textContent='Kuşatma: '+siegeLeft;byId('qText').textContent=a+' × '+b+' = ?';
     byId('qChoices').innerHTML=opts.map(function(o){return '<button class="choice" type="button" data-v="'+o+'">'+o+'</button>';}).join('');
     byId('qOv').classList.add('active');
-    var bs=byId('qChoices').querySelectorAll('button');for(var i=0;i<bs.length;i++)(function(btn){btn.onclick=function(){clearInterval(qTimer);byId('qOv').classList.remove('active');if(+btn.getAttribute('data-v')===ans){sfxSword();players[turn].sp+=15;siegeLeft--;if(siegeLeft>0){openQ();return;}var d=districts[targetIdx];d.owner=turn;d.troops=1;d.capital=false;d.flag=true;players[turn].sp+=35;players[turn].pool+=2;players[turn].conquests++;sfxBomb();var mythic=players[turn].activeTitle==='crate_war_god';pushChat('Fetih',players[turn].ruler+' → '+d.name+' fethedildi!',mythic);if(mythic)pushGlobalFeed(players[turn].ruler+' [Savaş Tanrısı] '+d.name+' topraklarını fethetti!',true);if(!players[turn].isAI){currentUser.sp=players[turn].sp;currentUser.conquests=players[turn].conquests;saveAccount(currentUser);}}renderMap();endTurn();};})(bs[i]);
+    var bs=byId('qChoices').querySelectorAll('button');for(var i=0;i<bs.length;i++)(function(btn){btn.onclick=function(){clearInterval(qTimer);byId('qOv').classList.remove('active');if(+btn.getAttribute('data-v')===ans){sfxShot();sfxSword();players[turn].sp+=15;siegeLeft--;if(siegeLeft>0){openQ();return;}var d=districts[targetIdx];d.owner=turn;d.troops=1;d.capital=false;d.flag=true;players[turn].sp+=35;players[turn].pool+=2;players[turn].conquests++;sfxBomb();var mythic=players[turn].activeTitle==='crate_fire_mythic'||players[turn].activeTitle==='sr_100';pushChat('Fetih',players[turn].ruler+' → '+d.name+' fethedildi!',mythic);if(mythic)pushGlobalFeed(players[turn].ruler+' '+d.name+' topraklarını fethetti!',true);if(!players[turn].isAI){currentUser.sp=players[turn].sp;currentUser.conquests=players[turn].conquests;saveAccount(currentUser);}}renderMap();endTurn();};})(bs[i]);
     qTimer=setInterval(function(){qLeft=Math.max(0,qLeft-.1);byId('qTime').textContent=qLeft.toFixed(1)+'s';if(qLeft<=0){clearInterval(qTimer);byId('qOv').classList.remove('active');endTurn();}},100);
   }
 
   function openSeason(){
     byId('rpGrid').innerHTML=SEASON_REWARDS.map(function(rw){var ul=(currentUser.sp||0)>=rw.needSp,cl=currentUser.claimed.indexOf(rw.tier)!==-1;return '<div class="rp-card"><strong>KADEME '+rw.tier+' ('+rw.needSp+' SP)</strong><div style="text-align:center;">'+renderTitle(rw.id)+'</div><button class="btn sm" data-tier="'+rw.tier+'" '+((!ul||cl)?'disabled':'')+'>'+(cl?'Alındı':(ul?'Al':'Kilitli'))+'</button></div>';}).join('');
-    var bs=byId('rpGrid').querySelectorAll('button[data-tier]');for(var i=0;i<bs.length;i++)(function(b){b.onclick=function(){var t=+b.getAttribute('data-tier'),rw=SEASON_REWARDS[t-1];if(!rw)return;if(currentUser.titlesOwned.indexOf(rw.id)===-1)currentUser.titlesOwned.push(rw.id);currentUser.activeTitle=rw.id;currentUser.claimed.push(t);sfxFanfare();saveAccount(currentUser);pushGlobalFeed(currentUser.ruler+' '+rw.name+' ünvanını aldı!',false);openSeason();};})(bs[i]);
+    var bs=byId('rpGrid').querySelectorAll('button[data-tier]');for(var i=0;i<bs.length;i++)(function(b){b.onclick=function(){var t=+b.getAttribute('data-tier'),rw=SEASON_REWARDS[t-1];if(!rw)return;if(currentUser.titlesOwned.indexOf(rw.id)===-1)currentUser.titlesOwned.push(rw.id);currentUser.activeTitle=rw.id;currentUser.claimed.push(t);sfxFanfare();saveAccount(currentUser);pushGlobalFeed(currentUser.ruler+' '+rw.name+' ünvanını aldı!',t===100);openSeason();};})(bs[i]);
     showView('seasonView');
   }
 
   function openShop(){
     byId('shopSummary').textContent='Akçe: '+fmtNum(currentUser.gold);
-    byId('cratePreview').innerHTML=renderTitle('crate_war_god');
+    byId('cratePreview').innerHTML=renderTitle('crate_fire_mythic');
     byId('shopGrid').innerHTML='<div class="card-box"><strong>Çarşı Meydanı</strong><span class="muted">Şehir nüfusunu +30 artırır.</span></div><div class="card-box"><strong>Kışla Burcu</strong><span class="muted">Şehir savunmasını güçlendirir.</span></div>';
     showView('shopView');
   }
@@ -683,15 +709,15 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(currentUser.gold<CRATE_COST)return;
     if(!currentUser.isFurkan)currentUser.gold=Math.max(0,currentUser.gold-CRATE_COST);
     var rolls=[],hit=false;
-    for(var i=0;i<10;i++){if(Math.random()<0.14){hit=true;if(currentUser.titlesOwned.indexOf('crate_war_god')===-1)currentUser.titlesOwned.push('crate_war_god');currentUser.activeTitle='crate_war_god';rolls.push({hit:true,t:(i+1)+'. Çevirme: Savaş Tanrısı'});}else{currentUser.sp+=100;rolls.push({hit:false,t:(i+1)+'. Çevirme: +100 SP'});}}
+    for(var i=0;i<10;i++){if(Math.random()<0.14){hit=true;if(currentUser.titlesOwned.indexOf('crate_fire_mythic')===-1)currentUser.titlesOwned.push('crate_fire_mythic');currentUser.activeTitle='crate_fire_mythic';rolls.push({hit:true,t:(i+1)+'. Çevirme: Âteş-i Cihan-ı Hünkâr'});}else{currentUser.sp+=100;rolls.push({hit:false,t:(i+1)+'. Çevirme: +100 SP'});}}
     sfxFanfare();saveAccount(currentUser);
-    if(hit){pushGlobalFeed(currentUser.ruler+' mitik sandıktan Savaş Tanrısı ünvanını çıkardı!',true);pushChat('Sandık',currentUser.ruler+' Savaş Tanrısı ünvanını çıkardı!',true);}
+    if(hit){pushGlobalFeed(currentUser.ruler+' mitik sandıktan Âteş-i Cihan-ı Hünkâr mührünü çıkardı!',true);pushChat('Sandık',currentUser.ruler+' Âteş-i Cihan-ı Hünkâr mührünü çıkardı!',true);}
     byId('crateRolls').innerHTML=rolls.map(function(x){return '<div class="roll-item '+(x.hit?'hit-relic':'')+'">'+esc(x.t)+'</div>';}).join('');
     byId('crateOv').classList.add('active');openShop();
   }
 
   function openInv(){
-    var list=['crate_war_god','sr_100'].concat(currentUser.titlesOwned||[]);
+    var list=['crate_fire_mythic','sr_100'].concat(currentUser.titlesOwned||[]);
     var seen={},uniq=[];for(var i=0;i<list.length;i++)if(!seen[list[i]]){seen[list[i]]=true;uniq.push(list[i]);}
     byId('titleGrid').innerHTML=uniq.map(function(id){var has=currentUser.titlesOwned.indexOf(id)!==-1,eq=currentUser.activeTitle===id;return '<div class="card-box"><div>'+renderTitle(id)+'</div><button class="btn sm" data-id="'+id+'" '+(has?'':'disabled')+'>'+(eq?'Kuşanıldı':(has?'Kuşan':'Kilitli'))+'</button></div>';}).join('');
     var bs=byId('titleGrid').querySelectorAll('button[data-id]');for(var j=0;j<bs.length;j++)(function(b){b.onclick=function(){currentUser.activeTitle=b.getAttribute('data-id');saveAccount(currentUser);openInv();};})(bs[j]);
@@ -750,7 +776,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('cZoomOut').onclick=function(){cScale=Math.max(.75,cScale-.25);applyCityCam();};
     byId('cReset').onclick=function(){cScale=1;cX=0;cY=0;applyCityCam();};
 
-    byId('enterGameBtn').onclick=function(){ensureAudio();sfxFanfare();byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');showView('hubView',false);syncGlobal();};
+    byId('enterGameBtn').onclick=function(){ensureAudio();sfxShot();sfxFanfare();byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');showView('hubView',false);syncGlobal();};
     byId('backNavBtn').onclick=goBack;
     var backs=document.querySelectorAll('[data-back]');for(var b=0;b<backs.length;b++)backs[b].onclick=goBack;
     byId('menuDrawerBtn').onclick=function(e){e.stopPropagation();byId('menuDrawer').classList.toggle('open');};
@@ -774,7 +800,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       var n=(byId('linkNameInp').value||'').trim()||'Yeni Padişah',code=(byId('linkCodeInp').value||'').trim(),k=n.toLowerCase();
       syncGlobal(function(db){
         if(k==='furkan'){
-          currentUser={key:'furkan',ruler:'Furkan',empire:'Divan-ı Âli',flag:'TR',code:code,isFurkan:true,level:MAX_LEVEL,gold:FURKAN_GOLD,pool:5,sp:FURKAN_SP,conquests:0,titlesOwned:['crate_war_god','sr_100'],activeTitle:'crate_war_god',claimed:[100],welcomeClaimed:true,city:{palace:1,houses:4,farm:2,well:2,bazaar:1,barracks:1}};
+          currentUser={key:'furkan',ruler:'Furkan',empire:'Divan-ı Âli',flag:'TR',code:code,isFurkan:true,level:MAX_LEVEL,gold:FURKAN_GOLD,pool:5,sp:FURKAN_SP,conquests:0,titlesOwned:['crate_fire_mythic','sr_100'],activeTitle:'crate_fire_mythic',claimed:[100],welcomeClaimed:true,city:{palace:1,houses:4,farm:2,well:2,bazaar:1,barracks:1}};
         }else if(db[k]){
           currentUser=Object.assign({isFurkan:false},db[k],{code:code});
         }else{
@@ -809,7 +835,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     };
     byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');updateHub();};
     byId('feedbackForm').onsubmit=function(e){e.preventDefault();var from=(byId('feedbackSender').value||currentUser.ruler).trim(),txt=(byId('feedbackText').value||'').trim();if(!txt)return;var st;try{st=JSON.parse(window.localStorage.getItem(MAIL_KEY)||'{"mails":[]}');}catch(e){st={mails:[]};}st.mails.unshift({id:'fb_'+Date.now(),from:from,title:'Öneri ('+from+')',body:txt,read:false});try{window.localStorage.setItem(MAIL_KEY,JSON.stringify(st));}catch(e){}updateDot();byId('feedbackText').value='';byId('feedbackStatus').textContent='Güvercine iletildi.';};
-    byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput'),t=(inp.value||'').trim();if(!t)return;pushChat(currentUser.ruler,t,currentUser.activeTitle==='crate_war_god');inp.value='';};
+    byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput'),t=(inp.value||'').trim();if(!t)return;pushChat(currentUser.ruler,t,currentUser.activeTitle==='crate_fire_mythic'||currentUser.activeTitle==='sr_100');inp.value='';};
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
