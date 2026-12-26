@@ -695,6 +695,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   var GLOBAL_LB_PATH='/global_leaderboard_permanent';
   var GLOBAL_FEED_PATH='/global_feed_permanent';
   var GLOBAL_CHAT_PATH='/global_chat_daily';
+  var GLOBAL_MAILBOX_PATH='/global_mailbox_permanent';
   var DB_KEY='fetih_2027_global_lb_permanent';
   var EVENT_LB_KEY='fetih_2027_event_lb_permanent';
   var ACC_VAULT_KEY='fetih_2027_accounts_permanent';
@@ -750,6 +751,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   ];
 
   var PATCH_NOTES=[
+    'Görüş & Öneri’den mesaj at, fikirlerin doğrudan FURKHAN’ın güvercin kutusuna düşsün!',
     'Yama Notu v3.3: 1.4sn kombo & seri yanan sönme',
     'Yama Notu v2.9: Sefer yalnızca tüm rakipler elenince biter',
     'Yama Notu v2.6: Sezon boyu sıralama korunur • 🥇 100.000 • 🥈 50.000 • 🥉 25.000 Akçe'
@@ -952,6 +954,59 @@ svg#riskSvg{width:100%;height:100%;display:block}
     try{window.localStorage.setItem(MAIL_KEY,JSON.stringify(st));}catch(e){}
     updateDot();
     sfxDoveChime();
+  }
+
+  function sendFeedbackToModDove(sender,text){
+    var id='fb_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+    var mail={
+      id:id,
+      from:sender,
+      title:'Görüş & Öneri ('+sender+')',
+      body:text,
+      read:false,
+      reward:0,
+      ts:Date.now()
+    };
+    if(isModAccount(currentUser)){
+      pushDoveMail(mail);
+    }else{
+      sfxDoveChime();
+    }
+    if(bc)try{bc.postMessage({type:'mod_dove',mail:mail});}catch(e){}
+    var base=getCloudUrl();
+    if(base&&typeof fetch==='function'){
+      fetch(base+GLOBAL_MAILBOX_PATH+'/'+MOD_KEY+'/'+id+'.json',{method:'PUT',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(mail)}).catch(function(){});
+    }
+  }
+
+  function syncModDoveFromCloud(){
+    if(!isModAccount(currentUser))return;
+    var base=getCloudUrl();
+    if(!base||typeof fetch!=='function')return;
+    fetch(base+GLOBAL_MAILBOX_PATH+'/'+MOD_KEY+'.json?t='+Date.now(),{mode:'cors',cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){
+      if(!d||typeof d!=='object')return;
+      var st=ensureWelcomeDove();
+      var existing={},added=false;
+      for(var i=0;i<st.mails.length;i++)existing[st.mails[i].id]=true;
+      for(var k in d){
+        if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]&&d[k].body){
+          var mid=d[k].id||k;
+          if(!existing[mid]){
+            st.mails.unshift(Object.assign({read:false,ts:Date.now()},d[k],{id:mid}));
+            existing[mid]=true;
+            added=true;
+          }
+        }
+      }
+      if(added){
+        st.mails.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+        st.mails=st.mails.slice(0,40);
+        try{window.localStorage.setItem(MAIL_KEY,JSON.stringify(st));}catch(e){}
+        updateDot();
+        sfxDoveChime();
+        if(byId('doveView').classList.contains('active'))renderDoveList();
+      }
+    }).catch(function(){});
   }
 
   function applyLevelUpRewards(prevLvl,newLvl){
@@ -1307,6 +1362,25 @@ svg#riskSvg{width:100%;height:100%;display:block}
     return st;
   }
 
+  function renderDoveList(){
+    var st=ensureWelcomeDove();
+    byId('doveList').innerHTML=st.mails.map(function(m,i){return '<div class="parchment-mail '+(!m.read?'unread':'')+'" data-i="'+i+'"><strong>'+esc(m.title)+'</strong><div style="font-size:12px;color:#78350f;">'+esc(m.from)+(m.reward?' • +'+fmtNum(m.reward)+' Akçe':'')+'</div></div>';}).join('')||'<div class="panel muted">Mesaj yok.</div>';
+    var cs=byId('doveList').querySelectorAll('.parchment-mail');
+    for(var c=0;c<cs.length;c++)(function(el){
+      el.onclick=function(){
+        var m=st.mails[+el.getAttribute('data-i')];
+        if(!m.read&&m.reward){if(!isModAccount(currentUser))currentUser.gold=(currentUser.gold||0)+m.reward;currentUser.welcomeClaimed=true;saveAccount(currentUser);sfxFanfare();}
+        m.read=true;
+        try{window.localStorage.setItem(MAIL_KEY,JSON.stringify(st));}catch(e){}
+        updateDot();
+        byId('fullMailTitle').textContent=m.title;
+        byId('fullMailMeta').textContent=m.from+(m.reward?' • +'+fmtNum(m.reward)+' Akçe':'');
+        byId('fullMailBody').textContent=m.body;
+        byId('fullMailOv').classList.add('active');
+      };
+    })(cs[c]);
+  }
+
   function updateDot(){var st=ensureWelcomeDove(),u=0;for(var i=0;i<st.mails.length;i++)if(!st.mails[i].read)u++;byId('doveDot').classList.toggle('show',u>0);}
 
   function updateHub(){
@@ -1329,7 +1403,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     updateDot();
   }
 
-  function showView(id,push){byId('menuDrawer').classList.remove('open');if(push!==false&&navHistory[navHistory.length-1]!==id)navHistory.push(id);var vs=document.querySelectorAll('.view');for(var i=0;i<vs.length;i++)vs[i].classList.remove('active');byId(id).classList.add('active');byId('backNavBtn').style.display=(id==='hubView')?'none':'inline-flex';window.scrollTo(0,0);updateHub();if(id==='chatView'||id==='gameView'){renderChat();syncChatFromCloud();}if(id==='questView')renderQuests();if(id==='levelView')renderLevelView();if(id==='lbView')syncGlobal(function(db){renderLBTable(db);});}
+  function showView(id,push){byId('menuDrawer').classList.remove('open');if(push!==false&&navHistory[navHistory.length-1]!==id)navHistory.push(id);var vs=document.querySelectorAll('.view');for(var i=0;i<vs.length;i++)vs[i].classList.remove('active');byId(id).classList.add('active');byId('backNavBtn').style.display=(id==='hubView')?'none':'inline-flex';window.scrollTo(0,0);updateHub();if(id==='chatView'||id==='gameView'){renderChat();syncChatFromCloud();}if(id==='doveView'){renderDoveList();syncModDoveFromCloud();}if(id==='questView')renderQuests();if(id==='levelView')renderLevelView();if(id==='lbView')syncGlobal(function(db){renderLBTable(db);});}
   function goBack(){clearTimeout(aiTimer);clearInterval(evInterval);evRunning=false;if(navHistory.length>1){navHistory.pop();showView(navHistory[navHistory.length-1],false);}else showView('hubView',false);}
 
   function renderLevelView(){
@@ -1558,10 +1632,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('cloudUrlInp').value=getCloudUrl();
     var restored=restoreRememberedSession();
     ensureWelcomeDove();applyTicker(memFeed);startTickerLoop();
-    saveAccount(currentUser,{pushCloud:restored});syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();updateHub();renderChat();renderEventLB();populateEventSelect();renderQuests();
+    saveAccount(currentUser,{pushCloud:restored});syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();syncModDoveFromCloud();updateHub();renderChat();renderEventLB();populateEventSelect();renderQuests();
 
     setInterval(function(){
       syncChatFromCloud();
+      syncModDoveFromCloud();
       if(byId('lbView').classList.contains('active'))syncGlobal(function(db){renderLBTable(db);});
     },4000);
 
@@ -1569,7 +1644,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var lastTouchEnd=0;document.addEventListener('touchend',function(e){var now=Date.now();if(now-lastTouchEnd<=320)e.preventDefault();lastTouchEnd=now;},{passive:false});
     document.addEventListener('pointerdown',function(){ensureAudio();},{passive:true});
     document.addEventListener('click',function(e){if(e.target.closest('button'))sfxClick();});
-    if(bc)bc.onmessage=function(ev){if(!ev.data)return;if(ev.data.type==='lb'){var db=readDB();db[ev.data.rec.key]=ev.data.rec;writeDB(db);if(byId('lbView').classList.contains('active'))renderLBTable(db);}if(ev.data.type==='feed'){memFeed.unshift(ev.data.item);memFeed=memFeed.slice(0,25);applyTicker(memFeed);}if(ev.data.type==='chat'){var next=loadLocalChat();next.push(ev.data.msg);saveLocalChat(next);renderChat();sfxDoveChime();}if(ev.data.type==='chat_clear'&&ev.data.day===todayKey()){saveLocalChat([]);seenChatIds={};renderChat();}};
+    if(bc)bc.onmessage=function(ev){if(!ev.data)return;if(ev.data.type==='lb'){var db=readDB();db[ev.data.rec.key]=ev.data.rec;writeDB(db);if(byId('lbView').classList.contains('active'))renderLBTable(db);}if(ev.data.type==='feed'){memFeed.unshift(ev.data.item);memFeed=memFeed.slice(0,25);applyTicker(memFeed);}if(ev.data.type==='chat'){var next=loadLocalChat();next.push(ev.data.msg);saveLocalChat(next);renderChat();sfxDoveChime();}if(ev.data.type==='chat_clear'&&ev.data.day===todayKey()){saveLocalChat([]);seenChatIds={};renderChat();}if(ev.data.type==='mod_dove'&&isModAccount(currentUser)){pushDoveMail(ev.data.mail);if(byId('doveView').classList.contains('active'))renderDoveList();}};
     document.addEventListener('pointerdown',function(e){var dr=byId('menuDrawer'),btn=byId('menuDrawerBtn');if(dr.classList.contains('open')&&!dr.contains(e.target)&&!btn.contains(e.target))dr.classList.remove('open');});
 
     var ms=byId('mapStage');
@@ -1584,7 +1659,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('cZoomOut').onclick=function(){cScale=Math.max(.75,cScale-.25);applyCityCam();};
     byId('cReset').onclick=function(){cScale=1;cX=0;cY=0;applyCityCam();};
 
-    byId('enterGameBtn').onclick=function(){ensureAudio();sfxShot();sfxFanfare();byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');showView('hubView',false);syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();};
+    byId('enterGameBtn').onclick=function(){ensureAudio();sfxShot();sfxFanfare();byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');showView('hubView',false);syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();syncModDoveFromCloud();};
     byId('backNavBtn').onclick=goBack;
     var backs=document.querySelectorAll('[data-back]');for(var b=0;b<backs.length;b++)backs[b].onclick=goBack;
     byId('menuDrawerBtn').onclick=function(e){e.stopPropagation();byId('menuDrawer').classList.toggle('open');};
@@ -1647,7 +1722,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
         syncAchievements(currentUser);
         slotConfig[0].ruler=currentUser.ruler;slotConfig[0].empire=currentUser.empire;slotConfig[0].flag=currentUser.flag||'TR';
         writeSession(rem?{key:MOD_KEY,passHash:ph,remember:true}:null);
-        saveAccount(currentUser);updateHub();renderChat();byId('linkOv').classList.remove('active');return;
+        saveAccount(currentUser);syncModDoveFromCloud();updateHub();renderChat();byId('linkOv').classList.remove('active');return;
       }
       var vault2=readVault(),db2=readDB(),existing=vault2[k]||db2[k];
       if(existing&&existing.passHash&&existing.passHash!==ph){byId('linkErrTxt').textContent='Bu padişah adı için şifre hatalı!';return;}
@@ -1667,7 +1742,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('drawerInvBtn').onclick=openInv;
     byId('drawerLbBtn').onclick=openLB;
     byId('lbRefreshBtn').onclick=openLB;
-    byId('saveCloudUrlBtn').onclick=function(){var val=(byId('cloudUrlInp').value||'').trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,val);}catch(e){}byId('cloudUrlInp').value=getCloudUrl();saveAccount(currentUser);syncGlobal(function(db){renderLBTable(db);byId('cloudStatusTxt').textContent='Kaydedildi.';});syncChatFromCloud();};
+    byId('saveCloudUrlBtn').onclick=function(){var val=(byId('cloudUrlInp').value||'').trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,val);}catch(e){}byId('cloudUrlInp').value=getCloudUrl();saveAccount(currentUser);syncGlobal(function(db){renderLBTable(db);byId('cloudStatusTxt').textContent='Kaydedildi.';});syncChatFromCloud();syncModDoveFromCloud();};
     byId('soundToggleBtn').onclick=function(){sfxOn=!sfxOn;byId('soundToggleBtn').textContent=sfxOn?'Açık':'Kapalı';if(sfxOn)sfxFanfare();};
     byId('openCrateBtn').onclick=openCrate10x;
     byId('openCastle1Btn').onclick=function(){openCastleCrate(1);};
@@ -1680,9 +1755,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('allianceBtn').onclick=function(){for(var i=1;i<players.length;i++){if(players[i].alive&&allyIdx!==i){allyIdx=i;byId('banterBox').textContent=players[i].empire+' ile 🤝 ittifak kuruldu!';break;}}renderMap();};
     byId('endCampBtn').onclick=finishCampaignAndSave;
 
-    byId('doveNavBtn').onclick=function(){var st=ensureWelcomeDove();byId('doveList').innerHTML=st.mails.map(function(m,i){return '<div class="parchment-mail '+(!m.read?'unread':'')+'" data-i="'+i+'"><strong>'+esc(m.title)+'</strong><div style="font-size:12px;color:#78350f;">'+esc(m.from)+(m.reward?' • +'+fmtNum(m.reward)+' Akçe':'')+'</div></div>';}).join('')||'<div class="panel muted">Mesaj yok.</div>';var cs=byId('doveList').querySelectorAll('.parchment-mail');for(var c=0;c<cs.length;c++)(function(el){el.onclick=function(){var m=st.mails[+el.getAttribute('data-i')];if(!m.read&&m.reward){if(!isModAccount(currentUser))currentUser.gold=(currentUser.gold||0)+m.reward;currentUser.welcomeClaimed=true;saveAccount(currentUser);sfxFanfare();}m.read=true;try{window.localStorage.setItem(MAIL_KEY,JSON.stringify(st));}catch(e){}updateDot();byId('fullMailTitle').textContent=m.title;byId('fullMailMeta').textContent=m.from+(m.reward?' • +'+fmtNum(m.reward)+' Akçe':'');byId('fullMailBody').textContent=m.body;byId('fullMailOv').classList.add('active');};})(cs[c]);showView('doveView');};
+    byId('doveNavBtn').onclick=function(){renderDoveList();syncModDoveFromCloud();showView('doveView');};
     byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');updateHub();};
-    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var from=(byId('feedbackSender').value||currentUser.ruler).trim(),txt=(byId('feedbackText').value||'').trim();if(!txt)return;var st=ensureWelcomeDove();st.mails.unshift({id:'fb_'+Date.now(),from:from,title:'Öneri ('+from+')',body:txt,read:false});try{window.localStorage.setItem(MAIL_KEY,JSON.stringify(st));}catch(e){}updateDot();byId('feedbackText').value='';byId('feedbackStatus').textContent='Güvercine iletildi.';};
+    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var from=(byId('feedbackSender').value||currentUser.ruler).trim(),txt=(byId('feedbackText').value||'').trim();if(!txt)return;sendFeedbackToModDove(from,txt);byId('feedbackText').value='';byId('feedbackStatus').textContent='FURKHAN’ın güvercin kutusuna iletildi.';};
 
     byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
     byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
