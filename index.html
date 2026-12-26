@@ -56,8 +56,12 @@ header.show{display:flex}
 .warn-txt{color:#fcd34d;font-size:12.5px;font-weight:800}
 .err-txt{color:#fca5a5;font-size:12.5px;font-weight:800}
 .badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,.18);color:var(--gold2);font-weight:800;white-space:nowrap}
+.hype-badge{font-size:10.5px;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#7f1d1d,#d97706);border:1px solid #fef08a;color:#fffbeb;font-weight:900;white-space:nowrap;box-shadow:0 0 10px rgba(245,158,11,.4)}
 .mod-badge{font-size:10.5px;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#7f1d1d,#dc2626);border:1px solid #fef08a;color:#fffbeb;font-weight:900;white-space:nowrap}
 .lvl-chip{font-size:10.5px;padding:2px 7px;border-radius:6px;background:rgba(254,240,138,.14);border:1px solid rgba(254,240,138,.45);color:#fef08a;font-weight:900;white-space:nowrap}
+.status-awake{font-size:11px;color:#86efac;font-weight:800}
+.status-recent{font-size:11px;color:#fde047;font-weight:800}
+.status-sleep{font-size:11px;color:#94a3b8;font-weight:700}
 
 .medal{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 7px;border-radius:999px;font-weight:900;font-size:12px}
 .medal-1{background:linear-gradient(135deg,#fffbeb,#facc15,#a16207);color:#1c1917;box-shadow:0 0 12px rgba(250,204,21,.55)}
@@ -198,10 +202,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .shop-grid,.city-grid,.title-grid,.quest-grid,.rank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .card-box{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .rank-card.current{border-color:#fef08a;box-shadow:0 0 18px rgba(254,240,138,.28)}
+.rank-card.hype-rank{background:linear-gradient(155deg,#450a0a,#78350f 55%,#290909);border-color:#fef08a}
 .parchment-mail{background:linear-gradient(165deg,#f7ebd2,#ecd5a7 60%,#dfc088);color:#2b1506;border:2px solid #92400e;border-radius:14px;padding:16px;cursor:pointer}
 .parchment-mail.unread{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.55)}
 .lb-table{width:100%;border-collapse:collapse}
-.lb-table th,.lb-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+.lb-table th,.lb-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle}
 
 .event-q-box{background:var(--card2);border:2px solid var(--gold);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px;text-align:center}
 .event-hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:900;color:var(--gold2)}
@@ -253,9 +258,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
 <aside id="menuDrawer" class="drawer">
   <button class="btn sm" id="drawerHubBtn" type="button">Ana Ekran</button>
-  <button class="btn ghost sm" id="drawerLevelBtn" type="button">Seviye &amp; Terfi Ekranı</button>
+  <button class="btn ghost sm" id="drawerLevelBtn" type="button">Seviye &amp; Rütbeler</button>
   <button class="btn ghost sm" id="drawerQuestBtn" type="button">Günlük 5 Görev</button>
-  <button class="btn ghost sm" id="drawerChatBtn" type="button">Divan Sohbeti (Canlı)</button>
+  <button class="btn ghost sm" id="drawerChatBtn" type="button">Divan Sohbeti</button>
   <button class="btn ghost sm" id="drawerEventBtn" type="button">Soru Etkinliği (1 Kişilik)</button>
   <button class="btn ghost sm" id="drawerSettingsBtn" type="button">Ayarlar</button>
   <button class="btn ghost sm" id="drawerSeasonBtn" type="button">1. Sezon • Fatih Sultan Mehmed</button>
@@ -296,7 +301,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       <span class="badge">Ünvanlar</span>
     </div>
     <button class="hub-btn primary" id="hubPlayBtn" type="button"><div><div class="hub-btn-title">SEFERE BAŞLA</div><div class="hub-btn-sub">Harita → Çorba / İşlem Modu → Bayrak</div></div><span>⚔</span></button>
-    <button class="hub-btn level-btn" id="hubLevelBtn" type="button"><div><div class="hub-btn-title">SEVİYE &amp; OSMANLI RÜTBELERİ</div><div class="hub-btn-sub">Terfi ödülleri, rütbe sözleri ve ilerleme</div></div><span>🎖</span></button>
+    <button class="hub-btn level-btn" id="hubLevelBtn" type="button"><div><div class="hub-btn-title">SEVİYE &amp; RÜTBELER</div><div class="hub-btn-sub">Terfi ödülleri, rütbe sözleri ve ilerleme</div></div><span>🎖</span></button>
     <button class="hub-btn quest-btn" id="hubQuestBtn" type="button"><div><div class="hub-btn-title">GÜNLÜK 5 GÖREV</div><div class="hub-btn-sub" id="hubQuestSub">Sezonda ilerlemek için SP kazan</div></div><span>📜</span></button>
     <button class="hub-btn chat-btn" id="hubChatBtn" type="button"><div><div class="hub-btn-title">DİVAN SOHBETİ</div><div class="hub-btn-sub">Müttefiklerinle (arkadaşlarınla) yazış</div></div><span>🕊</span></button>
     <button class="hub-btn event-btn" id="hubEventBtn" type="button"><div><div class="hub-btn-title">SORU ETKİNLİĞİ</div><div class="hub-btn-sub">Şimşek, Bölme Operasyonu, Çorba • Ayrı tablo</div></div><span>⚡</span></button>
@@ -312,7 +317,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <section id="levelView" class="view">
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><h1>Seviye &amp; Osmanlı Rütbe Ligi</h1><p class="muted" id="levelSummaryTxt"></p></div>
+      <div><h1>Seviye &amp; Rütbeler</h1><p class="muted" id="levelSummaryTxt"></p></div>
       <button class="btn ghost sm" data-back type="button">← Geri</button>
     </div>
     <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
@@ -340,7 +345,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <section id="chatView" class="view">
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><h1>Divan Sohbeti (Canlı)</h1><p class="muted" id="chatSyncStatus">Müttefiklerinle (arkadaşlarınla) yazış • Bulut senkronize ediliyor...</p></div>
+      <div><h1>Divan Sohbeti</h1><p class="muted" id="chatSyncStatus">Müttefiklerinle (arkadaşlarınla) yazış</p></div>
       <div style="display:flex;gap:8px;">
         <button class="btn sm" id="chatRefreshBtn" type="button">Yenile</button>
         <button class="btn ghost sm" data-back type="button">← Geri</button>
@@ -392,11 +397,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
       <button class="btn sm" id="soundToggleBtn" type="button">Açık</button>
     </div>
     <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
-      <strong>Bulut Sıralama &amp; Sohbet Bağlantısı (0 Zahmet — Gömülü)</strong>
-      <p class="muted">Varsayılan Firebase RTDB adresi oyuna gömülüdür. İstersen farklı bir oda/grup için üzerine yazabilirsin; boşaltırsan varsayılana döner.</p>
+      <strong>Sıralama &amp; Sohbet Odası</strong>
+      <p class="muted">İstersen farklı bir oda adresi girebilirsin; boşaltırsan varsayılana döner.</p>
       <input id="cloudUrlInp" placeholder="https://fetih-2027-default-rtdb.firebaseio.com" />
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button class="btn sm" id="saveCloudUrlBtn" type="button">Kaydet &amp; Test Et</button>
+        <button class="btn sm" id="saveCloudUrlBtn" type="button">Kaydet</button>
         <span id="cloudStatusTxt" class="warn-txt"></span>
       </div>
     </div>
@@ -453,7 +458,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       <div id="banterBox" class="log-box">Her padişahın yanındaki 🤝 ile müttefik olabilirsin. Toprağı biten elenir!</div>
       <div class="chat-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:12px;color:var(--gold2);">Divan Sohbeti (Canlı)</strong>
+          <strong style="font-size:12px;color:var(--gold2);">Divan Sohbeti</strong>
           <button class="btn ghost sm" id="openFullChatBtn" type="button" style="padding:3px 8px;font-size:11px;">Büyüt</button>
         </div>
         <div class="chat-feed" id="chatFeed"></div>
@@ -544,16 +549,15 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div>
-        <h1>En İyi Padişahlar (En Çok Fetih)</h1>
-        <p class="muted" id="lbSyncBanner">Senkron durumu kontrol ediliyor...</p>
+        <h1>En İyi Padişahlar</h1>
+        <p class="muted" id="lbSyncBanner"></p>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="btn sm" id="lbRefreshBtn" type="button">Yenile</button>
-        <button class="btn ghost sm" id="lbCloudConfigBtn" type="button">Bulut Ayarı</button>
         <button class="btn ghost sm" data-back type="button">← Geri</button>
       </div>
     </div>
-    <div class="panel"><table class="lb-table"><thead><tr><th>#</th><th>Oyuncu</th><th>Ünvan</th><th>Devlet</th><th>Fetih</th><th>Nüfus</th><th>Akçe</th><th>Seviye / SP</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+    <div class="panel"><table class="lb-table"><thead><tr><th>#</th><th>Oyuncu &amp; Durum</th><th>Seviye</th><th>Rütbe</th><th>Ünvan</th><th>Devlet</th><th>Fetih</th><th>Nüfus</th><th>Akçe</th></tr></thead><tbody id="lbBody"></tbody></table></div>
   </div>
 </section>
 
@@ -613,19 +617,19 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   var PATCH_NOTES=[
     'Yama Notu v2.4: 1. Sezon — Fatih Sultan Mehmed Sezonu & Tamamını Al tuşu eklendi',
-    'Yama Notu v2.4: Osmanlı Rütbe Ligi ve Seviye Terfi Ekranı aktif',
+    'Yama Notu v2.4: Rütbe sistemi ve Seviye Terfi Ekranı aktif',
     'Yama Notu v2.4: Günlük 5 SP Görevi ve güvercin duyurulu Divan Sohbeti yayında'
   ];
 
-  var OTTOMAN_RANKS=[
-    {minLvl:1,name:'Yeniçeri Neferi',quote:'“İlk sancak yere düşmez; niyet halis, kılıç keskin olsun.”'},
-    {minLvl:15,name:'Sipahi Çavuşu',quote:'“Atın nalı kıvılcım, divanın sözü ferman olur.”'},
-    {minLvl:40,name:'Sancakbeyi',quote:'“Bir vilayete nizam veren, cihana söz geçirir.”'},
-    {minLvl:80,name:'Beylerbeyi',quote:'“Sınır boylarında ateş sönmez; kalkanımız sadakat.”'},
-    {minLvl:130,name:'Kubbealtı Veziri',quote:'“Akıl ile kurulan divan, kılıçla alınan surdan kalıcıdır.”'},
-    {minLvl:200,name:'Sadrazam',quote:'“Mühür göğüste taşınır, devlet uykusuz bekler.”'},
-    {minLvl:280,name:'Sultanü’l-Berreyn',quote:'“Karaların hâkimi, adaletin gölgesidir.”'},
-    {minLvl:340,name:'Cihan Padişahı',quote:'“Tarih, adını altınla yazdığı hünkârı unutmaz.”'}
+  var RANKS=[
+    {minLvl:1,name:'Nefer',hype:false,quote:'“İlk sancak yere düşmez; niyet halis, kılıç keskin olsun.”'},
+    {minLvl:15,name:'Çavuş',hype:false,quote:'“Atın nalı kıvılcım, divanın sözü ferman olur.”'},
+    {minLvl:40,name:'Sancakbeyi',hype:false,quote:'“Bir vilayete nizam veren, cihana söz geçirir.”'},
+    {minLvl:80,name:'Beylerbeyi',hype:true,quote:'“Sınır boylarında ateş sönmez; kalkanımız sadakat.”'},
+    {minLvl:130,name:'Kubbealtı Veziri',hype:true,quote:'“Akıl ile kurulan divan, kılıçla alınan surdan kalıcıdır.”'},
+    {minLvl:200,name:'Sadrazam',hype:true,quote:'“Mühür göğüste taşınır, devlet uykusuz bekler.”'},
+    {minLvl:280,name:'Sultanü’l-Berreyn',hype:true,quote:'“Karaların hâkimi, adaletin gölgesidir.”'},
+    {minLvl:340,name:'Cihan Padişahı',hype:true,quote:'“Tarih, adını altınla yazdığı hünkârı unutmaz.”'}
   ];
 
   var COUNTRIES=[
@@ -708,7 +712,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   var players=[],districts=[],turn=0,phase='pick',targetIdx=null,siegeLeft=0,ans=0,evAns=0,qTimer=null,qLeft=0,qStartTs=0,playerCount=1,selectedMode='soup_mix',eventMode='soup_mix',allyIdx=null,aiTimer=null;
   var evRunning=false,evInterval=null,evLeft=60,evCorrect=0,evStreak=0,evBestStreak=0;
   var navHistory=['hubView'];
-  var sfxOn=true,audioCtx=null,memDB={},memFeed=[],memChat=[],seenChatIds={},chatBooted=false,lastSentText='',lastSentAt=0,tickerPos=0,tickerRaf=null,cloudStatus='Bulut kontrol ediliyor...';
+  var sfxOn=true,audioCtx=null,memDB={},memFeed=[],memChat=[],seenChatIds={},chatBooted=false,lastSentText='',lastSentAt=0,tickerPos=0,tickerRaf=null,cloudStatus='';
   var mScale=1,mX=0,mY=0,mDrag=false,mMoved=false,mSX=0,mSY=0,mPinchDist=0;
   var cScale=1,cX=0,cY=0,cPan=false,cSX=0,cSY=0;
   var bc=(typeof BroadcastChannel!=='undefined')?new BroadcastChannel('fetih_2027_global_bc_permanent'):null;
@@ -730,10 +734,21 @@ svg#riskSvg{width:100%;height:100%;display:block}
     return {level:lvl,intoLvl:intoLvl,nextReq:nextReq,sp:sp};
   }
   function getLevel(u){return getLevelInfo(u).level;}
-  function getOttomanRank(lvl){
-    var chosen=OTTOMAN_RANKS[0];
-    for(var i=0;i<OTTOMAN_RANKS.length;i++)if(lvl>=OTTOMAN_RANKS[i].minLvl)chosen=OTTOMAN_RANKS[i];
+  function getRank(lvl){
+    var chosen=RANKS[0];
+    for(var i=0;i<RANKS.length;i++)if(lvl>=RANKS[i].minLvl)chosen=RANKS[i];
     return chosen;
+  }
+  function getActivityBadge(u){
+    var key=(u.key||u.ruler||'').toString().trim().toLowerCase();
+    var myKey=(currentUser.key||currentUser.ruler||'').toString().trim().toLowerCase();
+    if(key===myKey)return '<span class="status-awake">● Uyanık (Şimdi)</span>';
+    var ts=Number(u.updated||0);
+    if(!ts)return '<span class="status-sleep">☾ Uyuyor</span>';
+    var mins=Math.floor((Date.now()-ts)/60000);
+    if(mins<=2)return '<span class="status-awake">● Uyanık</span>';
+    if(mins<=30)return '<span class="status-recent">◐ '+mins+' dk önce uyanıktı</span>';
+    return '<span class="status-sleep">☾ Uyuyor</span>';
   }
   function getModeObj(id){var target=id||selectedMode;for(var i=0;i<MODES.length;i++)if(MODES[i].id===target)return MODES[i];return MODES[0];}
   function getCloudUrl(){try{var raw=window.localStorage.getItem(CLOUD_URL_KEY);if(raw===null)return DEFAULT_CLOUD_URL.replace(/\/+$/,'');var t=String(raw).trim().replace(/\/+$/,'');return t||DEFAULT_CLOUD_URL.replace(/\/+$/,'');}catch(e){return DEFAULT_CLOUD_URL.replace(/\/+$/,'');}}
@@ -756,7 +771,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var tenBonus=Math.floor(newLvl/10)-Math.floor(prevLvl/10);
     if(tenBonus>0)goldBonus+=tenBonus*2500;
     if(!isModAccount(currentUser))currentUser.gold=(currentUser.gold||0)+goldBonus;
-    var rank=getOttomanRank(newLvl);
+    var rank=getRank(newLvl);
     sfxFanfare();
     showPromotionToast('TERFİ ETTİN! Sv. '+newLvl+' • '+rank.name,'+'+fmtNum(goldBonus)+' Akçe ödülü divan hazinesine eklendi.');
   }
@@ -947,17 +962,17 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var base=getCloudUrl();
     if(base&&typeof fetch==='function'){
       fetch(base+GLOBAL_CHAT_PATH+'/'+msg.id+'.json',{method:'PUT',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)})
-        .then(function(r){byId('chatSyncStatus').textContent=r.ok?'Müttefiklerinle (arkadaşlarınla) yazış • Bulut Canlı':'Bulut Sohbet Yazılamadı';})
-        .catch(function(){byId('chatSyncStatus').textContent='Müttefiklerinle (arkadaşlarınla) yazış • Yerel';});
+        .then(function(r){byId('chatSyncStatus').textContent=r.ok?'Müttefiklerinle (arkadaşlarınla) yazış':'Bağlantı bekleniyor';})
+        .catch(function(){byId('chatSyncStatus').textContent='Müttefiklerinle (arkadaşlarınla) yazış';});
     }
     return true;
   }
 
   function syncChatFromCloud(){
     var base=getCloudUrl();
-    if(!base||typeof fetch!=='function'){byId('chatSyncStatus').textContent='Müttefiklerinle (arkadaşlarınla) yazış • Yerel';return;}
+    if(!base||typeof fetch!=='function'){byId('chatSyncStatus').textContent='Müttefiklerinle (arkadaşlarınla) yazış';return;}
     fetch(base+GLOBAL_CHAT_PATH+'.json?t='+Date.now(),{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){
-      byId('chatSyncStatus').textContent='Müttefiklerinle (arkadaşlarınla) yazış • Bulut Canlı';
+      byId('chatSyncStatus').textContent='Müttefiklerinle (arkadaşlarınla) yazış';
       if(!d||typeof d!=='object')return;
       var arr=[],newIncoming=null;
       for(var k in d)if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]&&d[k].t){
@@ -980,18 +995,18 @@ svg#riskSvg{width:100%;height:100%;display:block}
       }else if(memChat.length!==prevLen){
         renderChat();
       }
-    }).catch(function(){byId('chatSyncStatus').textContent='Müttefiklerinle (arkadaşlarınla) yazış • Bekleniyor';});
+    }).catch(function(){});
   }
 
   function syncGlobal(cb){
     var merged=readDB();
     var base=getCloudUrl();
-    if(!base||typeof fetch!=='function'){cloudStatus='Yerel Mod';if(cb)cb(merged);return;}
+    if(!base||typeof fetch!=='function'){cloudStatus='';if(cb)cb(merged);return;}
     fetch(base+GLOBAL_LB_PATH+'.json?t='+Date.now(),{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){
-      cloudStatus='Bulut RTDB Bağlı (0 Zahmet)';
+      cloudStatus='';
       if(d&&typeof d==='object')for(var k in d)if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]&&d[k].ruler){var key=(d[k].key||d[k].ruler).toString().trim().toLowerCase();if(!merged[key]||(d[k].conquests||0)>(merged[key].conquests||0)||((d[k].conquests||0)===(merged[key].conquests||0)&&(d[k].updated||0)>=(merged[key].updated||0)))merged[key]=d[k];}
       writeDB(merged);if(cb)cb(merged);
-    }).catch(function(err){cloudStatus='Bulut Erişilemedi ('+(err&&err.message?err.message:'Ağ')+') — Kalıcı yerel kayıtlar gösteriliyor';if(cb)cb(merged);});
+    }).catch(function(){cloudStatus='';if(cb)cb(merged);});
     fetch(base+GLOBAL_FEED_PATH+'.json?t='+Date.now(),{mode:'cors'}).then(function(r){return r.json();}).then(function(d){
       if(d&&typeof d==='object'){var arr=[];for(var k in d)if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]&&d[k].text)arr.push(d[k]);arr.sort(function(a,b){return (b.ts||0)-(a.ts||0);});memFeed=arr.slice(0,25);applyTicker(memFeed);}
     }).catch(function(){});
@@ -1021,11 +1036,12 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   function updateHub(){
     syncAchievements(currentUser);updateSnow();
-    var li=getLevelInfo(currentUser),isMod=isModAccount(currentUser),rk=getOttomanRank(li.level);
+    var li=getLevelInfo(currentUser),isMod=isModAccount(currentUser),rk=getRank(li.level);
     byId('hubRulerName').textContent=currentUser.ruler;
     byId('hubModBadge').style.display=isMod?'inline-flex':'none';
     byId('hubLevelChip').textContent='Sv. '+li.level;
     byId('hubLeagueBadge').textContent=rk.name;
+    byId('hubLeagueBadge').className=rk.hype?'hype-badge':'badge';
     byId('hubRankQuote').textContent=rk.quote;
     byId('hubWealthTxt').textContent=fmtNum(currentUser.gold)+' Akçe • Nüfus: '+getPop(currentUser);
     byId('hubXpTxt').textContent=li.level<MAX_LEVEL?('Terfi İlerlemesi: '+li.intoLvl+' / '+li.nextReq+' SP (Toplam '+li.sp+' SP)'):'Zirve Seviye ('+MAX_LEVEL+')';
@@ -1040,14 +1056,14 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function goBack(){clearTimeout(aiTimer);clearInterval(evInterval);evRunning=false;if(navHistory.length>1){navHistory.pop();showView(navHistory[navHistory.length-1],false);}else showView('hubView',false);}
 
   function renderLevelView(){
-    var li=getLevelInfo(currentUser),rk=getOttomanRank(li.level);
+    var li=getLevelInfo(currentUser),rk=getRank(li.level);
     byId('levelSummaryTxt').textContent=currentUser.ruler+' • '+rk.name+' • Toplam '+fmtNum(li.sp)+' SP';
-    byId('levelCurrentRankTitle').textContent='Sv. '+li.level+' — '+rk.name;
+    byId('levelCurrentRankTitle').textContent='Sv. '+li.level+' — '+rk.name+(rk.hype?' • Havalı':'');
     byId('levelCurrentRankQuote').textContent=rk.quote;
     byId('levelProgressBadge').textContent=li.level<MAX_LEVEL?(li.intoLvl+' / '+li.nextReq+' SP'):'MAX '+MAX_LEVEL;
-    byId('rankGrid').innerHTML=OTTOMAN_RANKS.map(function(r){
+    byId('rankGrid').innerHTML=RANKS.map(function(r){
       var active=rk.name===r.name,unlocked=li.level>=r.minLvl;
-      return '<div class="card-box rank-card '+(active?'current':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>'+esc(r.name)+'</strong><span class="badge">Sv. '+r.minLvl+'+</span></div><p class="muted" style="font-style:italic;">'+esc(r.quote)+'</p><span class="'+(unlocked?'ok-txt':'muted')+'">'+(active?'Şu Anki Rütben':(unlocked?'Açıldı':'Kilitli'))+'</span></div>';
+      return '<div class="card-box rank-card '+(active?'current ':'')+(r.hype?'hype-rank':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong>'+esc(r.name)+'</strong><span class="'+(r.hype?'hype-badge':'badge')+'">'+(r.hype?'★ Havalı • ':'')+'Sv. '+r.minLvl+'+</span></div><p class="muted" style="font-style:italic;">'+esc(r.quote)+'</p><span class="'+(unlocked?'ok-txt':'muted')+'">'+(active?'Şu Anki Rütben':(unlocked?'Açıldı':'Kilitli'))+'</span></div>';
     }).join('');
   }
 
@@ -1180,9 +1196,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
       var arr=[];for(var k in db)if(Object.prototype.hasOwnProperty.call(db,k))arr.push(db[k]);
       arr.sort(function(a,b){return (b.conquests||0)-(a.conquests||0)||(b.sp||0)-(a.sp||0)||(b.pop||0)-(a.pop||0);});
       byId('lbBody').innerHTML=arr.map(function(c,i){
-        var pop=c.pop||getPop(c),li=getLevelInfo(c),modTag=isModAccount(c)?' <span class="mod-badge">MOD</span>':'';
-        return '<tr><td>'+rankBadge(i)+'</td><td><strong>'+esc(c.ruler)+'</strong>'+modTag+' ['+esc(c.flag||'TR')+']</td><td>'+renderTitle(c.activeTitle)+'</td><td>'+esc(c.empire)+'</td><td><strong>'+(c.conquests||0)+'</strong></td><td>'+fmtNum(pop)+'</td><td>'+fmtNum(c.gold)+'</td><td><span class="lvl-chip">Sv.'+li.level+'</span> '+(c.sp||0)+' SP</td></tr>';
-      }).join('')||'<tr><td colspan="8" class="muted">Sıralama henüz boş.</td></tr>';
+        var pop=c.pop||getPop(c),li=getLevelInfo(c),rk=getRank(li.level),modTag=isModAccount(c)?' <span class="mod-badge">MOD</span>':'';
+        return '<tr><td>'+rankBadge(i)+'</td><td><div><strong>'+esc(c.ruler)+'</strong>'+modTag+' ['+esc(c.flag||'TR')+']</div><div>'+getActivityBadge(c)+'</div></td><td><span class="lvl-chip">Sv. '+li.level+'</span></td><td><span class="'+(rk.hype?'hype-badge':'badge')+'">'+esc(rk.name)+'</span></td><td>'+renderTitle(c.activeTitle)+'</td><td>'+esc(c.empire)+'</td><td><strong>'+(c.conquests||0)+'</strong></td><td>'+fmtNum(pop)+'</td><td>'+fmtNum(c.gold)+'</td></tr>';
+      }).join('')||'<tr><td colspan="9" class="muted">Sıralama henüz boş.</td></tr>';
     });
   }
 
@@ -1280,8 +1296,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('drawerInvBtn').onclick=openInv;
     byId('drawerLbBtn').onclick=openLB;
     byId('lbRefreshBtn').onclick=openLB;
-    byId('lbCloudConfigBtn').onclick=function(){showView('settingsView');};
-    byId('saveCloudUrlBtn').onclick=function(){var val=(byId('cloudUrlInp').value||'').trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,val);}catch(e){}byId('cloudUrlInp').value=getCloudUrl();saveAccount(currentUser);syncGlobal(function(){byId('cloudStatusTxt').textContent=cloudStatus;});syncChatFromCloud();};
+    byId('saveCloudUrlBtn').onclick=function(){var val=(byId('cloudUrlInp').value||'').trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,val);}catch(e){}byId('cloudUrlInp').value=getCloudUrl();saveAccount(currentUser);syncGlobal(function(){byId('cloudStatusTxt').textContent='Kaydedildi.';});syncChatFromCloud();};
     byId('soundToggleBtn').onclick=function(){sfxOn=!sfxOn;byId('soundToggleBtn').textContent=sfxOn?'Açık':'Kapalı';if(sfxOn)sfxFanfare();};
     byId('openCrateBtn').onclick=openCrate10x;
     byId('openCastle1Btn').onclick=function(){openCastleCrate(1);};
