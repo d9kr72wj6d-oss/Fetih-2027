@@ -78,6 +78,7 @@ header.show{display:flex}
 .btn.sm{padding:7px 11px;font-size:12px;border-radius:9px}
 .btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .btn.danger{background:linear-gradient(135deg,#fca5a5,#dc2626 55%,#7f1d1d);color:#fff;box-shadow:none}
+.btn.ready-on{background:linear-gradient(135deg,#86efac,#16a34a 55%,#14532d);color:#f0fdf4;border:1px solid #bbf7d0;box-shadow:0 0 12px rgba(34,197,94,.35)}
 .muted{color:var(--muted);font-size:13px}
 .ok-txt{color:#86efac;font-size:12.5px;font-weight:800}
 .warn-txt{color:#fcd34d;font-size:12.5px;font-weight:800}
@@ -229,6 +230,9 @@ header.show{display:flex}
 .count-pill.active{border-color:var(--gold2);background:linear-gradient(135deg,#fef08a,#f59e0b 55%,#b45309);color:#170b05}
 .players-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .p-card{background:linear-gradient(165deg,#2e1914,#1a0e0c);border:1px solid var(--line);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:8px}
+.p-card.is-ready{border-color:#86efac;box-shadow:0 0 14px rgba(34,197,94,.2)}
+.solo-banner{background:linear-gradient(145deg,#2e1914,#180c0a);border:1.5px solid var(--gold);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.ready-status-bar{font-size:12.5px;font-weight:800;color:var(--gold2)}
 
 .flag-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
 .flag-btn{position:relative;height:30px;border-radius:4px;border:2px solid rgba(255,255,255,.35);cursor:pointer;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
@@ -479,6 +483,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
         <button class="count-pill" type="button" data-pcount="3">3 Kişilik</button>
         <button class="count-pill" type="button" data-pcount="4">4 Kişilik</button>
       </div>
+      <div id="readyStatusBar" class="ready-status-bar" style="display:none;"></div>
       <div id="playersGrid" class="players-grid"></div>
       <button class="btn" id="startBtn" type="button">Fetihe Başla</button>
     </div>
@@ -840,10 +845,15 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
 
   var slotConfig=[
-    {ruler:'Yeni Padişah',empire:'Yeni Devlet',flag:'TR'},
-    {ruler:'Sultan 2',empire:'Mavi Kasır',flag:'AZ'},
-    {ruler:'Han 3',empire:'Altın Divan',flag:'DE'},
-    {ruler:'Hakan 4',empire:'Mor Kule',flag:'JP'}
+    {ruler:'Yeni Padişah',empire:'Yeni Devlet',flag:'TR',ready:false},
+    {ruler:'Sultan 2',empire:'Mavi Kasır',flag:'AZ',ready:false},
+    {ruler:'Han 3',empire:'Altın Divan',flag:'DE',ready:false},
+    {ruler:'Hakan 4',empire:'Mor Kule',flag:'JP',ready:false}
+  ];
+  var AI_PRESETS=[
+    {ruler:'Akıncı AI',empire:'Kızıl Otağ',flag:'AZ'},
+    {ruler:'Divan AI',empire:'Demir Kasır',flag:'DE'},
+    {ruler:'Sancak AI',empire:'Gök Kubbe',flag:'JP'}
   ];
 
   function freshNewPadisah(){
@@ -851,6 +861,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
   var currentUser=freshNewPadisah();
   var seasonClaimLock=false;
+  var countdownTimer=null;
+  var countdownValue=0;
   var players=[],districts=[],turn=0,phase='pick',targetIdx=null,siegeLeft=0,ans=0,qTimer=null,qLeft=0,qStartTs=0,playerCount=1,selectedMode='soup_mix',allyIdx=null,aiTimer=null;
   var campStats={correct:0,wrong:0,rankSpDelta:0,levelSpDelta:0,conquests:0,recordedConquests:0,startRankSp:0,startLevelSp:0,startGold:1200,reason:'Bitir & Kaydet'};
   var navHistory=['hubView'];
@@ -1599,7 +1611,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
 
   function showView(id,push){byId('menuDrawer').classList.remove('open');if(push!==false&&navHistory[navHistory.length-1]!==id)navHistory.push(id);var vs=document.querySelectorAll('.view');for(var i=0;i<vs.length;i++)vs[i].classList.remove('active');byId(id).classList.add('active');byId('backNavBtn').style.display=(id==='hubView')?'none':'inline-flex';window.scrollTo(0,0);updateHub();if(id==='chatView'||id==='gameView'){renderChat();syncChatFromCloud();}if(id==='doveView'){renderDoveList();syncModDoveFromCloud();}if(id==='questView')renderQuests();if(id==='lbView')syncGlobal(function(db){renderLBTable(db);});}
-  function goBack(){clearTimeout(aiTimer);clearInterval(qTimer);if(navHistory.length>1){navHistory.pop();showView(navHistory[navHistory.length-1],false);}else showView('hubView',false);}
+  function goBack(){cancelStartCountdown();clearTimeout(aiTimer);clearInterval(qTimer);if(navHistory.length>1){navHistory.pop();showView(navHistory[navHistory.length-1],false);}else showView('hubView',false);}
 
   function palaceSvg(color,x,y,w,h,isCastle){
     var cx=x+w/2;
@@ -1625,16 +1637,148 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   function renderModes(){var g=byId('modeGrid');g.innerHTML=MODES.map(function(m){return '<button type="button" class="mode-btn '+(selectedMode===m.id?'active':'')+'" data-mid="'+m.id+'">'+esc(m.name)+'</button>';}).join('');var mbs=g.querySelectorAll('button[data-mid]');for(var i=0;i<mbs.length;i++)(function(b){b.onclick=function(){selectedMode=b.getAttribute('data-mid');byId('modeInfoBox').textContent=getModeObj(selectedMode).name+' — '+getModeObj(selectedMode).desc;renderModes();};})(mbs[i]);}
   function ensureUniqueFlags(total){var used={};for(var i=0;i<total;i++){var code=slotConfig[i].flag;if(!code||used[code]){for(var j=0;j<COUNTRIES.length;j++){if(!used[COUNTRIES[j].code]){code=COUNTRIES[j].code;break;}}slotConfig[i].flag=code;}used[code]=true;}}
-  function renderSetup(){var g=byId('playersGrid'),total=playerCount===1?4:playerCount;ensureUniqueFlags(total);g.innerHTML='';byId('selectedModeLabel').textContent='Mod: '+getModeObj(selectedMode).name;for(var i=0;i<total;i++){var c=slotConfig[i],takenByOther={};for(var o=0;o<total;o++)if(o!==i)takenByOther[slotConfig[o].flag]=true;var chips=COUNTRIES.map(function(ct){var isSel=c.flag===ct.code,taken=!isSel&&!!takenByOther[ct.code];return '<button type="button" class="flag-btn '+(isSel?'active':'')+' '+(taken?'taken':'')+'" data-slot="'+i+'" data-fc="'+ct.code+'" '+(taken?'disabled':'')+' style="background:linear-gradient(135deg,'+ct.c1+','+ct.c2+')" title="'+ct.name+(taken?' (Seçili)':'')+'">'+ct.code+'</button>';}).join('');g.innerHTML+='<div class="p-card"><strong>'+(playerCount===1&&i>0?'AI Rakip '+i:'Oyuncu '+(i+1))+'</strong><label>Padişah Adı</label><input id="pr'+i+'" value="'+esc(c.ruler)+'"/><label>Devlet</label><input id="pe'+i+'" value="'+esc(c.empire)+'"/><label>Bayrak (Tekrarsız)</label><div class="flag-grid">'+chips+'</div></div>';}var fs=g.querySelectorAll('.flag-btn:not([disabled])');for(var k=0;k<fs.length;k++)(function(el){el.onclick=function(){var s=+el.getAttribute('data-slot');slotConfig[s].flag=el.getAttribute('data-fc');renderSetup();};})(fs[k]);}
+
+  function cancelStartCountdown(){
+    if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
+    countdownValue=0;
+    var btn=byId('startBtn');
+    if(btn){btn.textContent='Fetihe Başla';btn.disabled=false;}
+  }
+
+  function updateReadyStateUI(){
+    var startBtn=byId('startBtn'),bar=byId('readyStatusBar');
+    if(!startBtn||!bar)return;
+    if(playerCount===1){
+      bar.style.display='none';
+      startBtn.disabled=false;
+      if(!countdownTimer)startBtn.textContent='Fetihe Başla';
+      return;
+    }
+    var readyCount=0;
+    for(var i=0;i<playerCount;i++)if(slotConfig[i].ready)readyCount++;
+    bar.style.display='block';
+    if(readyCount===playerCount){
+      bar.innerHTML='<span class="ok-txt">✓ Tüm oyuncular hazır ('+readyCount+'/'+playerCount+') — Geri sayımla başlatabilirsin!</span>';
+      if(!countdownTimer){startBtn.disabled=false;startBtn.textContent='3-2-1 Başlat';}
+    }else{
+      bar.textContent='Hazır durumu: '+readyCount+' / '+playerCount+' oyuncu hazır (Herkes hazır olunca geri sayım başlar)';
+      if(!countdownTimer){startBtn.disabled=true;startBtn.textContent='Herkes Hazır Olmalı ('+readyCount+'/'+playerCount+')';}
+    }
+  }
+
+  function renderSetup(){
+    cancelStartCountdown();
+    var g=byId('playersGrid'),total=playerCount===1?4:playerCount;
+    ensureUniqueFlags(total);
+    byId('selectedModeLabel').textContent='Mod: '+getModeObj(selectedMode).name;
+    if(playerCount===1){
+      byId('readyStatusBar').style.display='none';
+      g.innerHTML='<div class="solo-banner" style="grid-column:1/-1;">'+
+        '<strong style="color:var(--gold2);font-size:17px;">Tek Kişilik Sefer (3 Yapay Zeka)</strong>'+
+        '<span class="muted">İsim veya bayrak ayarlamana gerek yok. Sen <strong>'+esc(currentUser.ruler)+'</strong> olarak başlarsın, 3 yapay zeka rakip otomatik seçilir.</span>'+
+      '</div>';
+      updateReadyStateUI();
+      return;
+    }
+    g.innerHTML='';
+    for(var i=0;i<total;i++){
+      var c=slotConfig[i],takenByOther={};
+      for(var o=0;o<total;o++)if(o!==i)takenByOther[slotConfig[o].flag]=true;
+      var chips=COUNTRIES.map(function(ct){
+        var isSel=c.flag===ct.code,taken=!isSel&&!!takenByOther[ct.code];
+        return '<button type="button" class="flag-btn '+(isSel?'active':'')+' '+(taken?'taken':'')+'" data-slot="'+i+'" data-fc="'+ct.code+'" '+(taken?'disabled':'')+' style="background:linear-gradient(135deg,'+ct.c1+','+ct.c2+')" title="'+ct.name+(taken?' (Seçili)':'')+'">'+ct.code+'</button>';
+      }).join('');
+      g.innerHTML+='<div class="p-card '+(c.ready?'is-ready':'')+'">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">'+
+          '<strong>Oyuncu '+(i+1)+'</strong>'+
+          '<button type="button" class="btn sm '+(c.ready?'ready-on':'ghost')+'" data-ready="'+i+'">'+(c.ready?'✓ Hazır':'Hazır Değil')+'</button>'+
+        '</div>'+
+        '<label>Padişah Adı</label><input id="pr'+i+'" value="'+esc(c.ruler)+'"/>'+
+        '<label>Devlet</label><input id="pe'+i+'" value="'+esc(c.empire)+'"/>'+
+        '<label>Bayrak (Tekrarsız)</label><div class="flag-grid">'+chips+'</div>'+
+      '</div>';
+    }
+    var fs=g.querySelectorAll('.flag-btn:not([disabled])');
+    for(var k=0;k<fs.length;k++)(function(el){
+      el.onclick=function(){
+        var s=+el.getAttribute('data-slot');
+        var rInp=byId('pr'+s),eInp=byId('pe'+s);
+        if(rInp)slotConfig[s].ruler=rInp.value.trim()||slotConfig[s].ruler;
+        if(eInp)slotConfig[s].empire=eInp.value.trim()||slotConfig[s].empire;
+        slotConfig[s].flag=el.getAttribute('data-fc');
+        renderSetup();
+      };
+    })(fs[k]);
+    var rBtns=g.querySelectorAll('button[data-ready]');
+    for(var r=0;r<rBtns.length;r++)(function(btn){
+      btn.onclick=function(){
+        var idx=+btn.getAttribute('data-ready');
+        var rInp=byId('pr'+idx),eInp=byId('pe'+idx);
+        if(rInp)slotConfig[idx].ruler=rInp.value.trim()||slotConfig[idx].ruler;
+        if(eInp)slotConfig[idx].empire=eInp.value.trim()||slotConfig[idx].empire;
+        slotConfig[idx].ready=!slotConfig[idx].ready;
+        renderSetup();
+      };
+    })(rBtns[r]);
+    updateReadyStateUI();
+  }
+
+  function triggerStartWithCountdown(){
+    if(countdownTimer)return;
+    if(playerCount===1){startCampaign();return;}
+    for(var i=0;i<playerCount;i++){
+      if(!slotConfig[i].ready){
+        showPromotionToast('HAZIR ONAYI BEKLENİYOR','Tüm oyuncular Hazır butonuna basmalıdır.');
+        updateReadyStateUI();
+        return;
+      }
+    }
+    countdownValue=3;
+    var btn=byId('startBtn');
+    btn.disabled=true;
+    btn.textContent='Başlıyor: '+countdownValue+'...';
+    showPromotionToast('SEFER BAŞLIYOR','3... 2... 1...');
+    tone(660,660,.12,'triangle',.1,0);
+    countdownTimer=setInterval(function(){
+      countdownValue--;
+      if(countdownValue>0){
+        btn.textContent='Başlıyor: '+countdownValue+'...';
+        tone(countdownValue===2?784:988,countdownValue===2?784:988,.14,'triangle',.12,0);
+      }else{
+        clearInterval(countdownTimer);
+        countdownTimer=null;
+        btn.textContent='Fetihe Başla';
+        btn.disabled=false;
+        startCampaign();
+      }
+    },1000);
+  }
 
   function startCampaign(){
+    cancelStartCountdown();
     if(selectedMode==='lightning')recordQuestStat('lightningRuns');
     if(selectedMode==='div_op')recordQuestStat('divRuns');
     if(selectedMode==='soup_mix')recordQuestStat('soupRuns');
     clearTimeout(aiTimer);allyIdx=null;byId('winOv').classList.remove('active');byId('reportOv').classList.remove('active');
-    for(var i=0;i<4;i++){var rInp=byId('pr'+i),eInp=byId('pe'+i);if(rInp)slotConfig[i].ruler=rInp.value.trim()||slotConfig[i].ruler;if(eInp)slotConfig[i].empire=eInp.value.trim()||slotConfig[i].empire;}
+    if(playerCount===1){
+      slotConfig[0].ruler=currentUser.ruler;
+      slotConfig[0].empire=currentUser.empire;
+      slotConfig[0].flag=currentUser.flag||'TR';
+      var usedAiFlags={};usedAiFlags[slotConfig[0].flag]=true;
+      for(var ai=0;ai<3;ai++){
+        var preset=AI_PRESETS[ai];
+        var fCode=preset.flag;
+        if(usedAiFlags[fCode]){
+          for(var fc=0;fc<COUNTRIES.length;fc++){if(!usedAiFlags[COUNTRIES[fc].code]){fCode=COUNTRIES[fc].code;break;}}
+        }
+        usedAiFlags[fCode]=true;
+        slotConfig[ai+1]={ruler:preset.ruler,empire:preset.empire,flag:fCode,ready:true};
+      }
+    }else{
+      for(var i=0;i<4;i++){var rInp=byId('pr'+i),eInp=byId('pe'+i);if(rInp)slotConfig[i].ruler=rInp.value.trim()||slotConfig[i].ruler;if(eInp)slotConfig[i].empire=eInp.value.trim()||slotConfig[i].empire;}
+      currentUser.ruler=slotConfig[0].ruler;currentUser.empire=slotConfig[0].empire;currentUser.flag=slotConfig[0].flag;
+    }
     var total=playerCount===1?4:playerCount;ensureUniqueFlags(total);
-    currentUser.ruler=slotConfig[0].ruler;currentUser.empire=slotConfig[0].empire;currentUser.flag=slotConfig[0].flag;
     campStats={correct:0,wrong:0,rankSpDelta:0,levelSpDelta:0,conquests:0,recordedConquests:0,startRankSp:currentUser.sp||0,startLevelSp:currentUser.levelSp||0,startGold:currentUser.gold||0,reason:'Devam Ediyor'};
     players=[];
     for(var j=0;j<total;j++){var c=slotConfig[j];players.push({ruler:c.ruler,empire:c.empire,flag:c.flag,color:CONTRAST_COLORS[j%CONTRAST_COLORS.length],gold:j===0?currentUser.gold:1200,pool:5,sp:j===0?currentUser.sp:0,conquests:0,combo:0,titlesOwned:j===0?currentUser.titlesOwned.slice():[],activeTitle:j===0?currentUser.activeTitle:'',claimed:j===0?currentUser.claimed.slice():[],castleActive:j===0?!!currentUser.castleActive:false,alive:true,eliminated:false,isAI:(playerCount===1&&j>0)});}
@@ -1942,7 +2086,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var backs=document.querySelectorAll('[data-back]');for(var b=0;b<backs.length;b++)backs[b].onclick=goBack;
     byId('menuDrawerBtn').onclick=function(e){e.stopPropagation();byId('menuDrawer').classList.toggle('open');};
 
-    byId('hubPlayBtn').onclick=function(){byId('wizMapTab').classList.add('active');byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.remove('active');showView('setupView');};
+    byId('hubPlayBtn').onclick=function(){cancelStartCountdown();byId('wizMapTab').classList.add('active');byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.remove('active');showView('setupView');};
     byId('hubOnlineMatchBtn').onclick=showOnlineSoonToast;
     byId('drawerOnlineBtn').onclick=function(){byId('menuDrawer').classList.remove('open');showOnlineSoonToast();};
     byId('hubQuestBtn').onclick=function(){showView('questView');};
@@ -1955,9 +2099,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('chatClearAllBtn').onclick=clearAllDailyChat;
 
     byId('pickAnkaraCard').onclick=function(){byId('wizMapTab').classList.remove('active');byId('wizModeTab').classList.add('active');renderModes();};
-    byId('backToMapBtn').onclick=function(){byId('wizModeTab').classList.remove('active');byId('wizMapTab').classList.add('active');};
+    byId('backToMapBtn').onclick=function(){cancelStartCountdown();byId('wizModeTab').classList.remove('active');byId('wizMapTab').classList.add('active');};
     byId('goPlayersTabBtn').onclick=function(){byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.add('active');renderSetup();};
-    byId('backToModeBtn').onclick=function(){byId('wizPlayersTab').classList.remove('active');byId('wizModeTab').classList.add('active');};
+    byId('backToModeBtn').onclick=function(){cancelStartCountdown();byId('wizPlayersTab').classList.remove('active');byId('wizModeTab').classList.add('active');};
 
     var pBtns=document.querySelectorAll('.count-pill');for(var i=0;i<pBtns.length;i++)(function(btn){btn.onclick=function(){for(var j=0;j<pBtns.length;j++)pBtns[j].classList.remove('active');btn.classList.add('active');playerCount=+btn.getAttribute('data-pcount');renderSetup();};})(pBtns[i]);
 
@@ -1969,6 +2113,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('hubProfileCard').onclick=openInv;
 
     byId('hubLeaveStateBtn').onclick=function(){
+      cancelStartCountdown();
       writeSession(null);
       currentUser=freshNewPadisah();
       slotConfig[0].ruler=currentUser.ruler;slotConfig[0].empire=currentUser.empire;slotConfig[0].flag=currentUser.flag;
@@ -2019,7 +2164,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('openCastle10Btn').onclick=function(){openCastleCrate(10);};
     byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);openPalace();};
     byId('crateCloseBtn').onclick=function(){byId('crateOv').classList.remove('active');};
-    byId('startBtn').onclick=startCampaign;
+    byId('startBtn').onclick=triggerStartWithCountdown;
     byId('rematchBtn').onclick=startCampaign;
     byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView');};
     byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Sefer Tamamlandı',true);};
