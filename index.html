@@ -261,6 +261,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .handshake-btn.allied{background:#14532d;border-color:#86efac;color:#dcfce7}
 .log-box{background:#0d0706;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;color:var(--gold2)}
 .chat-panel{background:#0d0706;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+
+/* Çerçevesiz, sade sohbet: sadece ünvan + mitik/ateş yazı rengi */
 .chat-feed{
   max-height:260px;
   overflow-y:auto;
@@ -301,6 +303,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .chat-msg.mine .chat-header{
   justify-content:flex-end;
 }
+.chat-title-only{
+  font-size:11px;
+  color:var(--gold2);
+  font-weight:800;
+}
 .chat-body{
   font-size:13.5px;
   line-height:1.45;
@@ -319,34 +326,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .chat-meta{
   font-size:10.5px;
   opacity:.72;
-}
-@keyframes dehaChatShimmer{
-  0%{background-position:180% 0}
-  100%{background-position:-180% 0}
-}
-.chat-header{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex-wrap:wrap;
-  margin-bottom:5px;
-  position:relative;
-  z-index:1;
-}
-.chat-body{
-  font-size:13px;
-  line-height:1.45;
-  color:#fffbeb;
-  word-break:break-word;
-  position:relative;
-  z-index:1;
-}
-.chat-meta{
-  font-size:10.5px;
-  opacity:.8;
-  margin-left:auto;
-  position:relative;
-  z-index:1;
 }
 .chat-form{display:flex;gap:6px}
 .chat-form input{margin-top:0;padding:8px 10px;font-size:12.5px}
@@ -467,7 +446,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     <button class="hub-btn palace" id="hubPalaceBtn" type="button"><div><div class="hub-btn-title">DEVLET</div><div class="hub-btn-sub" id="hubPalaceSub">Şehir haritası, süsler &amp; dolaşan halk</div></div><span>🏛</span></button>
     <button class="hub-btn soon-btn" id="hubOnlineMatchBtn" type="button"><div><div class="hub-btn-title">ONLINE EŞLEŞME</div><div class="hub-btn-sub">2 / 4 kişilik canlı eşleşme sistemi hazırlıkta</div></div><span class="soon-pill">Çok Yakında</span></button>
     <button class="hub-btn quest-btn" id="hubQuestBtn" type="button"><div><div class="hub-btn-title">GÜNLÜK 5 GÖREV</div><div class="hub-btn-sub" id="hubQuestSub">Seviye &amp; Sezon SP kazan (Rütbe SP etkilemez)</div></div><span>📜</span></button>
-    <button class="hub-btn chat-btn" id="hubChatBtn" type="button"><div><div class="hub-btn-title">DİVAN SOHBETİ</div><div class="hub-btn-sub">Sadece seviye görünür • Günlük sıfırlanır</div></div><span>🕊</span></button>
+    <button class="hub-btn chat-btn" id="hubChatBtn" type="button"><div><div class="hub-btn-title">DİVAN SOHBETİ</div><div class="hub-btn-sub">Sadece ünvan görünür • Mitik altın, Ateş kırmızı</div></div><span>🕊</span></button>
     <button class="hub-btn secondary" id="hubSeasonBtn" type="button"><div><div class="hub-btn-title" id="hubSeasonTitle">1. SEZON • FATİH SULTAN SÜLEYMAN</div><div class="hub-btn-sub" id="hubSeasonSub">Cuma bitiyor • Yeni sezonda rütbe sıfırlanır</div></div><span class="timer-pill" id="hubSeasonTimer">--:--:--</span></button>
     <button class="hub-btn crate" id="hubCratesBtn" type="button"><div><div class="hub-btn-title">SANDIKLAR</div><div class="hub-btn-sub" id="hubCrateSub">Mitik &amp; Şato Sandığı • Cuma kaldırılır</div></div><span class="timer-pill" id="hubCrateTimer">--:--:--</span></button>
     <button class="hub-btn feedback" id="hubFeedbackBtn" type="button"><div><div class="hub-btn-title">GÖRÜŞ &amp; ÖNERİ</div><div class="hub-btn-sub">Divan güverciniyle öneri ilet</div></div><span>✉</span></button>
@@ -488,7 +467,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <section id="chatView" class="view">
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><h1>Divan Sohbeti</h1><p class="muted" id="chatSyncStatus">Sadece seviye görünür • Sen sağda, diğerleri solda • Günlük sıfırlanır</p></div>
+      <div><h1>Divan Sohbeti</h1><p class="muted" id="chatSyncStatus">Sadece ünvan görünür • Çerçevesiz • Mitik altın, Ateş Divanı kırmızı</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn danger sm" id="chatClearAllBtn" type="button" style="display:none;">Sohbeti Temizle</button>
         <button class="btn sm" id="chatRefreshBtn" type="button">Yenile</button>
@@ -514,7 +493,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     </div>
     <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
       <strong>Sıralama &amp; Sohbet Odası</strong>
-      <p class="muted">Telefon ve bilgisayarın aynı sıralamayı görmesi için aynı oda adresini kullan.</p>
+      <p class="muted">Telefon ve bilgisayarın aynı hesabı ve sıralamayı görmesi için aynı oda adresini kullan.</p>
       <input id="cloudUrlInp" placeholder="https://fetih-2027-default-rtdb.firebaseio.com" />
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <button class="btn sm" id="saveCloudUrlBtn" type="button">Kaydet</button>
@@ -733,7 +712,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <div id="linkOv" class="overlay">
   <div class="modal">
     <h2 style="color:var(--gold2);">Hesap Bağla / Giriş</h2>
-    <p class="muted">İsim ve şifre zorunludur. Yeni isimle ilk girişte şifren kaydedilir; kayıtlı hesaplara aynı şifreyle girilir.</p>
+    <p class="muted">İsim ve şifre zorunludur. Aynı kullanıcı adı ve şifreyle telefon ve bilgisayarda aynı hesaptan devam edersin.</p>
     <input id="linkNameInp" placeholder="Padişah adı (zorunlu)" />
     <input id="linkPassInp" type="password" placeholder="Hesap şifresi (zorunlu)" />
     <label style="display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;cursor:pointer;">
@@ -779,6 +758,13 @@ svg#riskSvg{width:100%;height:100%;display:block}
   var WRONG_PENALTY_SP=2;
   var SEASON_1_END_TS=Date.parse('2027-01-01T00:00:00+03:00');
   var SEASON_CYCLE_MS=14*24*60*60*1000;
+
+  var LEGACY_LEVEL_FLOORS={
+    'hacı bayram imparatorluğu':200,
+    'haci bayram imparatorlugu':200,
+    'hacı bayram':200,
+    'haci bayram':200
+  };
 
   var CLOUD_URL_KEY='fetih_2027_cloud_url_permanent';
   var GLOBAL_LB_PATH='/global_leaderboard_permanent';
@@ -959,6 +945,18 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function getFlag(code){for(var i=0;i<COUNTRIES.length;i++)if(COUNTRIES[i].code===code)return COUNTRIES[i];return COUNTRIES[0];}
   function getPop(u){var c=u.city||{};return 100+(c.houses||0)*25+(c.farm||0)*15+(c.well||0)*15+(c.bazaar||0)*30+(c.garden||0)*12;}
   function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function normKey(v){return String(v||'').trim().toLowerCase();}
+
+  function getLegacyLevelFloor(u){
+    if(!u)return 0;
+    var candidates=[u.empire,u.ruler,u.key,u.s,u.senderKey];
+    var best=0;
+    for(var i=0;i<candidates.length;i++){
+      var k=normKey(candidates[i]);
+      if(k&&LEGACY_LEVEL_FLOORS[k]&&LEGACY_LEVEL_FLOORS[k]>best)best=LEGACY_LEVEL_FLOORS[k];
+    }
+    return best;
+  }
 
   function getSeasonCycleInfo(nowTs){
     var now=nowTs||Date.now();
@@ -992,13 +990,16 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function normalizeUserLevel(u){
     if(!u)return 1;
     if(isModAccount(u))return MAX_LEVEL;
+    var floor=getLegacyLevelFloor(u);
     var hasExplicitLevel=u.level!==undefined&&u.level!==null&&!isNaN(Number(u.level));
     var explicitLevel=hasExplicitLevel?Math.min(MAX_LEVEL,Math.max(1,Math.floor(Number(u.level)||1))):1;
     var hasLevelSp=u.levelSp!==undefined&&u.levelSp!==null&&!isNaN(Number(u.levelSp));
     var spDerived=hasLevelSp
       ?Math.min(MAX_LEVEL,Math.max(1,1+Math.floor(Math.max(0,Number(u.levelSp)||0)/LEVEL_SP_STEP)))
       :explicitLevel;
-    return hasExplicitLevel?Math.min(MAX_LEVEL,Math.max(explicitLevel,spDerived)):spDerived;
+    var lvl=hasExplicitLevel?Math.min(MAX_LEVEL,Math.max(explicitLevel,spDerived)):spDerived;
+    if(floor>lvl)lvl=floor;
+    return lvl;
   }
 
   function getLevelFromUser(u){
@@ -1150,8 +1151,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
 
   function getActivityBadge(u){
-    var key=(u.key||u.ruler||'').toString().trim().toLowerCase();
-    var myKey=(currentUser.key||currentUser.ruler||'').toString().trim().toLowerCase();
+    var key=normKey(u.key||u.ruler);
+    var myKey=normKey(currentUser.key||currentUser.ruler);
     if(key===myKey)return '<span class="status-awake">● Uyanık (Şimdi)</span>';
     var ts=Number(u.updated||0);
     if(!ts)return '<span class="status-sleep">☾ Uyuyor</span>';
@@ -1162,7 +1163,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
   function getModeObj(id){var target=id||selectedMode;for(var i=0;i<MODES.length;i++)if(MODES[i].id===target)return MODES[i];return MODES[0];}
   function getCloudUrl(){try{var raw=window.localStorage.getItem(CLOUD_URL_KEY);if(raw===null)return DEFAULT_CLOUD_URL.replace(/\/+$/,'');var t=String(raw).trim().replace(/\/+$/,'');return t||DEFAULT_CLOUD_URL.replace(/\/+$/,'');}catch(e){return DEFAULT_CLOUD_URL.replace(/\/+$/,'');}}
-  function isModAccount(u){return !!(u&&!u._forcePreview&&(u.isMod||String(u.key||u.ruler||'').trim().toLowerCase()===MOD_KEY));}
+  function isModAccount(u){return !!(u&&!u._forcePreview&&(u.isMod||normKey(u.key||u.ruler)===MOD_KEY));}
   function pickFunnyQuote(){return FUNNY_QUOTES[Math.floor(Math.random()*FUNNY_QUOTES.length)];}
 
   function showOnlineSoonToast(){
@@ -1205,6 +1206,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
       if(saved.passHash&&s.passHash&&saved.passHash!==s.passHash)return false;
       currentUser=Object.assign(freshNewPadisah(),saved,{key:s.key,ruler:saved.ruler||s.key,isMod:false,passHash:saved.passHash||s.passHash||''});
     }
+    var floor=getLegacyLevelFloor(currentUser);
+    if(floor>normalizeUserLevel(currentUser))currentUser.level=floor;
     if(currentUser.levelSp===undefined)currentUser.levelSp=Math.max(0,(normalizeUserLevel(currentUser)-1)*LEVEL_SP_STEP);
     slotConfig[0].ruler=currentUser.ruler;
     slotConfig[0].empire=currentUser.empire;
@@ -1297,10 +1300,10 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(claimedDay===day)return;
     var arr=[];for(var k in db)if(Object.prototype.hasOwnProperty.call(db,k))arr.push(db[k]);
     arr.sort(function(a,b){return (b.conquests||0)-(a.conquests||0)||(b.sp||0)-(a.sp||0)||(b.pop||0)-(a.pop||0);});
-    var myKey=(currentUser.key||currentUser.ruler||'').toString().trim().toLowerCase();
+    var myKey=normKey(currentUser.key||currentUser.ruler);
     var rewards=[100000,50000,25000];
     for(var i=0;i<Math.min(3,arr.length);i++){
-      var itemKey=(arr[i].key||arr[i].ruler||'').toString().trim().toLowerCase();
+      var itemKey=normKey(arr[i].key||arr[i].ruler);
       if(itemKey===myKey){
         var prize=rewards[i];
         try{window.localStorage.setItem(DAILY_TOP3_KEY,day);}catch(e){}
@@ -1406,6 +1409,15 @@ svg#riskSvg{width:100%;height:100%;display:block}
     return '<svg class="title-crown-top" viewBox="0 0 28 18" fill="none"><path d="M2 15L5 5l6.5 5L14 2l2.5 8L23 5l3 10H2z" fill="#fef08a" stroke="#b45309" stroke-width="1.6" stroke-linejoin="round"/><circle cx="14" cy="1.8" r="1.7" fill="#fffbeb"/></svg>';
   }
 
+  function getTitleLabel(id){
+    if(!id)return '';
+    if(id==='crate_fire_mythic')return 'Âteş-i Revan Hünkârı';
+    if(id==='sr_100')return 'Fatih Sultan Süleyman';
+    for(var a=0;a<ACHIEVEMENT_TITLES.length;a++)if(ACHIEVEMENT_TITLES[a].id===id)return ACHIEVEMENT_TITLES[a].name;
+    for(var i=0;i<SEASON_REWARDS.length;i++)if(SEASON_REWARDS[i].id===id)return SEASON_REWARDS[i].name;
+    return String(id);
+  }
+
   function renderTitle(id){
     if(!id)return '<span class="muted">Ünvansız</span>';
     if(id==='crate_fire_mythic')return '<span class="title-ribbon tr-mythic-revan">'+topCrownSvg()+iconSvg('flame')+'Âteş-i Revan Hünkârı</span>';
@@ -1445,7 +1457,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
         }
       }
       var computedLvl=Math.min(MAX_LEVEL,Math.max(1,1+Math.floor(Math.max(0,Number(u.levelSp||0))/LEVEL_SP_STEP)));
-      u.level=Math.max(computedLvl,Math.min(MAX_LEVEL,Math.max(1,Number(u.level||1))));
+      var floor=getLegacyLevelFloor(u);
+      u.level=Math.max(floor,computedLvl,Math.min(MAX_LEVEL,Math.max(1,Number(u.level||1))));
+      if(floor>1&&(u.levelSp||0)<(floor-1)*LEVEL_SP_STEP){
+        u.levelSp=(floor-1)*LEVEL_SP_STEP;
+      }
     }
   }
 
@@ -1510,27 +1526,45 @@ svg#riskSvg{width:100%;height:100%;display:block}
     try{window.localStorage.setItem(CHAT_KEY,JSON.stringify({day:todayKey(),msgs:memChat}));}catch(e){}
   }
 
+  function getChatToneClass(m){
+    var titleId=normKey(m&&m.activeTitle);
+    var senderNorm=normKey(m&&m.s);
+    var textNorm=normKey(m&&m.t);
+    var isMythic=
+      titleId==='crate_fire_mythic'||
+      titleId==='sr_100'||
+      titleId.indexOf('mythic')!==-1||
+      titleId.indexOf('fatih')!==-1||
+      !!(m&&m.isMythic);
+    if(isMythic)return ' msg-gold';
+    var isFire=
+      senderNorm.indexOf('ateş divan')!==-1||
+      senderNorm.indexOf('ates divan')!==-1||
+      textNorm.indexOf('ateş divan')!==-1||
+      textNorm.indexOf('ates divan')!==-1||
+      !!(m&&m.isFireDivan);
+    if(isFire)return ' msg-fire';
+    return '';
+  }
+
   function renderChatInto(el){
     if(!el)return;
     var a=memChat.length?memChat:loadLocalChat();
     var canMod=isModAccount(currentUser);
-    var myKey=(currentUser.key||currentUser.ruler||'').toString().trim().toLowerCase();
+    var myKey=normKey(currentUser.key||currentUser.ruler);
     byId('chatClearAllBtn').style.display=canMod?'inline-flex':'none';
     el.innerHTML=a.map(function(m){
-      var senderKey=(m.senderKey||m.s||'').toString().trim().toLowerCase();
+      var senderKey=normKey(m.senderKey||m.s);
       var isMine=senderKey===myKey;
-      var isDeha=isDehaUser(m);
       var modTag=m.isMod?' <span class="mod-badge">MOD</span>':'';
-      var inc=(m.id&&m._fresh)?' incoming':'';
       var delBtn=canMod?'<button type="button" class="btn danger sm" data-del="'+esc(m.id||'')+'" style="padding:2px 7px;font-size:10px;">Sil</button>':'';
-      var lvl=normalizeUserLevel(m);
-      var rankHtml=renderRankBadge({sp:Number(m.sp||0),level:lvl,isMod:!!m.isMod});
-      var cls='chat-msg'+(isMine?' mine':'')+(isDeha?' deha-gold':'')+inc;
+      var titleLabel=getTitleLabel(m.activeTitle||'');
+      var titleHtml=titleLabel?'<span class="chat-title-only">• '+esc(titleLabel)+'</span>':'';
+      var toneCls=getChatToneClass(m);
+      var cls='chat-msg'+(isMine?' mine':'')+toneCls;
       return '<div class="'+cls+'">'+
-        '<div class="chat-header" style="width:100%;">'+
-          '<strong>'+esc(m.s)+'</strong>'+modTag+
-          '<span class="lvl-chip">Sv. '+lvl+'</span>'+
-          rankHtml+
+        '<div class="chat-header">'+
+          '<strong>'+esc(m.s)+'</strong>'+modTag+titleHtml+
           '<span class="chat-meta">'+esc(fmtTime(m.ts))+'</span>'+
           delBtn+
         '</div>'+
@@ -1571,32 +1605,34 @@ svg#riskSvg{width:100%;height:100%;display:block}
     lastSentText=t;lastSentAt=now;
     var id='m_'+now+'_'+Math.random().toString(36).slice(2,6);
     seenChatIds[id]=true;
-    var info=getRankInfoBySp(currentUser.sp||0,currentUser.level,currentUser);
-    var myKey=(currentUser.key||currentUser.ruler||'yeni_padisah').toString().trim().toLowerCase();
-    var msg={id:id,day:todayKey(),senderKey:myKey,s:currentUser.ruler,isMod:isModAccount(currentUser),level:info.level,sp:currentUser.sp||0,t:t,deha:info.rank.isDeha,ts:now};
+    var myKey=normKey(currentUser.key||currentUser.ruler)||'yeni_padisah';
+    var activeTitle=currentUser.activeTitle||'';
+    var isMythic=activeTitle==='crate_fire_mythic'||activeTitle==='sr_100'||normKey(activeTitle).indexOf('mythic')!==-1;
+    var isFireDivan=normKey(currentUser.ruler).indexOf('ateş divan')!==-1||normKey(currentUser.ruler).indexOf('ates divan')!==-1;
+    var msg={id:id,day:todayKey(),senderKey:myKey,s:currentUser.ruler,empire:currentUser.empire||'',isMod:isModAccount(currentUser),activeTitle:activeTitle,isMythic:isMythic,isFireDivan:isFireDivan,t:t,ts:now};
     var next=loadLocalChat();next.push(msg);saveLocalChat(next);renderChat();
     recordQuestStat('chatSent');
     if(bc)try{bc.postMessage({type:'chat',msg:msg});}catch(e){}
     var base=getCloudUrl();
     if(base&&typeof fetch==='function'){
       fetch(base+GLOBAL_CHAT_PATH+'/'+todayKey()+'/'+msg.id+'.json',{method:'PUT',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)})
-        .then(function(r){byId('chatSyncStatus').textContent=r.ok?'Sadece seviye görünür • Sen sağda, diğerleri solda':'Bağlantı bekleniyor';})
-        .catch(function(){byId('chatSyncStatus').textContent='Sadece seviye görünür • Sen sağda, diğerleri solda';});
+        .then(function(r){byId('chatSyncStatus').textContent=r.ok?'Sadece ünvan görünür • Çerçevesiz • Mitik altın, Ateş kırmızı':'Bağlantı bekleniyor';})
+        .catch(function(){});
     }
     return true;
   }
 
   function syncChatFromCloud(){
     var base=getCloudUrl();
-    if(!base||typeof fetch!=='function'){byId('chatSyncStatus').textContent='Sadece seviye görünür • Sen sağda, diğerleri solda';return;}
+    if(!base||typeof fetch!=='function')return;
     var day=todayKey();
     fetch(base+GLOBAL_CHAT_PATH+'/'+day+'.json?t='+Date.now(),{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){
-      byId('chatSyncStatus').textContent='Sadece seviye görünür • Sen sağda, diğerleri solda';
+      byId('chatSyncStatus').textContent='Sadece ünvan görünür • Çerçevesiz • Mitik altın, Ateş kırmızı';
       if(!d||typeof d!=='object'){if(chatBooted&&memChat.length){saveLocalChat([]);renderChat();}chatBooted=true;return;}
       var arr=[],newIncoming=null;
       for(var k in d)if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]&&d[k].t){
         var item=Object.assign({id:k},d[k]);
-        if(chatBooted&&!seenChatIds[k]&&String(item.s||'').toLowerCase()!==String(currentUser.ruler||'').toLowerCase()){
+        if(chatBooted&&!seenChatIds[k]&&normKey(item.s)!==normKey(currentUser.ruler)){
           item._fresh=true;
           newIncoming=item;
         }
@@ -1627,11 +1663,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
       return;
     }
     fetch(base+GLOBAL_LB_PATH+'.json?t='+Date.now(),{mode:'cors',cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){
-      var cloudDb={};
+      var cloudDb=readDB();
       if(d&&typeof d==='object'){
         for(var k in d){
           if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]&&d[k].ruler){
-            var key=(d[k].key||k||d[k].ruler).toString().trim().toLowerCase();
+            var key=normKey(d[k].key||k||d[k].ruler);
             var rec=Object.assign({},d[k],{key:key});
             rec.level=normalizeUserLevel(rec);
             if(isModAccount(rec)){
@@ -1640,11 +1676,23 @@ svg#riskSvg{width:100%;height:100%;display:block}
               rec.sp=Math.max(Number(rec.sp||0),RANKS[RANKS.length-1].reqSp);
               rec.gold=MOD_GOLD;
             }
-            cloudDb[key]=rec;
+            var prev=cloudDb[key];
+            if(prev&&prev.updated&&rec.updated&&prev.updated>rec.updated){
+              cloudDb[key]=prev;
+            }else{
+              cloudDb[key]=rec;
+            }
           }
         }
       }
       writeDB(cloudDb);
+      var vault=readVault();
+      for(var vk in cloudDb){
+        if(Object.prototype.hasOwnProperty.call(cloudDb,vk)&&cloudDb[vk].passHash){
+          vault[vk]=Object.assign({},vault[vk]||{},cloudDb[vk]);
+        }
+      }
+      writeVault(vault);
       cloudStatus='Bulut senkronlu';
       checkDailyTop3Reward(cloudDb);
       if(cb)cb(cloudDb);
@@ -1665,7 +1713,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
     u.conquests=Math.max(0,Math.floor(Number(u.conquests||0)));
     u.campaigns=Math.max(0,Math.floor(Number(u.campaigns||0)));
     try{window.localStorage.setItem(ACC_KEY,JSON.stringify(u));}catch(e){}
-    var key=(u.ruler||'').trim().toLowerCase()||'yeni_padisah';
+    var key=normKey(u.key||u.ruler)||'yeni_padisah';
+    u.key=key;
     var vault=readVault();if(u.passHash)vault[key]=Object.assign({},u,{key:key,updated:Date.now()});writeVault(vault);
     var db=readDB(),pop=getPop(u),info=getRankInfoBySp(u.sp||0,u.level,u);
     var rec={key:key,ruler:u.ruler,empire:u.empire,flag:u.flag||'TR',isMod:!!u.isMod,passHash:u.passHash||'',level:info.level,levelSp:u.levelSp||0,dehaStars:info.dehaStars,gold:u.gold||0,sp:u.sp||0,seasonSp:u.seasonSp||0,peakSeasonTier:u.peakSeasonTier||0,pop:pop,campaigns:u.campaigns||0,conquests:u.conquests||0,fastMul:u.fastMul||0,titlesOwned:(u.titlesOwned||[]).slice(),activeTitle:u.activeTitle||'',claimed:(u.claimed||[]).slice(),welcomeClaimed:!!u.welcomeClaimed,castleOwned:!!u.castleOwned,castleActive:!!u.castleActive,city:Object.assign({},u.city||{}),updated:Date.now()};
@@ -2124,7 +2173,16 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function renderLBTable(db){
     var cyc=getSeasonCycleInfo();
     byId('lbSyncBanner').textContent='Sezon '+cyc.cycleIdx+' (Cuma bitiyor: '+formatCountdown(cyc.remMs)+') • Günlük ilk 3: 🥇 100.000 • 🥈 50.000 • 🥉 25.000 Akçe'+(cloudStatus?' • '+cloudStatus:'');
-    var arr=[];for(var k in db)if(Object.prototype.hasOwnProperty.call(db,k))arr.push(db[k]);
+    var byKey={};
+    for(var k in db){
+      if(!Object.prototype.hasOwnProperty.call(db,k))continue;
+      var rec=db[k];
+      var canonKey=normKey(rec.key||rec.ruler||k);
+      if(!byKey[canonKey]||(rec.updated||0)>(byKey[canonKey].updated||0)){
+        byKey[canonKey]=Object.assign({},rec,{key:canonKey});
+      }
+    }
+    var arr=[];for(var ck in byKey)if(Object.prototype.hasOwnProperty.call(byKey,ck))arr.push(byKey[ck]);
     arr.sort(function(a,b){return (b.conquests||0)-(a.conquests||0)||(b.sp||0)-(a.sp||0)||(b.pop||0)-(a.pop||0);});
     byId('lbBody').innerHTML=arr.map(function(c,i){
       var pop=c.pop||getPop(c),lvl=normalizeUserLevel(c),modTag=isModAccount(c)?' <span class="mod-badge">MOD</span>':'';
@@ -2144,6 +2202,21 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('linkPassInp').value='';
     byId('linkRememberChk').checked=!(sess&&sess.remember===false);
     byId('linkOv').classList.add('active');
+  }
+
+  function completeAccountLogin(k,n,ph,rem,existing){
+    currentUser=existing
+      ?Object.assign(freshNewPadisah(),existing,{key:k,ruler:existing.ruler||n,isMod:false,passHash:existing.passHash||ph})
+      :Object.assign(freshNewPadisah(),{key:k,ruler:n,isMod:false,passHash:ph});
+    var floor=getLegacyLevelFloor(currentUser);
+    if(floor>normalizeUserLevel(currentUser))currentUser.level=floor;
+    if(currentUser.levelSp===undefined)currentUser.levelSp=Math.max(0,(normalizeUserLevel(currentUser)-1)*LEVEL_SP_STEP);
+    slotConfig[0].ruler=currentUser.ruler;
+    slotConfig[0].empire=currentUser.empire;
+    slotConfig[0].flag=currentUser.flag||'TR';
+    writeSession(rem?{key:k,passHash:ph,remember:true}:null);
+    saveAccount(currentUser);updateHub();renderChat();byId('linkOv').classList.remove('active');
+    byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');showView('hubView',false);
   }
 
   function init(){
@@ -2177,7 +2250,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var lastTouchEnd=0;document.addEventListener('touchend',function(e){var now=Date.now();if(now-lastTouchEnd<=320)e.preventDefault();lastTouchEnd=now;},{passive:false});
     document.addEventListener('pointerdown',function(){ensureAudio();},{passive:true});
     document.addEventListener('click',function(e){if(e.target.closest('button'))sfxClick();});
-    if(bc)bc.onmessage=function(ev){if(!ev.data)return;if(ev.data.type==='lb'){var db=readDB();var r=ev.data.rec;r.level=normalizeUserLevel(r);db[r.key]=r;writeDB(db);if(byId('lbView').classList.contains('active'))renderLBTable(db);}if(ev.data.type==='feed'){memFeed.unshift(ev.data.item);memFeed=memFeed.slice(0,25);applyTicker(memFeed);}if(ev.data.type==='chat'){var next=loadLocalChat();next.push(ev.data.msg);saveLocalChat(next);renderChat();sfxDoveChime();}if(ev.data.type==='chat_clear'&&ev.data.day===todayKey()){saveLocalChat([]);seenChatIds={};renderChat();}if(ev.data.type==='mod_dove'&&isModAccount(currentUser)){pushDoveMail(ev.data.mail);if(byId('doveView').classList.contains('active'))renderDoveList();}};
+    if(bc)bc.onmessage=function(ev){if(!ev.data)return;if(ev.data.type==='lb'){var db=readDB();var r=ev.data.rec;r.level=normalizeUserLevel(r);db[normKey(r.key||r.ruler)]=r;writeDB(db);if(byId('lbView').classList.contains('active'))renderLBTable(db);}if(ev.data.type==='feed'){memFeed.unshift(ev.data.item);memFeed=memFeed.slice(0,25);applyTicker(memFeed);}if(ev.data.type==='chat'){var next=loadLocalChat();next.push(ev.data.msg);saveLocalChat(next);renderChat();sfxDoveChime();}if(ev.data.type==='chat_clear'&&ev.data.day===todayKey()){saveLocalChat([]);seenChatIds={};renderChat();}if(ev.data.type==='mod_dove'&&isModAccount(currentUser)){pushDoveMail(ev.data.mail);if(byId('doveView').classList.contains('active'))renderDoveList();}};
     document.addEventListener('pointerdown',function(e){var dr=byId('menuDrawer'),btn=byId('menuDrawerBtn');if(dr.classList.contains('open')&&!dr.contains(e.target)&&!btn.contains(e.target))dr.classList.remove('open');});
 
     var ms=byId('mapStage');
@@ -2239,25 +2312,42 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('linkConfirmBtn').onclick=function(){
       var n=(byId('linkNameInp').value||'').trim(),p=(byId('linkPassInp').value||'').trim(),rem=!!byId('linkRememberChk').checked;
       if(!n||!p){byId('linkErrTxt').textContent='Padişah adı ve şifre zorunludur.';return;}
-      var k=n.toLowerCase(),ph=hashPass(p);
+      var k=normKey(n),ph=hashPass(p);
       if(k===MOD_KEY){
         if(p!==MOD_PASS){byId('linkErrTxt').textContent='FURKHAN moderatör hesabı için şifre hatalı!';return;}
         var vault=readVault(),db=readDB(),saved=vault[k]||db[k]||{};
         currentUser=Object.assign(freshNewPadisah(),saved,{key:MOD_KEY,ruler:'FURKHAN',isMod:true,passHash:ph,gold:MOD_GOLD,level:MAX_LEVEL});
-        syncAchievements(currentUser);
         slotConfig[0].ruler=currentUser.ruler;slotConfig[0].empire=currentUser.empire;slotConfig[0].flag=currentUser.flag||'TR';
         writeSession(rem?{key:MOD_KEY,passHash:ph,remember:true}:null);
-        saveAccount(currentUser);syncModDoveFromCloud();updateHub();renderChat();byId('linkOv').classList.remove('active');
-        byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');showView('hubView',false);return;
+        saveAccount(currentUser);updateHub();renderChat();byId('linkOv').classList.remove('active');
+        byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');showView('hubView',false);
+        syncModDoveFromCloud();
+        return;
       }
-      var vault2=readVault(),db2=readDB(),existing=vault2[k]||db2[k];
-      if(existing&&existing.passHash&&existing.passHash!==ph){byId('linkErrTxt').textContent='Bu padişah adı için şifre hatalı!';return;}
-      currentUser=existing?Object.assign(freshNewPadisah(),existing,{key:k,ruler:existing.ruler||n,isMod:false,passHash:existing.passHash||ph}):Object.assign(freshNewPadisah(),{key:k,ruler:n,isMod:false,passHash:ph});
-      if(currentUser.levelSp===undefined)currentUser.levelSp=Math.max(0,(normalizeUserLevel(currentUser)-1)*LEVEL_SP_STEP);
-      slotConfig[0].ruler=currentUser.ruler;slotConfig[0].empire=currentUser.empire;slotConfig[0].flag=currentUser.flag||'TR';
-      writeSession(rem?{key:k,passHash:ph,remember:true}:null);
-      saveAccount(currentUser);updateHub();renderChat();byId('linkOv').classList.remove('active');
-      byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');showView('hubView',false);
+      var vault=readVault(),localExisting=vault[k];
+      if(localExisting&&localExisting.passHash&&localExisting.passHash!==ph){
+        byId('linkErrTxt').textContent='Bu hesabın şifresi hatalı!';
+        return;
+      }
+      var base=getCloudUrl();
+      if(base&&typeof fetch==='function'){
+        byId('linkErrTxt').textContent='Bulut hesabı kontrol ediliyor...';
+        fetch(base+GLOBAL_LB_PATH+'/'+encodeURIComponent(k)+'.json?t='+Date.now(),{mode:'cors',cache:'no-store'})
+          .then(function(r){return r.ok?r.json():null;})
+          .then(function(cloudRec){
+            var existing=(cloudRec&&cloudRec.ruler)?cloudRec:localExisting;
+            if(existing&&existing.passHash&&existing.passHash!==ph){
+              byId('linkErrTxt').textContent='Bu hesabın şifresi hatalı!';
+              return;
+            }
+            completeAccountLogin(k,n,ph,rem,existing);
+          })
+          .catch(function(){
+            completeAccountLogin(k,n,ph,rem,localExisting);
+          });
+      }else{
+        completeAccountLogin(k,n,ph,rem,localExisting);
+      }
     };
 
     byId('drawerHubBtn').onclick=function(){showView('hubView');};
@@ -2268,27 +2358,39 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('drawerPalaceBtn').onclick=openPalace;
     byId('drawerInvBtn').onclick=openInv;
     byId('drawerLbBtn').onclick=openLB;
-    byId('lbRefreshBtn').onclick=openLB;
-    byId('saveCloudUrlBtn').onclick=function(){var val=(byId('cloudUrlInp').value||'').trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,val);}catch(e){}byId('cloudUrlInp').value=getCloudUrl();saveAccount(currentUser);syncGlobal(function(db){renderLBTable(db);byId('cloudStatusTxt').textContent='Kaydedildi.';});syncChatFromCloud();syncModDoveFromCloud();};
-    byId('soundToggleBtn').onclick=function(){sfxOn=!sfxOn;byId('soundToggleBtn').textContent=sfxOn?'Açık':'Kapalı';if(sfxOn)sfxFanfare();};
+    byId('doveNavBtn').onclick=function(){showView('doveView');};
+    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');};
+    byId('soundToggleBtn').onclick=function(){sfxOn=!sfxOn;byId('soundToggleBtn').textContent=sfxOn?'Açık':'Kapalı';};
+    byId('saveCloudUrlBtn').onclick=function(){var u=(byId('cloudUrlInp').value||'').trim().replace(/\/+$/,'')||DEFAULT_CLOUD_URL;try{window.localStorage.setItem(CLOUD_URL_KEY,u);}catch(e){}byId('cloudUrlInp').value=u;byId('cloudStatusTxt').textContent='Kaydedildi';syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();};
+
+    byId('startBtn').onclick=triggerStartWithCountdown;
+    byId('allianceBtn').onclick=function(){if(!players.length)return;var target=-1;for(var i=1;i<players.length;i++)if(players[i].alive){target=i;break;}if(target===-1)return;allyIdx=(allyIdx===target?null:target);byId('banterBox').textContent=allyIdx!==null?(players[target].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
+    byId('endCampBtn').onclick=finishCampaignAndSave;
+
     byId('openCrateBtn').onclick=openCrate10x;
     byId('openCastle1Btn').onclick=function(){openCastleCrate(1);};
     byId('openCastle10Btn').onclick=function(){openCastleCrate(10);};
-    byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);openPalace();};
+    byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);updateSnow();openPalace();};
     byId('crateCloseBtn').onclick=function(){byId('crateOv').classList.remove('active');};
-    byId('doveNavBtn').onclick=function(){showView('doveView');};
-    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');};
-    byId('startBtn').onclick=triggerStartWithCountdown;
-    byId('allianceBtn').onclick=function(){allyIdx=allyIdx===null?1:null;byId('banterBox').textContent=allyIdx!==null?(players[allyIdx].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
-    byId('endCampBtn').onclick=finishCampaignAndSave;
-    byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Zafer',true);};
-    byId('rematchBtn').onclick=function(){byId('winOv').classList.remove('active');startCampaign();};
-    byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView',false);};
-    byId('reportRematchBtn').onclick=function(){byId('reportOv').classList.remove('active');startCampaign();};
-    byId('reportHubBtn').onclick=function(){byId('reportOv').classList.remove('active');showView('hubView',false);};
+
+    byId('feedbackForm').onsubmit=function(e){
+      e.preventDefault();
+      var s=(byId('feedbackSender').value||'').trim()||currentUser.ruler,t=(byId('feedbackText').value||'').trim();
+      if(!t)return;
+      sendFeedbackToModDove(s,t);
+      byId('feedbackText').value='';
+      byId('feedbackStatus').textContent='Divan güverciniyle FURKHAN moderatör kutusuna iletildi!';
+    };
+
     byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
     byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
-    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var s=(byId('feedbackSender').value||currentUser.ruler||'Anonim').trim(),t=(byId('feedbackText').value||'').trim();if(!t)return;sendFeedbackToModDove(s,t);byId('feedbackText').value='';byId('feedbackStatus').textContent='Divan güverciniyle gönderildi!';};
+    byId('lbRefreshBtn').onclick=function(){syncGlobal(function(db){renderLBTable(db);});};
+
+    byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Zafer',true);};
+    byId('rematchBtn').onclick=function(){byId('winOv').classList.remove('active');startCampaign();};
+    byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView');};
+    byId('reportRematchBtn').onclick=function(){byId('reportOv').classList.remove('active');startCampaign();};
+    byId('reportHubBtn').onclick=function(){byId('reportOv').classList.remove('active');showView('hubView');};
   }
   init();
 })();
