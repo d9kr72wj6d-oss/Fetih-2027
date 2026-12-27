@@ -261,15 +261,44 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .handshake-btn.allied{background:#14532d;border-color:#86efac;color:#dcfce7}
 .log-box{background:#0d0706;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;color:var(--gold2)}
 .chat-panel{background:#0d0706;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.chat-feed{max-height:195px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.chat-feed.full{max-height:460px}
-.chat-msg{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:linear-gradient(155deg,#22120e,#150b09);border:1px solid rgba(251,191,36,.26);border-radius:12px;padding:9px 11px;font-size:12.5px;overflow:visible}
-.chat-msg.mythic{border-color:#fef08a;background:linear-gradient(120deg,#4c0519 0%,#7f1d1d 48%,#92400e 100%);color:#fffbeb}
+.chat-feed{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.chat-feed.full{max-height:480px}
+.chat-msg{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  width:min(86%,560px);
+  align-self:flex-start;
+  background:linear-gradient(155deg,#22120e,#150b09);
+  border:1px solid rgba(251,191,36,.26);
+  border-radius:14px 14px 14px 4px;
+  padding:9px 12px;font-size:12.5px
+}
+.chat-msg.mine{
+  align-self:flex-end;
+  border-radius:14px 14px 4px 14px;
+  background:linear-gradient(155deg,#3b1d14,#22100c);
+  border-color:rgba(254,240,138,.55)
+}
+.chat-msg.deha-gold{
+  background:linear-gradient(125deg,#451a03 0%,#b45309 28%,#fef08a 50%,#d97706 74%,#451a03 100%);
+  border:2px solid #fffbeb;
+  color:#1f0d04;
+  box-shadow:0 0 18px rgba(250,204,21,.72),0 0 32px rgba(245,158,11,.42)
+}
+.chat-msg.deha-gold .chat-body{color:#1c0a03;font-weight:800}
+.chat-msg.deha-gold .chat-meta{color:#451a03;opacity:.92;font-weight:800}
+.chat-msg.deha-gold::after{
+  content:"";position:absolute;top:0;left:-85%;width:55%;height:100%;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
+  animation:dehaChatShine 2.4s ease-in-out infinite
+}
+@keyframes dehaChatShine{0%{left:-85%}100%{left:145%}}
 .chat-msg.incoming{animation:msgArrive .45s ease}
 @keyframes msgArrive{0%{transform:translateX(-10px);box-shadow:0 0 0 rgba(254,240,138,0)}50%{box-shadow:0 0 14px rgba(254,240,138,.6)}100%{transform:translateX(0);box-shadow:0 0 0 rgba(254,240,138,0)}}
-.chat-header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
-.chat-body{font-size:13px;line-height:1.4;color:#fffbeb;word-break:break-word}
-.chat-meta{font-size:10.5px;opacity:.75;margin-left:auto}
+.chat-header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;position:relative;z-index:1}
+.chat-body{font-size:13px;line-height:1.4;color:#fffbeb;word-break:break-word;position:relative;z-index:1}
+.chat-meta{font-size:10.5px;opacity:.75;margin-left:auto;position:relative;z-index:1}
 .chat-form{display:flex;gap:6px}
 .chat-form input{margin-top:0;padding:8px 10px;font-size:12.5px}
 
@@ -389,7 +418,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     <button class="hub-btn palace" id="hubPalaceBtn" type="button"><div><div class="hub-btn-title">DEVLET</div><div class="hub-btn-sub" id="hubPalaceSub">Şehir haritası, süsler &amp; dolaşan halk</div></div><span>🏛</span></button>
     <button class="hub-btn soon-btn" id="hubOnlineMatchBtn" type="button"><div><div class="hub-btn-title">ONLINE EŞLEŞME</div><div class="hub-btn-sub">2 / 4 kişilik canlı eşleşme sistemi hazırlıkta</div></div><span class="soon-pill">Çok Yakında</span></button>
     <button class="hub-btn quest-btn" id="hubQuestBtn" type="button"><div><div class="hub-btn-title">GÜNLÜK 5 GÖREV</div><div class="hub-btn-sub" id="hubQuestSub">Seviye &amp; Sezon SP kazan (Rütbe SP etkilemez)</div></div><span>📜</span></button>
-    <button class="hub-btn chat-btn" id="hubChatBtn" type="button"><div><div class="hub-btn-title">DİVAN SOHBETİ</div><div class="hub-btn-sub">Ünvan &amp; seviye görünümü • Günlük sıfırlanır</div></div><span>🕊</span></button>
+    <button class="hub-btn chat-btn" id="hubChatBtn" type="button"><div><div class="hub-btn-title">DİVAN SOHBETİ</div><div class="hub-btn-sub">Sadece seviye görünür • Günlük sıfırlanır</div></div><span>🕊</span></button>
     <button class="hub-btn secondary" id="hubSeasonBtn" type="button"><div><div class="hub-btn-title" id="hubSeasonTitle">1. SEZON • FATİH SULTAN SÜLEYMAN</div><div class="hub-btn-sub" id="hubSeasonSub">Cuma bitiyor • Yeni sezonda rütbe sıfırlanır</div></div><span class="timer-pill" id="hubSeasonTimer">--:--:--</span></button>
     <button class="hub-btn crate" id="hubCratesBtn" type="button"><div><div class="hub-btn-title">SANDIKLAR</div><div class="hub-btn-sub" id="hubCrateSub">Mitik &amp; Şato Sandığı • Cuma kaldırılır</div></div><span class="timer-pill" id="hubCrateTimer">--:--:--</span></button>
     <button class="hub-btn feedback" id="hubFeedbackBtn" type="button"><div><div class="hub-btn-title">GÖRÜŞ &amp; ÖNERİ</div><div class="hub-btn-sub">Divan güverciniyle öneri ilet</div></div><span>✉</span></button>
@@ -410,7 +439,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <section id="chatView" class="view">
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><h1>Divan Sohbeti</h1><p class="muted" id="chatSyncStatus">Ünvan &amp; seviye görünür • Günlük sıfırlanır</p></div>
+      <div><h1>Divan Sohbeti</h1><p class="muted" id="chatSyncStatus">Sadece seviye görünür • Sen sağda, diğerleri solda • Günlük sıfırlanır</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn danger sm" id="chatClearAllBtn" type="button" style="display:none;">Sohbeti Temizle</button>
         <button class="btn sm" id="chatRefreshBtn" type="button">Yenile</button>
@@ -927,6 +956,13 @@ svg#riskSvg{width:100%;height:100%;display:block}
     return normalizeUserLevel(u);
   }
 
+  function isDehaUser(u){
+    if(!u)return false;
+    if(isModAccount(u))return true;
+    var info=getRankInfoBySp(u.sp||0,u.level,u);
+    return !!(info.rank&&info.rank.isDeha);
+  }
+
   function getRankInfoBySp(spVal,explicitLevel,u){
     var sp=normalizeRankSp(spVal,u);
     var cur=RANKS[0],next=null;
@@ -1429,20 +1465,23 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(!el)return;
     var a=memChat.length?memChat:loadLocalChat();
     var canMod=isModAccount(currentUser);
+    var myKey=(currentUser.key||currentUser.ruler||'').toString().trim().toLowerCase();
     byId('chatClearAllBtn').style.display=canMod?'inline-flex':'none';
     el.innerHTML=a.map(function(m){
+      var senderKey=(m.senderKey||m.s||'').toString().trim().toLowerCase();
+      var isMine=senderKey===myKey;
+      var isDeha=isDehaUser(m);
       var modTag=m.isMod?' <span class="mod-badge">MOD</span>':'';
       var inc=(m.id&&m._fresh)?' incoming':'';
       var delBtn=canMod?'<button type="button" class="btn danger sm" data-del="'+esc(m.id||'')+'" style="padding:2px 7px;font-size:10px;">Sil</button>':'';
       var lvl=normalizeUserLevel(m);
       var rankHtml=renderRankBadge({sp:Number(m.sp||0),level:lvl,isMod:!!m.isMod});
-      var titleHtml=m.title?renderTitle(m.title):'';
-      return '<div class="chat-msg '+(m.mythic?'mythic':'')+inc+'" style="flex-direction:column;">'+
+      var cls='chat-msg'+(isMine?' mine':'')+(isDeha?' deha-gold':'')+inc;
+      return '<div class="'+cls+'">'+
         '<div class="chat-header" style="width:100%;">'+
           '<strong>'+esc(m.s)+'</strong>'+modTag+
           '<span class="lvl-chip">Sv. '+lvl+'</span>'+
           rankHtml+
-          titleHtml+
           '<span class="chat-meta">'+esc(fmtTime(m.ts))+'</span>'+
           delBtn+
         '</div>'+
@@ -1484,25 +1523,26 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var id='m_'+now+'_'+Math.random().toString(36).slice(2,6);
     seenChatIds[id]=true;
     var info=getRankInfoBySp(currentUser.sp||0,currentUser.level,currentUser);
-    var msg={id:id,day:todayKey(),s:currentUser.ruler,isMod:isModAccount(currentUser),level:info.level,sp:currentUser.sp||0,title:currentUser.activeTitle||'',t:t,mythic:currentUser.activeTitle==='crate_fire_mythic'||currentUser.activeTitle==='sr_100',ts:now};
+    var myKey=(currentUser.key||currentUser.ruler||'yeni_padisah').toString().trim().toLowerCase();
+    var msg={id:id,day:todayKey(),senderKey:myKey,s:currentUser.ruler,isMod:isModAccount(currentUser),level:info.level,sp:currentUser.sp||0,t:t,deha:info.rank.isDeha,ts:now};
     var next=loadLocalChat();next.push(msg);saveLocalChat(next);renderChat();
     recordQuestStat('chatSent');
     if(bc)try{bc.postMessage({type:'chat',msg:msg});}catch(e){}
     var base=getCloudUrl();
     if(base&&typeof fetch==='function'){
       fetch(base+GLOBAL_CHAT_PATH+'/'+todayKey()+'/'+msg.id+'.json',{method:'PUT',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)})
-        .then(function(r){byId('chatSyncStatus').textContent=r.ok?'Ünvan & seviye görünür • Günlük sıfırlanır':'Bağlantı bekleniyor';})
-        .catch(function(){byId('chatSyncStatus').textContent='Ünvan & seviye görünür • Günlük sıfırlanır';});
+        .then(function(r){byId('chatSyncStatus').textContent=r.ok?'Sadece seviye görünür • Sen sağda, diğerleri solda':'Bağlantı bekleniyor';})
+        .catch(function(){byId('chatSyncStatus').textContent='Sadece seviye görünür • Sen sağda, diğerleri solda';});
     }
     return true;
   }
 
   function syncChatFromCloud(){
     var base=getCloudUrl();
-    if(!base||typeof fetch!=='function'){byId('chatSyncStatus').textContent='Ünvan & seviye görünür • Günlük sıfırlanır';return;}
+    if(!base||typeof fetch!=='function'){byId('chatSyncStatus').textContent='Sadece seviye görünür • Sen sağda, diğerleri solda';return;}
     var day=todayKey();
     fetch(base+GLOBAL_CHAT_PATH+'/'+day+'.json?t='+Date.now(),{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){
-      byId('chatSyncStatus').textContent='Ünvan & seviye görünür • Günlük sıfırlanır';
+      byId('chatSyncStatus').textContent='Sadece seviye görünür • Sen sağda, diğerleri solda';
       if(!d||typeof d!=='object'){if(chatBooted&&memChat.length){saveLocalChat([]);renderChat();}chatBooted=true;return;}
       var arr=[],newIncoming=null;
       for(var k in d)if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]&&d[k].t){
@@ -1545,6 +1585,12 @@ svg#riskSvg{width:100%;height:100%;display:block}
             var key=(d[k].key||k||d[k].ruler).toString().trim().toLowerCase();
             var rec=Object.assign({},d[k],{key:key});
             rec.level=normalizeUserLevel(rec);
+            if(isModAccount(rec)){
+              rec.level=MAX_LEVEL;
+              rec.levelSp=Math.max(Number(rec.levelSp||0),MAX_LEVEL*LEVEL_SP_STEP);
+              rec.sp=Math.max(Number(rec.sp||0),RANKS[RANKS.length-1].reqSp);
+              rec.gold=MOD_GOLD;
+            }
             cloudDb[key]=rec;
           }
         }
@@ -2032,7 +2078,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var arr=[];for(var k in db)if(Object.prototype.hasOwnProperty.call(db,k))arr.push(db[k]);
     arr.sort(function(a,b){return (b.conquests||0)-(a.conquests||0)||(b.sp||0)-(a.sp||0)||(b.pop||0)-(a.pop||0);});
     byId('lbBody').innerHTML=arr.map(function(c,i){
-      var pop=c.pop||getPop(c),lvl=normalizeUserLevel(c),info=getRankInfoBySp(c.sp||0,lvl,c),modTag=isModAccount(c)?' <span class="mod-badge">MOD</span>':'';
+      var pop=c.pop||getPop(c),lvl=normalizeUserLevel(c),modTag=isModAccount(c)?' <span class="mod-badge">MOD</span>':'';
       return '<tr><td>'+rankBadge(i)+'</td><td><div><strong>'+esc(c.ruler)+'</strong>'+modTag+' ['+esc(c.flag||'TR')+']</div><div style="margin-top:3px;">'+getActivityBadge(c)+'</div></td><td><span class="lvl-chip">Sv. '+lvl+'</span></td><td>'+renderRankBadge(c)+'</td><td>'+renderTitle(c.activeTitle)+'</td><td>'+esc(c.empire)+'</td><td><strong>'+(c.campaigns||0)+'</strong></td><td><strong>'+(c.conquests||0)+'</strong></td><td>'+fmtNum(pop)+'</td><td>'+fmtNum(c.gold)+'</td></tr>';
     }).join('')||'<tr><td colspan="10" class="muted">Sıralama henüz boş.</td></tr>';
   }
@@ -2181,24 +2227,21 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('openCastle10Btn').onclick=function(){openCastleCrate(10);};
     byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);openPalace();};
     byId('crateCloseBtn').onclick=function(){byId('crateOv').classList.remove('active');};
+    byId('doveNavBtn').onclick=function(){showView('doveView');};
+    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');};
     byId('startBtn').onclick=triggerStartWithCountdown;
-    byId('rematchBtn').onclick=startCampaign;
-    byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView');};
-    byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Sefer Tamamlandı',true);};
-    byId('reportRematchBtn').onclick=startCampaign;
-    byId('reportHubBtn').onclick=function(){byId('reportOv').classList.remove('active');showView('hubView');};
-    byId('allianceBtn').onclick=function(){for(var i=1;i<players.length;i++){if(players[i].alive&&allyIdx!==i){allyIdx=i;byId('banterBox').textContent=players[i].empire+' ile 🤝 ittifak kuruldu!';break;}}renderMap();};
+    byId('allianceBtn').onclick=function(){allyIdx=allyIdx===null?1:null;byId('banterBox').textContent=allyIdx!==null?(players[allyIdx].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
     byId('endCampBtn').onclick=finishCampaignAndSave;
-
-    byId('doveNavBtn').onclick=function(){renderDoveList();syncModDoveFromCloud();showView('doveView');};
-    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');updateHub();};
-    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var from=(byId('feedbackSender').value||currentUser.ruler).trim(),txt=(byId('feedbackText').value||'').trim();if(!txt)return;sendFeedbackToModDove(from,txt);byId('feedbackText').value='';byId('feedbackStatus').textContent='FURKHAN’ın güvercin kutusuna iletildi.';};
-
+    byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Zafer',true);};
+    byId('rematchBtn').onclick=function(){byId('winOv').classList.remove('active');startCampaign();};
+    byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView',false);};
+    byId('reportRematchBtn').onclick=function(){byId('reportOv').classList.remove('active');startCampaign();};
+    byId('reportHubBtn').onclick=function(){byId('reportOv').classList.remove('active');showView('hubView',false);};
     byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
     byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
+    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var s=(byId('feedbackSender').value||currentUser.ruler||'Anonim').trim(),t=(byId('feedbackText').value||'').trim();if(!t)return;sendFeedbackToModDove(s,t);byId('feedbackText').value='';byId('feedbackStatus').textContent='Divan güverciniyle gönderildi!';};
   }
-
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  init();
 })();
 </script>
 </body>
