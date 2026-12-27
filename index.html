@@ -262,7 +262,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .log-box{background:#0d0706;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;color:var(--gold2)}
 .chat-panel{background:#0d0706;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 
-/* Çerçevesiz, sade sohbet: sadece ünvan + mitik/ateş yazı rengi */
+/* Çerçevesiz, sade sohbet: tüm mesajlar solda, sadece ünvan + mitik/ateş yazı rengi */
 .chat-feed{
   max-height:260px;
   overflow-y:auto;
@@ -278,16 +278,13 @@ svg#riskSvg{width:100%;height:100%;display:block}
 }
 .chat-msg{
   flex:0 0 auto;
-  max-width:86%;
+  max-width:96%;
   align-self:flex-start;
+  text-align:left;
   background:transparent;
   border:none;
   box-shadow:none;
   padding:4px 2px;
-}
-.chat-msg.mine{
-  align-self:flex-end;
-  text-align:right;
 }
 .chat-msg::before,.chat-msg::after{
   display:none !important;
@@ -298,10 +295,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
   align-items:center;
   gap:6px;
   flex-wrap:wrap;
+  justify-content:flex-start;
   margin-bottom:2px;
-}
-.chat-msg.mine .chat-header{
-  justify-content:flex-end;
 }
 .chat-title-only{
   font-size:11px;
@@ -467,7 +462,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <section id="chatView" class="view">
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><h1>Divan Sohbeti</h1><p class="muted" id="chatSyncStatus">Sadece ünvan görünür • Çerçevesiz • Mitik altın, Ateş Divanı kırmızı</p></div>
+      <div><h1>Divan Sohbeti</h1><p class="muted" id="chatSyncStatus">Sadece ünvan görünür • Çerçevesiz • Mitik altın, Ateş kırmızı</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn danger sm" id="chatClearAllBtn" type="button" style="display:none;">Sohbeti Temizle</button>
         <button class="btn sm" id="chatRefreshBtn" type="button">Yenile</button>
@@ -763,7 +758,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
     'hacı bayram imparatorluğu':200,
     'haci bayram imparatorlugu':200,
     'hacı bayram':200,
-    'haci bayram':200
+    'haci bayram':200,
+    'selami':168
   };
 
   var CLOUD_URL_KEY='fetih_2027_cloud_url_permanent';
@@ -846,7 +842,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   var COUNTRIES=[
     {code:'TR',name:'Türkiye',c1:'#e30a17',c2:'#ffffff'},{code:'AZ',name:'Azerbaycan',c1:'#00b5e2',c2:'#ef3340'},
-    {code:'DE',name:'Almanya',c1:'#dd0000',c2:'#ffce00'},{code:'FR',name:'Fransa',c1:'#0055a4',c2:'#ef4135'},
+    {code:'DE',name:'Almanya',c1:'#dd0000',c2:'#ffce00'},{code:'FR',name:'Fransa',c1:'#0055a4',c2:'#ef3340'},
     {code:'JP',name:'Japonya',c1:'#ffffff',c2:'#bc002d'},{code:'BR',name:'Brezilya',c1:'#009c3b',c2:'#ffdf00'},
     {code:'EG',name:'Mısır',c1:'#c8102e',c2:'#000000'},{code:'IT',name:'İtalya',c1:'#008c45',c2:'#cd212a'},
     {code:'ES',name:'İspanya',c1:'#aa151b',c2:'#f1bf00'},{code:'GB',name:'İngiltere',c1:'#012169',c2:'#c8102e'},
@@ -1551,17 +1547,14 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(!el)return;
     var a=memChat.length?memChat:loadLocalChat();
     var canMod=isModAccount(currentUser);
-    var myKey=normKey(currentUser.key||currentUser.ruler);
     byId('chatClearAllBtn').style.display=canMod?'inline-flex':'none';
     el.innerHTML=a.map(function(m){
-      var senderKey=normKey(m.senderKey||m.s);
-      var isMine=senderKey===myKey;
       var modTag=m.isMod?' <span class="mod-badge">MOD</span>':'';
       var delBtn=canMod?'<button type="button" class="btn danger sm" data-del="'+esc(m.id||'')+'" style="padding:2px 7px;font-size:10px;">Sil</button>':'';
       var titleLabel=getTitleLabel(m.activeTitle||'');
       var titleHtml=titleLabel?'<span class="chat-title-only">• '+esc(titleLabel)+'</span>':'';
       var toneCls=getChatToneClass(m);
-      var cls='chat-msg'+(isMine?' mine':'')+toneCls;
+      var cls='chat-msg'+toneCls;
       return '<div class="'+cls+'">'+
         '<div class="chat-header">'+
           '<strong>'+esc(m.s)+'</strong>'+modTag+titleHtml+
@@ -2334,8 +2327,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
         byId('linkErrTxt').textContent='Bulut hesabı kontrol ediliyor...';
         fetch(base+GLOBAL_LB_PATH+'/'+encodeURIComponent(k)+'.json?t='+Date.now(),{mode:'cors',cache:'no-store'})
           .then(function(r){return r.ok?r.json():null;})
-          .then(function(cloudRec){
-            var existing=(cloudRec&&cloudRec.ruler)?cloudRec:localExisting;
+          .then(function(remoteExisting){
+            var existing=localExisting||(remoteExisting&&remoteExisting.ruler?remoteExisting:null);
             if(existing&&existing.passHash&&existing.passHash!==ph){
               byId('linkErrTxt').textContent='Bu hesabın şifresi hatalı!';
               return;
@@ -2343,11 +2336,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
             completeAccountLogin(k,n,ph,rem,existing);
           })
           .catch(function(){
-            completeAccountLogin(k,n,ph,rem,localExisting);
+            completeAccountLogin(k,n,ph,rem,localExisting||null);
           });
-      }else{
-        completeAccountLogin(k,n,ph,rem,localExisting);
+        return;
       }
+      completeAccountLogin(k,n,ph,rem,localExisting||null);
     };
 
     byId('drawerHubBtn').onclick=function(){showView('hubView');};
@@ -2359,38 +2352,27 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('drawerInvBtn').onclick=openInv;
     byId('drawerLbBtn').onclick=openLB;
     byId('doveNavBtn').onclick=function(){showView('doveView');};
-    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');};
+
     byId('soundToggleBtn').onclick=function(){sfxOn=!sfxOn;byId('soundToggleBtn').textContent=sfxOn?'Açık':'Kapalı';};
-    byId('saveCloudUrlBtn').onclick=function(){var u=(byId('cloudUrlInp').value||'').trim().replace(/\/+$/,'')||DEFAULT_CLOUD_URL;try{window.localStorage.setItem(CLOUD_URL_KEY,u);}catch(e){}byId('cloudUrlInp').value=u;byId('cloudStatusTxt').textContent='Kaydedildi';syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();};
-
+    byId('saveCloudUrlBtn').onclick=function(){var u=byId('cloudUrlInp').value.trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,u);}catch(e){}byId('cloudStatusTxt').textContent=u?'Kaydedildi!':'Kapalı';syncGlobal(function(db){renderLBTable(db);});};
+    byId('lbRefreshBtn').onclick=function(){syncGlobal(function(db){renderLBTable(db);});};
     byId('startBtn').onclick=triggerStartWithCountdown;
-    byId('allianceBtn').onclick=function(){if(!players.length)return;var target=-1;for(var i=1;i<players.length;i++)if(players[i].alive){target=i;break;}if(target===-1)return;allyIdx=(allyIdx===target?null:target);byId('banterBox').textContent=allyIdx!==null?(players[target].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
     byId('endCampBtn').onclick=finishCampaignAndSave;
-
+    byId('allianceBtn').onclick=function(){var targets=[];for(var i=1;i<players.length;i++)if(players[i].alive)targets.push(i);if(!targets.length)return;allyIdx=(allyIdx===targets[0]?null:targets[0]);byId('banterBox').textContent=allyIdx!==null?(players[allyIdx].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
+    byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);updateSnow();openPalace();};
     byId('openCrateBtn').onclick=openCrate10x;
     byId('openCastle1Btn').onclick=function(){openCastleCrate(1);};
     byId('openCastle10Btn').onclick=function(){openCastleCrate(10);};
-    byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);updateSnow();openPalace();};
     byId('crateCloseBtn').onclick=function(){byId('crateOv').classList.remove('active');};
-
-    byId('feedbackForm').onsubmit=function(e){
-      e.preventDefault();
-      var s=(byId('feedbackSender').value||'').trim()||currentUser.ruler,t=(byId('feedbackText').value||'').trim();
-      if(!t)return;
-      sendFeedbackToModDove(s,t);
-      byId('feedbackText').value='';
-      byId('feedbackStatus').textContent='Divan güverciniyle FURKHAN moderatör kutusuna iletildi!';
-    };
-
-    byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
-    byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
-    byId('lbRefreshBtn').onclick=function(){syncGlobal(function(db){renderLBTable(db);});};
-
+    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');};
     byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Zafer',true);};
     byId('rematchBtn').onclick=function(){byId('winOv').classList.remove('active');startCampaign();};
     byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView');};
     byId('reportRematchBtn').onclick=function(){byId('reportOv').classList.remove('active');startCampaign();};
     byId('reportHubBtn').onclick=function(){byId('reportOv').classList.remove('active');showView('hubView');};
+    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var s=byId('feedbackSender').value.trim()||currentUser.ruler,t=byId('feedbackText').value.trim();if(!t)return;sendFeedbackToModDove(s,t);byId('feedbackText').value='';byId('feedbackStatus').textContent='Güvercinle gönderildi!';};
+    byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
+    byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
   }
   init();
 })();
