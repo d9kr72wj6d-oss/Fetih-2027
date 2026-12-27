@@ -261,44 +261,95 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .handshake-btn.allied{background:#14532d;border-color:#86efac;color:#dcfce7}
 .log-box{background:#0d0706;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;color:var(--gold2)}
 .chat-panel{background:#0d0706;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.chat-feed{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.chat-feed.full{max-height:480px}
+..chat-feed{
+  max-height:260px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:4px;
+}
+.chat-feed.full{
+  max-height:62vh;
+  min-height:320px;
+}
 .chat-msg{
-  position:relative;overflow:hidden;
-  display:flex;flex-direction:column;
-  width:min(86%,560px);
+  position:relative;
+  flex:0 0 auto;              /* Mobilde ezilip 0px/kırpık olmasını engeller */
+  width:fit-content;
+  max-width:min(88%,560px);
+  min-width:190px;
   align-self:flex-start;
   background:linear-gradient(155deg,#22120e,#150b09);
-  border:1px solid rgba(251,191,36,.26);
+  border:1px solid rgba(251,191,36,.28);
   border-radius:14px 14px 14px 4px;
-  padding:9px 12px;font-size:12.5px
+  padding:10px 12px;
+  font-size:12.5px;
+  box-sizing:border-box;
 }
 .chat-msg.mine{
   align-self:flex-end;
   border-radius:14px 14px 4px 14px;
   background:linear-gradient(155deg,#3b1d14,#22100c);
-  border-color:rgba(254,240,138,.55)
+  border-color:rgba(254,240,138,.6);
 }
 .chat-msg.deha-gold{
-  background:linear-gradient(125deg,#451a03 0%,#b45309 28%,#fef08a 50%,#d97706 74%,#451a03 100%);
+  background:linear-gradient(135deg,#5c2406 0%,#d97706 45%,#fef08a 52%,#92400e 100%);
   border:2px solid #fffbeb;
   color:#1f0d04;
-  box-shadow:0 0 18px rgba(250,204,21,.72),0 0 32px rgba(245,158,11,.42)
+  box-shadow:0 0 18px rgba(250,204,21,.65),0 0 30px rgba(245,158,11,.35);
+  isolation:isolate;           /* iOS Safari'de parıltıyı metnin üstüne/dışına taşırmaz */
 }
-.chat-msg.deha-gold .chat-body{color:#1c0a03;font-weight:800}
-.chat-msg.deha-gold .chat-meta{color:#451a03;opacity:.92;font-weight:800}
-.chat-msg.deha-gold::after{
-  content:"";position:absolute;top:0;left:-85%;width:55%;height:100%;
+.chat-msg.deha-gold .chat-body{
+  color:#1c0a03;
+  font-weight:800;
+}
+.chat-msg.deha-gold .chat-meta{
+  color:#451a03;
+  opacity:.95;
+  font-weight:800;
+}
+.chat-msg.deha-gold::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
   pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
-  animation:dehaChatShine 2.4s ease-in-out infinite
+  overflow:hidden;
+  background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);
+  background-size:220% 100%;
+  animation:dehaChatShimmer 2.6s linear infinite;
+  z-index:0;
 }
-@keyframes dehaChatShine{0%{left:-85%}100%{left:145%}}
-.chat-msg.incoming{animation:msgArrive .45s ease}
-@keyframes msgArrive{0%{transform:translateX(-10px);box-shadow:0 0 0 rgba(254,240,138,0)}50%{box-shadow:0 0 14px rgba(254,240,138,.6)}100%{transform:translateX(0);box-shadow:0 0 0 rgba(254,240,138,0)}}
-.chat-header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;position:relative;z-index:1}
-.chat-body{font-size:13px;line-height:1.4;color:#fffbeb;word-break:break-word;position:relative;z-index:1}
-.chat-meta{font-size:10.5px;opacity:.75;margin-left:auto;position:relative;z-index:1}
+@keyframes dehaChatShimmer{
+  0%{background-position:180% 0}
+  100%{background-position:-180% 0}
+}
+.chat-header{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-bottom:5px;
+  position:relative;
+  z-index:1;
+}
+.chat-body{
+  font-size:13px;
+  line-height:1.45;
+  color:#fffbeb;
+  word-break:break-word;
+  position:relative;
+  z-index:1;
+}
+.chat-meta{
+  font-size:10.5px;
+  opacity:.8;
+  margin-left:auto;
+  position:relative;
+  z-index:1;
+}
 .chat-form{display:flex;gap:6px}
 .chat-form input{margin-top:0;padding:8px 10px;font-size:12.5px}
 
