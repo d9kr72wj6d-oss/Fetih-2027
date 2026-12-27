@@ -262,7 +262,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .log-box{background:#0d0706;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;color:var(--gold2)}
 .chat-panel{background:#0d0706;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 
-/* Çerçevesiz, sade sohbet: tüm mesajlar solda, sadece ünvan + mitik/ateş yazı rengi */
 .chat-feed{
   max-height:260px;
   overflow-y:auto;
@@ -317,6 +316,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .chat-msg.msg-fire .chat-body{
   color:#f87171;
   font-weight:800;
+  text-shadow:0 0 10px rgba(248,113,113,.3);
 }
 .chat-meta{
   font-size:10.5px;
@@ -441,7 +441,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     <button class="hub-btn palace" id="hubPalaceBtn" type="button"><div><div class="hub-btn-title">DEVLET</div><div class="hub-btn-sub" id="hubPalaceSub">Şehir haritası, süsler &amp; dolaşan halk</div></div><span>🏛</span></button>
     <button class="hub-btn soon-btn" id="hubOnlineMatchBtn" type="button"><div><div class="hub-btn-title">ONLINE EŞLEŞME</div><div class="hub-btn-sub">2 / 4 kişilik canlı eşleşme sistemi hazırlıkta</div></div><span class="soon-pill">Çok Yakında</span></button>
     <button class="hub-btn quest-btn" id="hubQuestBtn" type="button"><div><div class="hub-btn-title">GÜNLÜK 5 GÖREV</div><div class="hub-btn-sub" id="hubQuestSub">Seviye &amp; Sezon SP kazan (Rütbe SP etkilemez)</div></div><span>📜</span></button>
-    <button class="hub-btn chat-btn" id="hubChatBtn" type="button"><div><div class="hub-btn-title">DİVAN SOHBETİ</div><div class="hub-btn-sub">Sadece ünvan görünür • Mitik altın, Ateş kırmızı</div></div><span>🕊</span></button>
+    <button class="hub-btn chat-btn" id="hubChatBtn" type="button"><div><div class="hub-btn-title">DİVAN SOHBETİ</div><div class="hub-btn-sub">Sadece ünvan görünür • Fatih altın, Revan kırmızı</div></div><span>🕊</span></button>
     <button class="hub-btn secondary" id="hubSeasonBtn" type="button"><div><div class="hub-btn-title" id="hubSeasonTitle">1. SEZON • FATİH SULTAN SÜLEYMAN</div><div class="hub-btn-sub" id="hubSeasonSub">Cuma bitiyor • Yeni sezonda rütbe sıfırlanır</div></div><span class="timer-pill" id="hubSeasonTimer">--:--:--</span></button>
     <button class="hub-btn crate" id="hubCratesBtn" type="button"><div><div class="hub-btn-title">SANDIKLAR</div><div class="hub-btn-sub" id="hubCrateSub">Mitik &amp; Şato Sandığı • Cuma kaldırılır</div></div><span class="timer-pill" id="hubCrateTimer">--:--:--</span></button>
     <button class="hub-btn feedback" id="hubFeedbackBtn" type="button"><div><div class="hub-btn-title">GÖRÜŞ &amp; ÖNERİ</div><div class="hub-btn-sub">Divan güverciniyle öneri ilet</div></div><span>✉</span></button>
@@ -462,7 +462,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 <section id="chatView" class="view">
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><h1>Divan Sohbeti</h1><p class="muted" id="chatSyncStatus">Sadece ünvan görünür • Çerçevesiz • Mitik altın, Ateş kırmızı</p></div>
+      <div><h1>Divan Sohbeti</h1><p class="muted" id="chatSyncStatus">Sadece ünvan görünür • Çerçevesiz • Fatih altın, Revan kırmızı</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn danger sm" id="chatClearAllBtn" type="button" style="display:none;">Sohbeti Temizle</button>
         <button class="btn sm" id="chatRefreshBtn" type="button">Yenile</button>
@@ -578,7 +578,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div>
         <h1 id="seasonHeading">1. Sezon • Fatih Sultan Süleyman Sezonu</h1>
-        <p class="muted" id="seasonMetaTxt">Cuma bitiyor • Açık Kademe: 0 / 100 • Yeni sezonda tüm oyuncular Nefer'e döner</p>
+        <p class="muted" id="seasonMetaTxt">Cuma bitiyor • Açık Kademe: 0 / 100 • Yeni sezonda rütbe sıfırlanır</p>
         <p class="muted" style="font-size:12px;">Seviye SP ve Rütbe SP ayrıdır: Doğru cevap = <strong>+5 SP</strong> (ikisine de); Sadrazam sonrası yanlış cevap <strong>-2 SP</strong> (Rütbe SP).</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -1078,7 +1078,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
     for(var i=0;i<ids.length;i++){
       var id=ids[i];
       if(!id||seenId[id])continue;
-      if(/^sr_\d+$/.test(id)&&id!=='sr_100')continue;
       var k=normalizeTitleKey(id);
       if(seenKey[k])continue;
       seenId[id]=true;seenKey[k]=true;out.push(id);
@@ -1526,20 +1525,20 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var titleId=normKey(m&&m.activeTitle);
     var senderNorm=normKey(m&&m.s);
     var textNorm=normKey(m&&m.t);
-    var isMythic=
-      titleId==='crate_fire_mythic'||
-      titleId==='sr_100'||
-      titleId.indexOf('mythic')!==-1||
-      titleId.indexOf('fatih')!==-1||
-      !!(m&&m.isMythic);
-    if(isMythic)return ' msg-gold';
     var isFire=
+      titleId==='crate_fire_mythic'||
+      titleId.indexOf('mythic')!==-1||
+      titleId.indexOf('revan')!==-1||
       senderNorm.indexOf('ateş divan')!==-1||
       senderNorm.indexOf('ates divan')!==-1||
       textNorm.indexOf('ateş divan')!==-1||
       textNorm.indexOf('ates divan')!==-1||
       !!(m&&m.isFireDivan);
     if(isFire)return ' msg-fire';
+    var isGold=
+      titleId==='sr_100'||
+      titleId.indexOf('fatih')!==-1;
+    if(isGold)return ' msg-gold';
     return '';
   }
 
@@ -1600,8 +1599,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
     seenChatIds[id]=true;
     var myKey=normKey(currentUser.key||currentUser.ruler)||'yeni_padisah';
     var activeTitle=currentUser.activeTitle||'';
-    var isMythic=activeTitle==='crate_fire_mythic'||activeTitle==='sr_100'||normKey(activeTitle).indexOf('mythic')!==-1;
-    var isFireDivan=normKey(currentUser.ruler).indexOf('ateş divan')!==-1||normKey(currentUser.ruler).indexOf('ates divan')!==-1;
+    var isMythic=activeTitle==='crate_fire_mythic'||normKey(activeTitle).indexOf('mythic')!==-1;
+    var isFireDivan=activeTitle==='crate_fire_mythic'||normKey(currentUser.ruler).indexOf('ateş divan')!==-1||normKey(currentUser.ruler).indexOf('ates divan')!==-1;
     var msg={id:id,day:todayKey(),senderKey:myKey,s:currentUser.ruler,empire:currentUser.empire||'',isMod:isModAccount(currentUser),activeTitle:activeTitle,isMythic:isMythic,isFireDivan:isFireDivan,t:t,ts:now};
     var next=loadLocalChat();next.push(msg);saveLocalChat(next);renderChat();
     recordQuestStat('chatSent');
@@ -1609,7 +1608,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var base=getCloudUrl();
     if(base&&typeof fetch==='function'){
       fetch(base+GLOBAL_CHAT_PATH+'/'+todayKey()+'/'+msg.id+'.json',{method:'PUT',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)})
-        .then(function(r){byId('chatSyncStatus').textContent=r.ok?'Sadece ünvan görünür • Çerçevesiz • Mitik altın, Ateş kırmızı':'Bağlantı bekleniyor';})
+        .then(function(r){byId('chatSyncStatus').textContent=r.ok?'Sadece ünvan görünür • Çerçevesiz • Fatih altın, Revan kırmızı':'Bağlantı bekleniyor';})
         .catch(function(){});
     }
     return true;
@@ -1620,7 +1619,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(!base||typeof fetch!=='function')return;
     var day=todayKey();
     fetch(base+GLOBAL_CHAT_PATH+'/'+day+'.json?t='+Date.now(),{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){
-      byId('chatSyncStatus').textContent='Sadece ünvan görünür • Çerçevesiz • Mitik altın, Ateş kırmızı';
+      byId('chatSyncStatus').textContent='Sadece ünvan görünür • Çerçevesiz • Fatih altın, Revan kırmızı';
       if(!d||typeof d!=='object'){if(chatBooted&&memChat.length){saveLocalChat([]);renderChat();}chatBooted=true;return;}
       var arr=[],newIncoming=null;
       for(var k in d)if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]&&d[k].t){
@@ -2146,9 +2145,10 @@ svg#riskSvg{width:100%;height:100%;display:block}
     }).join('');
     byId('achSummary').innerHTML='<span class="badge">Sefer: '+(currentUser.campaigns||0)+'</span><span class="badge">Hızlı Çarpma (≤3sn): '+(currentUser.fastMul||0)+'</span><span class="badge">Fetih: '+(currentUser.conquests||0)+'</span><span class="badge">Şato Teması: '+(currentUser.castleOwned?'Açık':'Kilitli')+'</span>';
     var achIds=ACHIEVEMENT_TITLES.map(function(a){return a.id;});
-    var rawList=achIds.concat(['crate_fire_mythic','sr_100']).concat(currentUser.titlesOwned||[]);
+    var seasonOwned=(currentUser.titlesOwned||[]).filter(function(id){return /^sr_\d+$/.test(id);});
+    var rawList=achIds.concat(['crate_fire_mythic','sr_100']).concat(seasonOwned).concat(currentUser.titlesOwned||[]);
     var uniq=dedupeTitleIds(rawList);
-    byId('titleGrid').innerHTML=uniq.map(function(id){var has=currentUser.titlesOwned.indexOf(id)!==-1,eq=currentUser.activeTitle===id;var req='';for(var a=0;a<ACHIEVEMENT_TITLES.length;a++)if(ACHIEVEMENT_TITLES[a].id===id)req=ACHIEVEMENT_TITLES[a].reqText;return '<div class="card-box"><div>'+renderTitle(id)+'</div>'+(req?'<span class="muted">'+esc(req)+'</span>':'')+'<button class="btn sm" data-id="'+id+'" '+(has?'':'disabled')+'>'+(eq?'Kuşanıldı':(has?'Kuşan':'Kilitli'))+'</button></div>';}).join('');
+    byId('titleGrid').innerHTML=uniq.map(function(id){var has=currentUser.titlesOwned.indexOf(id)!==-1,eq=currentUser.activeTitle===id;var req='';for(var a=0;a<ACHIEVEMENT_TITLES.length;a++)if(ACHIEVEMENT_TITLES[a].id===id)req=ACHIEVEMENT_TITLES[a].reqText;if(!req&&/^sr_(\d+)$/.test(id))req='Sezon Kademe '+id.replace('sr_','')+' ödülü';return '<div class="card-box"><div>'+renderTitle(id)+'</div>'+(req?'<span class="muted">'+esc(req)+'</span>':'')+'<button class="btn sm" data-id="'+id+'" '+(has?'':'disabled')+'>'+(eq?'Kuşanıldı':(has?'Kuşan':'Kilitli'))+'</button></div>';}).join('');
     var bs=byId('titleGrid').querySelectorAll('button[data-id]');for(var j=0;j<bs.length;j++)(function(b){b.onclick=function(){currentUser.activeTitle=b.getAttribute('data-id');saveAccount(currentUser);openInv();};})(bs[j]);
     showView('invView');
   }
@@ -2327,8 +2327,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
         byId('linkErrTxt').textContent='Bulut hesabı kontrol ediliyor...';
         fetch(base+GLOBAL_LB_PATH+'/'+encodeURIComponent(k)+'.json?t='+Date.now(),{mode:'cors',cache:'no-store'})
           .then(function(r){return r.ok?r.json():null;})
-          .then(function(remoteExisting){
-            var existing=localExisting||(remoteExisting&&remoteExisting.ruler?remoteExisting:null);
+          .then(function(cloudRec){
+            var existing=localExisting||(cloudRec&&cloudRec.ruler?cloudRec:null);
             if(existing&&existing.passHash&&existing.passHash!==ph){
               byId('linkErrTxt').textContent='Bu hesabın şifresi hatalı!';
               return;
@@ -2351,28 +2351,31 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('drawerPalaceBtn').onclick=openPalace;
     byId('drawerInvBtn').onclick=openInv;
     byId('drawerLbBtn').onclick=openLB;
-    byId('doveNavBtn').onclick=function(){showView('doveView');};
 
     byId('soundToggleBtn').onclick=function(){sfxOn=!sfxOn;byId('soundToggleBtn').textContent=sfxOn?'Açık':'Kapalı';};
-    byId('saveCloudUrlBtn').onclick=function(){var u=byId('cloudUrlInp').value.trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,u);}catch(e){}byId('cloudStatusTxt').textContent=u?'Kaydedildi!':'Kapalı';syncGlobal(function(db){renderLBTable(db);});};
-    byId('lbRefreshBtn').onclick=function(){syncGlobal(function(db){renderLBTable(db);});};
+    byId('saveCloudUrlBtn').onclick=function(){var u=(byId('cloudUrlInp').value||'').trim().replace(/\/+$/,'')||DEFAULT_CLOUD_URL;try{window.localStorage.setItem(CLOUD_URL_KEY,u);}catch(e){}byId('cloudStatusTxt').textContent='Kaydedildi: '+u;syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();};
+
     byId('startBtn').onclick=triggerStartWithCountdown;
     byId('endCampBtn').onclick=finishCampaignAndSave;
-    byId('allianceBtn').onclick=function(){var targets=[];for(var i=1;i<players.length;i++)if(players[i].alive)targets.push(i);if(!targets.length)return;allyIdx=(allyIdx===targets[0]?null:targets[0]);byId('banterBox').textContent=allyIdx!==null?(players[allyIdx].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
-    byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);updateSnow();openPalace();};
+    byId('allianceBtn').onclick=function(){if(!players.length)return;var next=null;for(var i=1;i<players.length;i++)if(players[i].alive&&allyIdx!==i){next=i;break;}allyIdx=next;byId('banterBox').textContent=allyIdx!==null?(players[allyIdx].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
+    byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
+    byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
+
     byId('openCrateBtn').onclick=openCrate10x;
     byId('openCastle1Btn').onclick=function(){openCastleCrate(1);};
     byId('openCastle10Btn').onclick=function(){openCastleCrate(10);};
+    byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;updateSnow();saveAccount(currentUser);openPalace();};
     byId('crateCloseBtn').onclick=function(){byId('crateOv').classList.remove('active');};
+    byId('doveNavBtn').onclick=function(){showView('doveView');};
     byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');};
+
+    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var s=(byId('feedbackSender').value||'').trim()||currentUser.ruler,t=(byId('feedbackText').value||'').trim();if(!t)return;sendFeedbackToModDove(s,t);byId('feedbackText').value='';byId('feedbackStatus').textContent='Görüşün divan güverciniyle FURKHAN’a iletildi.';};
+    byId('lbRefreshBtn').onclick=function(){syncGlobal(function(db){renderLBTable(db);});};
     byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Zafer',true);};
     byId('rematchBtn').onclick=function(){byId('winOv').classList.remove('active');startCampaign();};
     byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView');};
     byId('reportRematchBtn').onclick=function(){byId('reportOv').classList.remove('active');startCampaign();};
     byId('reportHubBtn').onclick=function(){byId('reportOv').classList.remove('active');showView('hubView');};
-    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var s=byId('feedbackSender').value.trim()||currentUser.ruler,t=byId('feedbackText').value.trim();if(!t)return;sendFeedbackToModDove(s,t);byId('feedbackText').value='';byId('feedbackStatus').textContent='Güvercinle gönderildi!';};
-    byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
-    byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
   }
   init();
 })();
