@@ -36,6 +36,9 @@ body.shake{animation:screenShake .34s ease}
 .dove-ping{animation:doveHop .75s ease}
 @keyframes doveHop{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.16) rotate(-10deg)}65%{transform:scale(1.08) rotate(8deg)}}
 
+.dove-flight-tag{font-style:italic;color:#fde68a;font-weight:700}
+.dove-land-tag{font-style:italic;color:#7dd3fc;font-weight:700}
+
 .combo-popup{
   position:fixed;z-index:1450;pointer-events:none;opacity:0;
   transform:translate(-50%,-18%) scale(.84);
@@ -150,21 +153,19 @@ header.show{display:flex}
   border:1.5px solid #fef08a;box-shadow:0 0 10px rgba(244,63,94,.45)
 }
 .tr-fatih{
-  position:relative;overflow:visible;isolation:isolate;
-  flex-direction:column;justify-content:center;gap:2px;
-  color:#fffbeb;font-weight:900;font-size:11.5px;letter-spacing:.65px;
-  padding:6px 12px 5px;border-radius:12px 4px 12px 4px;
+  position:relative;overflow:hidden;isolation:isolate;
+  color:#fffbeb;font-weight:900;font-size:11px;letter-spacing:.5px;
+  padding:3px 10px;border-radius:6px 14px 6px 14px;
   background:linear-gradient(105deg,#7f1d1d 0%,#dc2626 28%,#f59e0b 52%,#fde047 68%,#b91c1c 100%);
-  border:1.5px solid #fef08a;box-shadow:0 0 14px rgba(239,68,68,.55),0 0 10px rgba(250,204,21,.45)
+  border:1.5px solid #fef08a;box-shadow:0 0 12px rgba(239,68,68,.5),0 0 8px rgba(250,204,21,.4)
 }
 .tr-destekkar{
-  position:relative;overflow:visible;isolation:isolate;
-  flex-direction:column;justify-content:center;gap:2px;
-  color:#ecfdf5;font-weight:900;font-size:11.5px;letter-spacing:.7px;
-  padding:6px 13px 5px;border-radius:14px;
+  position:relative;overflow:hidden;isolation:isolate;
+  color:#ecfdf5;font-weight:900;font-size:11px;letter-spacing:.5px;
+  padding:3px 10px;border-radius:6px 14px 6px 14px;
   background:linear-gradient(110deg,#064e3b 0%,#059669 34%,#cbd5e1 52%,#f59e0b 74%,#fef08a 100%);
-  border:2px solid #fef08a;
-  box-shadow:0 0 16px rgba(16,185,129,.5),0 0 14px rgba(250,204,21,.45)
+  border:1.5px solid #fef08a;
+  box-shadow:0 0 12px rgba(16,185,129,.45),0 0 10px rgba(250,204,21,.4)
 }
 .tr-mythic-revan::after{
   content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
@@ -724,7 +725,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 </div>
 
 <div id="turnCurtain" class="turn-curtain"><div class="turn-plain"><div class="muted" style="letter-spacing:2px;">SIRA DEĞİŞİMİ</div><h2 id="turnCurtainTitle" style="font-size:34px;color:var(--gold2);"></h2><div id="turnCurtainBadge"></div><p class="muted">Devam etmek için ekrana dokun</p></div></div>
-<div id="fullMailOv" class="fullscreen-mail"><div class="fullscreen-parchment"><div style="display:flex;justify-content:space-between;align-items:center;"><h2 id="fullMailTitle"></h2><button class="btn sm" id="closeFullMailBtn" type="button">Kapat</button></div><div id="fullMailMeta" style="font-size:13px;font-weight:800;color:#78350f;"></div><p id="fullMailBody" style="font-size:17px;line-height:1.7;"></p></div></div>
+<div id="fullMailOv" class="fullscreen-mail"><div class="fullscreen-parchment"><div style="display:flex;justify-content:space-between;align-items:center;"><h2 id="fullMailTitle"></h2><button class="btn sm" id="closeFullMailBtn" type="button">Kapat</button></div><div id="fullMailMeta" style="font-size:13px;font-weight:800;color:#78350f;"></div><div id="fullMailBody" style="font-size:17px;line-height:1.7;"></div></div></div>
 <div id="crateOv" class="overlay"><div class="modal"><h2 id="crateModalTitle" style="color:var(--gold2);">Sandık Sonuçları</h2><div id="crateRolls" class="roll-list"></div><button class="btn sm" id="crateCloseBtn" type="button">Kapat</button></div></div>
 <div id="qOv" class="overlay"><div class="modal"><div style="display:flex;justify-content:space-between;"><span id="qInfo" class="muted"></span><span id="qTime" style="color:var(--gold2);font-weight:900;"></span></div><div class="q-tag" id="qModTag"></div><h2 id="qText"></h2><div id="qChoices" class="choices"></div></div></div>
 <div id="winOv" class="overlay"><div class="modal"><h2 id="winTitle" style="color:var(--gold2);">Sefer Sonu</h2><p id="winDesc" class="muted"></p><div id="winStandings" class="roll-list"></div><div class="sync-notice">✓ Elde ettiğiniz her şey bağlı hesaplarınıza işlendi; başka cihazdan aynı hesapla girip toplayabilirsiniz.</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button class="btn" id="winReportBtn" type="button">Sonuç Raporunu Gör</button><button class="btn ghost" id="rematchBtn" type="button">Yeni Tur</button><button class="btn ghost" id="winHubBtn" type="button">Ana Ekran</button></div></div></div>
@@ -928,6 +929,12 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   function byId(id){return document.getElementById(id);}
   function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+  function formatDoveRichHtml(s){
+    var safe=esc(s||'');
+    safe=safe.replace(/Divan kuşu uçuyor/gi,function(m){return '<span class="dove-flight-tag">'+m+'</span>';});
+    safe=safe.replace(/Divan kuşu kondu/gi,function(m){return '<span class="dove-land-tag">'+m+'</span>';});
+    return safe;
+  }
   function fmtNum(n){try{return Number(n||0).toLocaleString('tr-TR');}catch(e){return String(n||0);}}
   function fmtSigned(n){var v=Number(n||0);return (v>0?'+':'')+fmtNum(v);}
   function fmtTime(ts){try{var d=new Date(ts||Date.now());return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
@@ -1207,9 +1214,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
       writeVault(vault);writeDB(db);
       pushDoveMail({
         id:'season_reset_'+cyc.cycleIdx,
-        from:'Divan Hazinesi',
+        from:'Divan Kuşu',
         title:'Yeni Sezon Başladı (Sezon '+cyc.cycleIdx+')',
-        body:'Sezon değişti! Tüm oyuncular Nefer rütbesinden yeniden başladı. Seviye SP ve kalıcı envanterin korundu; +' +fmtNum(rankRewardGold)+' Akçe ödül verildi.',
+        body:'Divan kuşu uçuyor… Yeni sezon fermanı mühürlendi; cümle padişahlar Nefer rütbesinden yeniden sefere durur. Seviye SP ve kalıcı envanteriniz mahfuzdur; hazinenize +' +fmtNum(rankRewardGold)+' Akçe in’am olundu. Divan kuşu kondu.',
         reward:0
       },u);
       return true;
@@ -1287,7 +1294,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function showPromotionToast(title,sub){
     var el=byId('promoToast');
     byId('promoToastTitle').textContent=title||'TERFİ ETTİN!';
-    byId('promoToastSub').textContent=sub||'';
+    byId('promoToastSub').innerHTML=formatDoveRichHtml(sub||'');
     el.classList.add('show');
     clearTimeout(showPromotionToast._t);
     showPromotionToast._t=setTimeout(function(){el.classList.remove('show');},3800);
@@ -1359,17 +1366,17 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var diff=newInfo.rank.idx-prevInfo.rank.idx;
     var goldBonus=diff*500;
     if(!isModAccount(u))u.gold=(u.gold||0)+goldBonus;
-    var mot='VATAN size minnettar — sancak gökte parlıyor!';
+    var mot='Divan kuşu uçuyor… Gayretiniz cihan-ı şâd eyledi; rütbeniz '+newInfo.rank.name+' mertebesine yükseldi. Hazinenize +' +fmtNum(goldBonus)+' Akçe ihsan olundu. Divan kuşu kondu.';
     pushDoveMail({
       id:'rank_'+todayKey()+'_'+newInfo.rank.idx+'_'+Math.random().toString(36).slice(2,5),
-      from:'Divan Güvercini',
+      from:'Divan Kuşu',
       title:'Rütbe Terfisi: '+newInfo.rank.name,
-      body:mot+' Yeni rütben '+newInfo.rank.name+'! +' +fmtNum(goldBonus)+' Akçe hazinenize eklendi.',
+      body:mot,
       reward:0
     },u);
     if(normKey(u.key)===normKey(currentUser.key)){
       sfxFanfare();
-      showPromotionToast('RÜTBE TERFİSİ: '+newInfo.rank.name,mot+' (+'+fmtNum(goldBonus)+' Akçe)');
+      showPromotionToast('RÜTBE TERFİSİ: '+newInfo.rank.name,'Divan kuşu uçuyor… +' +fmtNum(goldBonus)+' Akçe • Divan kuşu kondu.');
     }
   }
 
@@ -1394,12 +1401,12 @@ svg#riskSvg{width:100%;height:100%;display:block}
         saveAccount(currentUser);
         pushDoveMail({
           id:'top3_'+day+'_'+(i+1),
-          from:'Divan Hazinesi',
+          from:'Divan Kuşu',
           title:'Günlük İlk 3 Ödülü ('+(i+1)+'. Sıra)',
-          body:'En İyi Padişahlar tablosunda '+(i+1)+'. sırada yer aldın! +' +fmtNum(prize)+' Akçe ve ünvan verildi.',
+          body:'Divan kuşu uçuyor… En İyi Padişahlar divanında '+(i+1)+'. makama erdiniz; +' +fmtNum(prize)+' Akçe ve ünvanınız tevcih olundu. Divan kuşu kondu.',
           reward:0
         },currentUser);
-        showPromotionToast('GÜNLÜK '+(i+1)+'. SIRA ÖDÜLÜ','+'+fmtNum(prize)+' Akçe güvercinle iletildi!');
+        showPromotionToast('GÜNLÜK '+(i+1)+'. SIRA ÖDÜLÜ','Divan kuşu uçuyor… +' +fmtNum(prize)+' Akçe • Divan kuşu kondu.');
         break;
       }
     }
@@ -1744,7 +1751,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
           '<span class="chat-meta">'+esc(fmtTime(m.ts))+'</span>'+
           delBtn+
         '</div>'+
-        '<div class="chat-body">'+esc(m.t)+'</div>'+
+        '<div class="chat-body">'+formatDoveRichHtml(m.t)+'</div>'+
       '</div>';
     }).join('')||'<div class="chat-msg"><div class="chat-body">Günlük divan sohbeti temiz. Müttefiklerinle yazış!</div></div>';
     el.scrollTop=el.scrollHeight;
@@ -1822,7 +1829,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       saveLocalChat(arr.slice(-80));
       if(newIncoming){
         sfxDoveChime();
-        showPromotionToast('DİVAN KUŞU: '+newIncoming.s,newIncoming.t);
+        showPromotionToast('DİVAN KUŞU: '+newIncoming.s,'Divan kuşu uçuyor… '+newIncoming.t+' • Divan kuşu kondu.');
         renderChat();
       }else if(memChat.length!==prevLen){
         renderChat();
@@ -1946,7 +1953,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var st;try{st=JSON.parse(window.localStorage.getItem(key)||'{"mails":[]}');}catch(e){st={mails:[]};}
     var hasWelcome=false;for(var i=0;i<st.mails.length;i++)if(st.mails[i].id==='welcome_10k'){hasWelcome=true;break;}
     if(!u.welcomeClaimed&&!hasWelcome){
-      st.mails.unshift({id:'welcome_10k',from:'Divan Güvercini',title:'Hoş Geldin Padişahım!',body:'Divanımıza hoş geldiniz! Yeni başlayan her oyuncuya 10.000 Akçe armağanımızdır.',read:false,reward:10000});
+      st.mails.unshift({id:'welcome_10k',from:'Divan Kuşu',title:'Hoş Geldiniz Padişahım!',body:'Divan kuşu uçuyor… Huzur-ı hümâyûna teşrifiniz şeref verdi; yeni başlayan her padişaha 10.000 Akçe in’am-ı şâhânemizdir. Divan kuşu kondu.',read:false,reward:10000});
       try{window.localStorage.setItem(key,JSON.stringify(st));}catch(e){}
     }
     return st;
@@ -1965,7 +1972,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       u.titlesOwned=u.titlesOwned||[];
       if(u.titlesOwned.indexOf('destekkar_unique')===-1)u.titlesOwned.push('destekkar_unique');
       u.activeTitle='destekkar_unique';
-      var supMsg='Divan’ın kapılarını ilk aralayan, bu yolda bizi yalnız bırakmayan vefalı Destekkârlar… Geçen günlere kadar yanımızda durduğunuz ve her hatada omuz verdiğiniz için gönülden teşekkür ederiz. Eşsiz Destekkâr unvanı artık sizinle.';
+      var supMsg='Divan kuşu uçuyor… Divan’ın kapılarını ilk aralayan, bu yolda bizi yalnız bırakmayan vefalı Destekkârlar; her müşkülde omuz verdiğiniz için gönülden minnettarız. Destekkâr unvanı şahsınıza tevcih olundu. Divan kuşu kondu.';
       st.mails.unshift({
         id:'supporter_destekkar_v1',
         from:'Divan Kuşu',
@@ -1978,14 +1985,14 @@ svg#riskSvg{width:100%;height:100%;display:block}
       changed=true;
       if(normKey(u.key)===normKey(currentUser.key)){
         sfxDoveChime();
-        showPromotionToast('DİVAN KUŞU • DESTEKKÂR ÜNVANI','Önceki günlerde yanımızda olduğun için teşekkürler; Destekkâr unvanı verildi!');
+        showPromotionToast('DİVAN KUŞU • DESTEKKÂR ÜNVANI','Divan kuşu uçuyor… Vefanıza minnettarız; Destekkâr unvanı tevcih olundu. Divan kuşu kondu.');
       }
     }
 
     if(!u.seasonWelcomeClaimed){
       u.seasonWelcomeClaimed=true;
       if(!isModAccount(u))u.gold=(u.gold||0)+10000;
-      var seaMsg='Divan Kuşu duyuruyor: Buraya kadarki günler deneme ve ısınma içindi; sezon resmen başladı! Hoş geldiniz — hazinenize 10.000 Akçe armağan edildi.';
+      var seaMsg='Divan kuşu uçuyor… Evvelki günler meşk ve hazırlıktı; artık sefer vakti, cihan divanı açıldı! Hoş geldiniz — hazinenize 10.000 Akçe in’am olundu; kaleminiz keskin, sancağınız daim olsun. Divan kuşu kondu.';
       st.mails.unshift({
         id:'season_welcome_10k_v1',
         from:'Divan Kuşu',
@@ -1998,7 +2005,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       changed=true;
       if(normKey(u.key)===normKey(currentUser.key)){
         sfxDoveChime();
-        showPromotionToast('DİVAN KUŞU • SEZON BAŞLADI','Geçen günler deneme amaçlıydı; hoş geldiniz! +10.000 Akçe eklendi.');
+        showPromotionToast('DİVAN KUŞU • SEZON BAŞLADI','Divan kuşu uçuyor… Sefer vakti geldi, hoş geldiniz! +10.000 Akçe • Divan kuşu kondu.');
       }
     }
 
@@ -2032,7 +2039,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
         updateDot();
         byId('fullMailTitle').textContent=m.title;
         byId('fullMailMeta').textContent=m.from+(m.reward?' • +'+fmtNum(m.reward)+' Akçe':'');
-        byId('fullMailBody').textContent=m.body;
+        byId('fullMailBody').innerHTML=formatDoveRichHtml(m.body);
         byId('fullMailOv').classList.add('active');
       };
     })(cs[c]);
@@ -2566,143 +2573,165 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var seasonOwned=(currentUser.titlesOwned||[]).filter(function(id){return /^sr_\d+$/.test(id);});
     var rawList=achIds.concat(['destekkar_unique','season_top_1','season_top_2','season_top_3','crate_fire_mythic','sr_100']).concat(seasonOwned).concat(currentUser.titlesOwned||[]);
     var uniq=dedupeTitleIds(rawList);
-    byId('titleGrid').innerHTML=uniq.map(function(id){var has=currentUser.titlesOwned.indexOf(id)!==-1,eq=currentUser.activeTitle===id;var req='';for(var a=0;a<ACHIEVEMENT_TITLES.length;a++)if(ACHIEVEMENT_TITLES[a].id===id)req=ACHIEVEMENT_TITLES[a].reqText;if(!req&&id==='destekkar_unique')req='Önceki haftada / dün akşam giren oyunculara eşsiz ödül';if(!req&&id==='season_top_1')req='Sezon sıralamasında 1. sıra';if(!req&&id==='season_top_2')req='Sezon sıralamasında 2. sıra';if(!req&&id==='season_top_3')req='Sezon sıralamasında 3. sıra';if(!req&&/^sr_(\d+)$/.test(id))req='Sezon Kademe '+id.replace('sr_','')+' ödülü';return '<div class="card-box"><div>'+renderTitle(id)+'</div>'+(req?'<span class="muted">'+esc(req)+'</span>':'')+'<button class="btn sm" data-id="'+id+'" '+(has?'':'disabled')+'>'+(eq?'Kuşanıldı':(has?'Kuşan':'Kilitli'))+'</button></div>';}).join('');
-    var bs=byId('titleGrid').querySelectorAll('button[data-id]');for(var i=0;i<bs.length;i++)(function(b){b.onclick=function(){currentUser.activeTitle=b.getAttribute('data-id');saveAccount(currentUser);updateHub();openInv();};})(bs[i]);
+    byId('titleGrid').innerHTML=uniq.map(function(id){var has=currentUser.titlesOwned.indexOf(id)!==-1,eq=currentUser.activeTitle===id;var req='';for(var a=0;a<ACHIEVEMENT_TITLES.length;a++)if(ACHIEVEMENT_TITLES[a].id===id)req=ACHIEVEMENT_TITLES[a].reqText;if(!req&&id==='destekkar_unique')req='Önceki haftada / dün akşam giren oyunculara eşsiz ödül';if(!req&&id==='season_top_1')req='Sezon sıralamasında 1. sıra';if(!req&&id==='season_top_2')req='Sezon sıralamasında 2. sıra';if(!req&&id==='season_top_3')req='Sezon sıralamasında 3. sıra';if(!req&&id==='crate_fire_mythic')req='Mitik Sandıktan çıkar';if(!req&&id==='sr_100')req='1. Sezon 100. Kademe';return '<div class="card-box"><div>'+renderTitle(id)+'</div><span class="muted" style="font-size:11.5px;">'+esc(req||'Sezon / Özel Ünvan')+'</span><button class="btn sm" data-tid="'+id+'" '+(has?'':'disabled')+'>'+(eq?'Kuşanıldı':(has?'Kuşan':'Kilitli'))+'</button></div>';}).join('');
+    var bs=byId('titleGrid').querySelectorAll('button[data-tid]');for(var i=0;i<bs.length;i++)(function(b){b.onclick=function(){var id=b.getAttribute('data-tid');if(currentUser.titlesOwned.indexOf(id)===-1)return;currentUser.activeTitle=id;saveAccount(currentUser);openInv();};})(bs[i]);
     showView('invView');
-  }
-
-  function renderLBTable(db){
-    var cleanDb=purgeDuplicateAccounts(db||readDB(),null);
-    var arr=[];for(var k in cleanDb)if(Object.prototype.hasOwnProperty.call(cleanDb,k))arr.push(cleanDb[k]);
-    arr.sort(function(a,b){return (b.conquests||0)-(a.conquests||0)||(b.sp||0)-(a.sp||0)||(b.pop||0)-(a.pop||0);});
-    var canMod=isModAccount(currentUser);
-    byId('lbSyncBanner').textContent='VATAN size minnettar. Sezon 2 haftada bir sıfırlanır. • '+arr.length+' hesap • Durum: '+cloudStatus;
-    byId('lbBody').innerHTML=arr.map(function(r,idx){
-      var medal=idx===0?'<span class="medal medal-1">1</span>':idx===1?'<span class="medal medal-2">2</span>':idx===2?'<span class="medal medal-3">3</span>':'<strong>'+(idx+1)+'</strong>';
-      var rKey=normKey(r.key||r.ruler);
-      var delBtn=(canMod&&rKey!==MOD_KEY)?'<button type="button" class="btn danger sm" data-del-acc="'+esc(rKey)+'">Sil</button>':'<span class="muted">—</span>';
-      var lvl=normalizeUserLevel(r);
-      var activeTitle=isRemovedTitleId(r.activeTitle)?'':(r.activeTitle||'');
-      return '<tr>'+
-        '<td>'+medal+'</td>'+
-        '<td><div><strong>'+esc(r.ruler)+'</strong>'+(r.isMod?' <span class="mod-badge">MOD</span>':'')+'</div><div style="margin-top:3px;">'+getActivityBadge(r)+'</div></td>'+
-        '<td><span class="lvl-chip">Sv. '+lvl+'</span></td>'+
-        '<td>'+renderRankBadge(r)+'</td>'+
-        '<td>'+renderTitle(activeTitle)+'</td>'+
-        '<td>'+esc(r.empire)+'</td>'+
-        '<td>'+(r.campaigns||0)+'</td>'+
-        '<td>'+(r.conquests||0)+'</td>'+
-        '<td>'+fmtNum(r.pop||0)+'</td>'+
-        '<td>'+fmtNum(r.gold||0)+'</td>'+
-        '<td>'+delBtn+'</td>'+
-      '</tr>';
-    }).join('')||'<tr><td colspan="11" class="muted">Henüz kayıt yok.</td></tr>';
-    var dBtns=byId('lbBody').querySelectorAll('button[data-del-acc]');
-    for(var i=0;i<dBtns.length;i++)(function(b){
-      b.onclick=function(){deleteLeaderboardAccount(b.getAttribute('data-del-acc'));};
-    })(dBtns[i]);
   }
 
   function applyCityCam(){byId('cityVp').style.transform='translate3d('+cX+'px,'+cY+'px,0) scale('+cScale+')';}
   function openPalace(){
-    recordQuestStat('treasuryVisits');var c=currentUser.city||{};byId('palaceStats').textContent='Nüfus: '+getPop(currentUser)+' • Akçe: '+fmtNum(currentUser.gold)+' • '+(currentUser.castleActive?'Karlı Gökyüzü Şatosu Aktif':'Klasik Divan Sarayı');
-    var tBtn=byId('toggleCastleBtn');tBtn.style.display=currentUser.castleOwned?'inline-flex':'none';tBtn.textContent='Şato Teması: '+(currentUser.castleActive?'Açık':'Kapalı');
-    var isCastle=!!currentUser.castleActive,sky=isCastle?'#0f172a':'#162a3d',ground=isCastle?'#cbd5e1':'#1d3b24',people='';
-    for(var p=0;p<6;p++){var px=220+p*145,py=418+(p%2)*32;people+='<g class="villager" style="animation-delay:'+(p*-0.8)+'s"><circle cx="'+px+'" cy="'+(py-18)+'" r="6" fill="#fde68a"/><rect x="'+(px-5)+'" y="'+(py-12)+'" width="10" height="16" rx="3" fill="'+(p%2?'#dc2626':'#2563eb')+'"/></g>';}
-    var extras='';if(c.well)extras+='<rect x="270" y="348" width="54" height="36" rx="6" fill="#475569" stroke="#fef08a" stroke-width="2"/>';if(c.bazaar)extras+='<rect x="860" y="330" width="135" height="60" rx="8" fill="#7c2d12" stroke="#fef08a" stroke-width="2.5"/>';if(c.garden)extras+='<circle cx="185" cy="390" r="36" fill="#15803d"/><circle cx="1095" cy="390" r="36" fill="#15803d"/>';
-    byId('citySvg').innerHTML='<rect width="1280" height="540" fill="'+sky+'"/>'+(isCastle?'<circle cx="1040" cy="96" r="42" fill="#e0f2fe" opacity=".88"/>':'<circle cx="1050" cy="92" r="38" fill="#fef08a" opacity=".85"/>')+'<rect y="330" width="1280" height="210" fill="'+ground+'"/>'+extras+palaceSvg(isCastle?'#38bdf8':'#d97706',480,146,320,210,isCastle)+people;
-    var items=[{k:'houses',n:'Mahalle Evi',cost:600,desc:'+25 Nüfus'},{k:'farm',n:'Buğday Tarlası',cost:750,desc:'+15 Nüfus'},{k:'well',n:'Şadırvan / Çeşme',cost:900,desc:'+15 Nüfus'},{k:'bazaar',n:'Kapalıçarşı',cost:1400,desc:'+30 Nüfus'},{k:'garden',n:'Lale Bahçesi',cost:1100,desc:'+12 Nüfus'},{k:'barracks',n:'Kışla',cost:1600,desc:'Savunma'}];
-    byId('palaceGrid').innerHTML=items.map(function(it){return '<div class="card-box"><strong>'+esc(it.n)+' (Adet: '+(c[it.k]||0)+')</strong><span class="muted">'+esc(it.desc)+' • '+fmtNum(it.cost)+' Akçe</span><button class="btn sm" data-k="'+it.k+'" data-cost="'+it.cost+'" '+(currentUser.gold<it.cost?'disabled':'')+'>İnşa Et</button></div>';}).join('');
-    var bs=byId('palaceGrid').querySelectorAll('button[data-k]');for(var i=0;i<bs.length;i++)(function(b){b.onclick=function(){var k=b.getAttribute('data-k'),cost=+b.getAttribute('data-cost');if(currentUser.gold<cost)return;if(!isModAccount(currentUser))currentUser.gold-=cost;currentUser.city[k]=(currentUser.city[k]||0)+1;sfxFanfare();saveAccount(currentUser);openPalace();};})(bs[i]);
+    recordQuestStat('treasuryVisits');var c=currentUser.city,pop=getPop(currentUser),isCastle=!!currentUser.castleActive;
+    byId('palaceStats').textContent='Nüfus: '+pop+' • Akçe: '+fmtNum(currentUser.gold)+' • '+(isCastle?'Karlı Gökyüzü Şatosu':'Klasik Osmanlı Sarayı');
+    byId('toggleCastleBtn').style.display=currentUser.castleOwned?'inline-flex':'none';
+    byId('toggleCastleBtn').textContent='Şato Teması: '+(currentUser.castleActive?'Açık':'Kapalı');
+    var sky=isCastle?'<defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#020617"/><stop offset="55%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs><rect width="1280" height="540" fill="url(#skyG)"/><circle cx="1090" cy="95" r="46" fill="#f8fafc" opacity=".92"/><rect y="365" width="1280" height="175" fill="#cbd5e1"/>':'<rect width="1280" height="540" fill="#173824"/><rect y="365" width="1280" height="175" fill="#234729"/>';
+    var walkers='';for(var w=0;w<6;w++)walkers+='<g class="villager" style="animation-delay:'+(w*-.9)+'s"><circle cx="'+(220+w*150)+'" cy="'+(430+(w%2)*28)+'" r="7" fill="#fef08a"/><rect x="'+(214+w*150)+'" y="'+(437+(w%2)*28)+'" width="12" height="18" rx="4" fill="'+(w%2?'#dc2626':'#0284c7')+'"/></g>';
+    byId('citySvg').innerHTML=sky+'<path d="M0 398 Q640 374 1280 398 L1280 426 Q640 402 0 426 Z" fill="#a16207"/>'+palaceSvg(isCastle?'#38bdf8':'#d97706',520,175,240,215,isCastle)+walkers;
+    var items=[
+      {k:'houses',n:'Konaklar',cost:600,desc:'+25 Nüfus'},{k:'farm',n:'Çiftlikler',cost:800,desc:'+15 Nüfus'},
+      {k:'well',n:'Çeşmeler',cost:700,desc:'+15 Nüfus'},{k:'bazaar',n:'Kapalıçarşı',cost:1400,desc:'+30 Nüfus'},
+      {k:'barracks',n:'Kışlalar',cost:1200,desc:'Sefer Gücü'},{k:'garden',n:'Lale Bahçesi',cost:950,desc:'+12 Nüfus'}
+    ];
+    byId('palaceGrid').innerHTML=items.map(function(it){return '<div class="card-box"><strong>'+esc(it.n)+' (Sv. '+(c[it.k]||0)+')</strong><span class="muted">'+esc(it.desc)+'</span><button class="btn sm" data-ck="'+it.k+'" data-cc="'+it.cost+'" '+(currentUser.gold<it.cost?'disabled':'')+'>İnşa Et ('+fmtNum(it.cost)+')</button></div>';}).join('');
+    var bs=byId('palaceGrid').querySelectorAll('button[data-ck]');for(var i=0;i<bs.length;i++)(function(b){b.onclick=function(){var k=b.getAttribute('data-ck'),cost=+b.getAttribute('data-cc');if(currentUser.gold<cost)return;if(!isModAccount(currentUser))currentUser.gold=Math.max(0,currentUser.gold-cost);currentUser.city[k]=(currentUser.city[k]||0)+1;sfxFanfare();saveAccount(currentUser);openPalace();};})(bs[i]);
     showView('palaceView');
   }
 
-  function openLinkModal(){byId('linkErrTxt').textContent='';byId('linkNameInp').value=(currentUser.key==='yeni_padisah'?'':currentUser.ruler);byId('linkPassInp').value='';byId('linkRememberChk').checked=true;byId('linkOv').classList.add('active');}
-  function doLinkAccount(){
-    var name=byId('linkNameInp').value.trim(),pass=byId('linkPassInp').value.trim(),remember=!!byId('linkRememberChk').checked;
-    if(!name||!pass){byId('linkErrTxt').textContent='İsim ve şifre zorunludur.';return;}
-    var key=normKey(name),ph=hashPass(pass),vault=readVault(),db=readDB();
-    var isNewUser=false;
-    if(isModNameOrKey(key)){
-      if(pass!==MOD_PASS){byId('linkErrTxt').textContent='SultaN FURKHAN şifresi hatalı.';return;}
-      var savedMod=vault[MOD_KEY]||db[MOD_KEY]||{};
-      currentUser=Object.assign(freshNewPadisah(),savedMod,{key:MOD_KEY,ruler:MOD_DISPLAY_NAME,isMod:true,passHash:ph,gold:MOD_GOLD,level:MAX_LEVEL});
-    }else{
-      var existing=vault[key]||db[key];
-      if(existing&&existing.passHash&&existing.passHash!==ph){byId('linkErrTxt').textContent='Bu hesabın şifresi hatalı.';return;}
-      if(!existing)isNewUser=true;
-      currentUser=existing?Object.assign(freshNewPadisah(),existing,{key:key,ruler:existing.ruler||name,isMod:false,passHash:existing.passHash||ph}):Object.assign(freshNewPadisah(),{key:key,ruler:name,isMod:false,passHash:ph});
+  function renderLBTable(db){
+    var src=purgeDuplicateAccounts(db||readDB(),readVault());
+    var arr=[];for(var k in src)if(Object.prototype.hasOwnProperty.call(src,k))arr.push(src[k]);
+    var myKey=normKey(currentUser.key||currentUser.ruler);
+    var myPop=getPop(currentUser),myInfo=getRankInfoBySp(currentUser.sp||0,currentUser.level,currentUser);
+    var myRec={key:myKey,ruler:currentUser.ruler,empire:currentUser.empire,flag:currentUser.flag||'TR',isMod:isModAccount(currentUser),level:myInfo.level,levelSp:currentUser.levelSp||0,dehaStars:myInfo.dehaStars,gold:currentUser.gold||0,sp:currentUser.sp||0,seasonSp:currentUser.seasonSp||0,peakSeasonTier:currentUser.peakSeasonTier||0,pop:myPop,campaigns:currentUser.campaigns||0,conquests:currentUser.conquests||0,activeTitle:currentUser.activeTitle||'',updated:Date.now()};
+    var replaced=false;
+    for(var i=0;i<arr.length;i++){
+      if(normKey(arr[i].key||arr[i].ruler)===myKey){arr[i]=myRec;replaced=true;break;}
     }
-    applySeasonSoftResetIfNeeded(currentUser);
-    syncAchievements(currentUser);
-    applySupporterAndSeasonAnnouncements(currentUser);
-    saveAccount(currentUser);
-    writeSession(remember?{remember:true,key:currentUser.key,passHash:currentUser.passHash}:null);
-    slotConfig[0].ruler=currentUser.ruler;slotConfig[0].empire=currentUser.empire;slotConfig[0].flag=currentUser.flag||'TR';slotConfig[0].linkedKey=currentUser.key;slotConfig[0].linkedUser=currentUser;
-    byId('linkOv').classList.remove('active');
-    byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');
-    showView('hubView');
-    if(!promptEmpireNameIfNeeded(isNewUser)){
-      showPromotionToast('HESAP BAĞLANDI',currentUser.ruler+' • '+currentUser.empire);
-    }
+    if(!replaced&&myKey&&myKey!=='yeni_padisah')arr.push(myRec);
+    arr.sort(function(a,b){return (b.conquests||0)-(a.conquests||0)||(b.sp||0)-(a.sp||0)||(b.pop||0)-(a.pop||0);});
+    var canMod=isModAccount(currentUser);
+    byId('lbSyncBanner').textContent='VATAN size minnettar. Sezon 2 haftada bir sıfırlanır. • Senkron: '+cloudStatus+' • '+arr.length+' Padişah';
+    byId('lbBody').innerHTML=arr.map(function(u,i){
+      var medal=i===0?'<span class="medal medal-1">1</span>':i===1?'<span class="medal medal-2">2</span>':i===2?'<span class="medal medal-3">3</span>':'<strong>'+(i+1)+'</strong>';
+      var rInfo=getRankInfoBySp(u.sp||0,u.level,u);
+      var rkKey=normKey(u.key||u.ruler);
+      var delCell=(canMod&&rkKey!==MOD_KEY)?'<button type="button" class="btn danger sm" data-lbdel="'+esc(rkKey)+'" style="padding:4px 8px;font-size:11px;">Sil</button>':'<span class="muted">—</span>';
+      return '<tr>'+
+        '<td>'+medal+'</td>'+
+        '<td><strong>'+esc(u.ruler)+'</strong>'+(u.isMod?' <span class="mod-badge">MOD</span>':'')+'<div>'+getActivityBadge(u)+'</div></td>'+
+        '<td><span class="lvl-chip">Sv. '+rInfo.level+'</span></td>'+
+        '<td>'+renderRankBadge(u)+'</td>'+
+        '<td>'+renderTitle(u.activeTitle)+'</td>'+
+        '<td>'+esc(u.empire)+'</td>'+
+        '<td>'+(u.campaigns||0)+'</td>'+
+        '<td>'+(u.conquests||0)+'</td>'+
+        '<td>'+fmtNum(u.pop||0)+'</td>'+
+        '<td>'+fmtNum(u.gold||0)+'</td>'+
+        '<td>'+delCell+'</td>'+
+      '</tr>';
+    }).join('');
+    var delBtns=byId('lbBody').querySelectorAll('button[data-lbdel]');
+    for(var d=0;d<delBtns.length;d++)(function(b){
+      b.onclick=function(){deleteLeaderboardAccount(b.getAttribute('data-lbdel'));};
+    })(delBtns[d]);
   }
 
-  function leaveStateAndLogout(){
-    cancelStartCountdown();clearTimeout(aiTimer);clearInterval(qTimer);
-    if(normKey(currentUser.key)!=='yeni_padisah')saveAccount(currentUser);
-    writeSession(null);
-    currentUser=freshNewPadisah();
-    slotConfig[0]={ruler:'Yeni Padişah',empire:'Yeni Devlet',flag:'TR',pass:'',linkedKey:'',linkedUser:null,ready:false};
-    byId('menuDrawer').classList.remove('open');
-    byId('topBar').classList.remove('show');
-    byId('tickerBar').classList.remove('show');
-    byId('empireOv').classList.remove('active');
-    showView('splashView',false);
-    showPromotionToast('DEVLET TERK EDİLDİ','Oturum kapatıldı.');
-  }
+  function openLinkModal(){byId('linkNameInp').value=currentUser.ruler==='Yeni Padişah'?'':currentUser.ruler;byId('linkPassInp').value='';var s=readSession();byId('linkRememberChk').checked=s?!!s.remember:true;byId('linkErrTxt').textContent='';byId('linkOv').classList.add('active');}
 
   function bindEvents(){
     document.addEventListener('pointerdown',unlockAudioOnce,{passive:true});
     document.addEventListener('keydown',unlockAudioOnce,{passive:true});
-    document.addEventListener('wheel',function(e){if(e.ctrlKey&&!document.body.classList.contains('in-feth-map'))e.preventDefault();},{passive:false});
-    document.addEventListener('gesturestart',function(e){if(!document.body.classList.contains('in-feth-map'))e.preventDefault();},{passive:false});
-    var lastTapTs=0;
-    document.addEventListener('touchend',function(e){
-      if(document.body.classList.contains('in-feth-map'))return;
-      var now=Date.now();
-      if(now-lastTapTs<280&&e.touches.length===0){e.preventDefault();}
-      lastTapTs=now;
-    },{passive:false});
-
     byId('enterGameBtn').onclick=function(){
-      sfxClick();
+      unlockAudioOnce();sfxClick();
+      if(restoreRememberedSession()){
+        applyWeeklyLeaderboardResetIfNeeded();
+        applySeasonSoftResetIfNeeded(currentUser);
+        applySupporterAndSeasonAnnouncements(currentUser);
+        saveAccount(currentUser);
+        byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');startTickerLoop();
+        showView('hubView',false);
+        syncGlobal(function(){});syncChatFromCloud();syncModDoveFromCloud();
+        promptEmpireNameIfNeeded(false);
+        return;
+      }
+      byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');startTickerLoop();
+      showView('hubView',false);
+      syncGlobal(function(){});syncChatFromCloud();
+    };
+    byId('splashLoginBtn').onclick=function(){unlockAudioOnce();sfxClick();openLinkModal();};
+    byId('linkCancelBtn').onclick=function(){byId('linkOv').classList.remove('active');};
+    byId('linkConfirmBtn').onclick=function(){
+      var name=byId('linkNameInp').value.trim(),pass=byId('linkPassInp').value.trim(),remember=!!byId('linkRememberChk').checked;
+      if(!name||!pass){byId('linkErrTxt').textContent='İsim ve şifre zorunludur.';return;}
+      var key=normKey(name),ph=hashPass(pass),vault=readVault(),db=readDB(),isNew=false;
+      if(isModNameOrKey(key)){
+        if(pass!==MOD_PASS){byId('linkErrTxt').textContent='SultaN FURKHAN moderatör şifresi hatalı.';return;}
+        var savedMod=vault[MOD_KEY]||db[MOD_KEY]||{};
+        currentUser=Object.assign(freshNewPadisah(),savedMod,{key:MOD_KEY,ruler:MOD_DISPLAY_NAME,isMod:true,passHash:ph,gold:MOD_GOLD,level:MAX_LEVEL});
+      }else{
+        var existing=vault[key]||db[key];
+        if(existing&&existing.passHash&&existing.passHash!==ph){byId('linkErrTxt').textContent='Bu hesabın şifresi hatalı.';return;}
+        if(existing){
+          currentUser=Object.assign(freshNewPadisah(),existing,{key:key,ruler:existing.ruler||name,isMod:false,passHash:existing.passHash||ph});
+        }else{
+          isNew=true;
+          currentUser=Object.assign(freshNewPadisah(),{key:key,ruler:name,empire:'Yeni Devlet',isMod:false,passHash:ph});
+        }
+      }
+      applyWeeklyLeaderboardResetIfNeeded();
       applySeasonSoftResetIfNeeded(currentUser);
       applySupporterAndSeasonAnnouncements(currentUser);
-      byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');
-      showView('hubView');
-      promptEmpireNameIfNeeded(false);
+      saveAccount(currentUser);
+      writeSession(remember?{remember:true,key:currentUser.key,passHash:currentUser.passHash}:null);
+      slotConfig[0].ruler=currentUser.ruler;slotConfig[0].empire=currentUser.empire;slotConfig[0].linkedKey=currentUser.key;slotConfig[0].linkedUser=currentUser;slotConfig[0].ready=true;
+      byId('linkOv').classList.remove('active');
+      byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');startTickerLoop();
+      showView('hubView',false);
+      syncGlobal(function(){});syncChatFromCloud();syncModDoveFromCloud();
+      promptEmpireNameIfNeeded(isNew);
     };
-    byId('splashLoginBtn').onclick=function(){sfxClick();openLinkModal();};
-    byId('linkConfirmBtn').onclick=doLinkAccount;
-    byId('linkCancelBtn').onclick=function(){byId('linkOv').classList.remove('active');};
+
     byId('empireSaveBtn').onclick=function(){
-      var val=String(byId('empireNameInp').value||'').trim().slice(0,36);
-      if(!val||normKey(val)==='yeni devlet'){byId('empireErrTxt').textContent='Lütfen "Yeni Devlet" dışında geçerli bir isim gir.';return;}
-      currentUser.empire=val;
-      slotConfig[0].empire=val;
+      var emp=byId('empireNameInp').value.trim();
+      if(!emp||normKey(emp)==='yeni devlet'){
+        byId('empireErrTxt').textContent='Lütfen "Yeni Devlet" dışında geçerli bir devlet ismi gir.';
+        return;
+      }
+      currentUser.empire=emp.slice(0,36);
+      slotConfig[0].empire=currentUser.empire;
       saveAccount(currentUser);
       byId('empireOv').classList.remove('active');
       updateHub();
-      showPromotionToast('DEVLET İSMİ KAYDEDİLDİ',val);
+      showPromotionToast('DEVLET MÜHÜRLENDİ',currentUser.empire+' adına seferler açıldı!');
     };
 
-    byId('hubLeaveStateBtn').onclick=leaveStateAndLogout;
+    byId('hubLeaveStateBtn').onclick=function(){
+      cancelStartCountdown();clearTimeout(aiTimer);clearInterval(qTimer);
+      writeSession(null);
+      byId('topBar').classList.remove('show');byId('tickerBar').classList.remove('show');byId('menuDrawer').classList.remove('open');
+      var vs=document.querySelectorAll('.view');for(var i=0;i<vs.length;i++)vs[i].classList.remove('active');
+      byId('splashView').classList.add('active');
+      updateHub();
+    };
+
     byId('backNavBtn').onclick=goBack;
-    byId('menuDrawerBtn').onclick=function(){byId('menuDrawer').classList.toggle('open');};
+    var backs=document.querySelectorAll('[data-back]');for(var b=0;b<backs.length;b++)backs[b].onclick=goBack;
+    byId('menuDrawerBtn').onclick=function(e){e.stopPropagation();byId('menuDrawer').classList.toggle('open');};
+    document.addEventListener('click',function(){byId('menuDrawer').classList.remove('open');});
     byId('chatNavBtn').onclick=function(){showView('chatView');};
     byId('doveNavBtn').onclick=function(){showView('doveView');};
-    byId('drawerHubBtn').onclick=function(){showView('hubView');};
-    byId('drawerOnlineBtn').onclick=function(){byId('menuDrawer').classList.remove('open');showOnlineSoonToast();};
+    byId('hubProfileCard').onclick=openInv;
+    byId('hubPlayBtn').onclick=function(){showView('setupView');byId('wizMapTab').classList.add('active');byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.remove('active');};
+    byId('hubPalaceBtn').onclick=openPalace;
+    byId('hubOnlineMatchBtn').onclick=showOnlineSoonToast;
+    byId('hubQuestBtn').onclick=function(){showView('questView');};
+    byId('hubChatBtn').onclick=function(){showView('chatView');};
+    byId('hubSeasonBtn').onclick=openSeason;
+    byId('hubCratesBtn').onclick=openShop;
+    byId('hubFeedbackBtn').onclick=function(){showView('feedbackView');};
+
+    byId('drawerHubBtn').onclick=function(){showView('hubView',false);};
+    byId('drawerOnlineBtn').onclick=showOnlineSoonToast;
     byId('drawerQuestBtn').onclick=function(){showView('questView');};
     byId('drawerChatBtn').onclick=function(){showView('chatView');};
     byId('drawerSettingsBtn').onclick=function(){byId('cloudUrlInp').value=getCloudUrl();showView('settingsView');};
@@ -2713,79 +2742,57 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('drawerInvBtn').onclick=openInv;
     byId('drawerLbBtn').onclick=function(){showView('lbView');};
 
-    byId('hubProfileCard').onclick=openInv;
-    byId('hubPlayBtn').onclick=function(){byId('wizMapTab').classList.add('active');byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.remove('active');showView('setupView');};
-    byId('hubPalaceBtn').onclick=openPalace;
-    byId('hubOnlineMatchBtn').onclick=showOnlineSoonToast;
-    byId('hubQuestBtn').onclick=function(){showView('questView');};
-    byId('hubChatBtn').onclick=function(){showView('chatView');};
-    byId('hubSeasonBtn').onclick=openSeason;
-    byId('hubCratesBtn').onclick=openShop;
-    byId('hubFeedbackBtn').onclick=function(){showView('feedbackView');};
-
-    var backs=document.querySelectorAll('[data-back]');for(var i=0;i<backs.length;i++)backs[i].onclick=goBack;
-
-    byId('soundToggleBtn').onclick=function(){sfxOn=!sfxOn;byId('soundToggleBtn').textContent=sfxOn?'Açık':'Kapalı';if(sfxOn)sfxClick();};
-    byId('saveCloudUrlBtn').onclick=function(){var u=byId('cloudUrlInp').value.trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,u);}catch(e){}byId('cloudStatusTxt').textContent='Kaydedildi';syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();syncModDoveFromCloud();};
-
     byId('pickAnkaraCard').onclick=function(){byId('wizMapTab').classList.remove('active');byId('wizModeTab').classList.add('active');renderModes();};
     byId('backToMapBtn').onclick=function(){byId('wizModeTab').classList.remove('active');byId('wizMapTab').classList.add('active');};
     byId('goPlayersTabBtn').onclick=function(){byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.add('active');renderSetup();};
-    byId('backToModeBtn').onclick=function(){byId('wizPlayersTab').classList.remove('active');byId('wizModeTab').classList.add('active');};
-    var cps=document.querySelectorAll('.count-pill');for(var c=0;c<cps.length;c++)(function(p){p.onclick=function(){var pills=document.querySelectorAll('.count-pill');for(var k=0;k<pills.length;k++)pills[k].classList.remove('active');p.classList.add('active');playerCount=+p.getAttribute('data-pcount');renderSetup();};})(cps[c]);
+    byId('backToModeBtn').onclick=function(){cancelStartCountdown();byId('wizPlayersTab').classList.remove('active');byId('wizModeTab').classList.add('active');};
+    var cps=document.querySelectorAll('.count-pill');for(var c=0;c<cps.length;c++)(function(el){el.onclick=function(){cancelStartCountdown();var all=document.querySelectorAll('.count-pill');for(var k=0;k<all.length;k++)all[k].classList.remove('active');el.classList.add('active');playerCount=+el.getAttribute('data-pcount');renderSetup();};})(cps[c]);
     byId('startBtn').onclick=triggerStartWithCountdown;
 
-    byId('allianceBtn').onclick=function(){if(!players.length)return;var next=null;for(var i=1;i<players.length;i++)if(players[i].alive&&allyIdx!==i){next=i;break;}allyIdx=next;byId('banterBox').textContent=allyIdx!==null?(players[allyIdx].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
+    byId('allianceBtn').onclick=function(){var cand=null;for(var i=1;i<players.length;i++)if(players[i].alive){cand=i;break;}if(cand===null)return;allyIdx=(allyIdx===cand?null:cand);byId('banterBox').textContent=allyIdx!==null?(players[cand].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
     byId('endCampBtn').onclick=finishCampaignAndSave;
+    byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Zafer',true);};
+    byId('reportRematchBtn').onclick=function(){byId('reportOv').classList.remove('active');startCampaign();};
+    byId('reportHubBtn').onclick=function(){byId('reportOv').classList.remove('active');showView('hubView',false);};
     byId('openFullChatBtn').onclick=function(){showView('chatView');};
-
-    byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
-    byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
     byId('chatRefreshBtn').onclick=function(){syncChatFromCloud();renderChat();};
     byId('chatClearAllBtn').onclick=clearAllDailyChat;
+    byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
+    byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
 
     byId('claimAllSeasonBtn').onclick=claimAllSeasonRewards;
     byId('openCrateBtn').onclick=openCrate10x;
     byId('openCastle1Btn').onclick=function(){openCastleCrate(1);};
     byId('openCastle10Btn').onclick=function(){openCastleCrate(10);};
     byId('crateCloseBtn').onclick=function(){byId('crateOv').classList.remove('active');};
-    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');};
     byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);updateSnow();openPalace();};
-
-    byId('feedbackForm').onsubmit=function(e){
-      e.preventDefault();
-      var s=byId('feedbackSender').value.trim()||currentUser.ruler,t=byId('feedbackText').value.trim();
-      if(!t)return;
-      sendFeedbackToModDove(s,t);
-      byId('feedbackText').value='';
-      byId('feedbackStatus').textContent='Divan güverciniyle SultaN FURKHAN’a iletildi!';
-    };
-
-    byId('lbRefreshBtn').onclick=function(){syncGlobal(function(db){renderLBTable(db);});};
-    byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Zafer',true);};
+    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var s=byId('feedbackSender').value.trim()||currentUser.ruler,t=byId('feedbackText').value.trim();if(!t)return;sendFeedbackToModDove(s,t);byId('feedbackText').value='';byId('feedbackStatus').textContent='Divan kuşu uçuyor… Öneriniz moderatöre iletildi. Divan kuşu kondu.';};
+    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');renderDoveList();};
     byId('rematchBtn').onclick=function(){byId('winOv').classList.remove('active');startCampaign();};
-    byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView');};
-    byId('reportRematchBtn').onclick=function(){byId('reportOv').classList.remove('active');startCampaign();};
-    byId('reportHubBtn').onclick=function(){byId('reportOv').classList.remove('active');showView('hubView');};
+    byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView',false);};
+    byId('lbRefreshBtn').onclick=function(){syncGlobal(function(db){renderLBTable(db);});};
 
-    byId('mZoomIn').onclick=function(){mScale=Math.min(2.8,mScale+.25);applyMapCam();};
-    byId('mZoomOut').onclick=function(){mScale=Math.max(0.85,mScale-.25);applyMapCam();};
-    byId('mReset').onclick=function(){mScale=1;mX=0;mY=0;applyMapCam();};
-    var ms=byId('mapStage');
-    ms.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;mDrag=true;mMoved=false;mSX=e.clientX-mX;mSY=e.clientY-mY;ms.classList.add('dragging');});
+    byId('soundToggleBtn').onclick=function(){sfxOn=!sfxOn;byId('soundToggleBtn').textContent=sfxOn?'Açık':'Kapalı';};
+    byId('saveCloudUrlBtn').onclick=function(){var v=byId('cloudUrlInp').value.trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,v);}catch(e){}byId('cloudStatusTxt').textContent='Kaydedildi.';syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();};
+
+    var st=byId('mapStage');
+    st.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;mDrag=true;mMoved=false;mSX=e.clientX-mX;mSY=e.clientY-mY;st.classList.add('dragging');});
     window.addEventListener('pointermove',function(e){if(!mDrag)return;var nx=e.clientX-mSX,ny=e.clientY-mSY;if(Math.hypot(nx-mX,ny-mY)>6)mMoved=true;mX=nx;mY=ny;applyMapCam();});
-    window.addEventListener('pointerup',function(){mDrag=false;ms.classList.remove('dragging');});
-    ms.addEventListener('wheel',function(e){e.preventDefault();mScale=Math.max(0.85,Math.min(2.8,mScale+(e.deltaY<0?.18:-.18)));applyMapCam();},{passive:false});
-    ms.addEventListener('touchstart',function(e){if(e.touches.length===2)mPinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
-    ms.addEventListener('touchmove',function(e){if(e.touches.length===2){var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(mPinchDist>0){mScale=Math.max(0.85,Math.min(2.8,mScale*(d/mPinchDist)));applyMapCam();}mPinchDist=d;}},{passive:true});
+    window.addEventListener('pointerup',function(){mDrag=false;st.classList.remove('dragging');setTimeout(function(){mMoved=false;},60);});
+    st.addEventListener('touchstart',function(e){if(e.touches.length===2)mPinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
+    st.addEventListener('touchmove',function(e){if(e.touches.length===2){var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(mPinchDist>0){mScale*=d/mPinchDist;applyMapCam();}mPinchDist=d;}},{passive:true});
+    st.addEventListener('wheel',function(e){e.preventDefault();mScale+=e.deltaY<0?0.18:-0.18;applyMapCam();},{passive:false});
+    byId('mZoomIn').onclick=function(){mScale+=0.25;applyMapCam();};
+    byId('mZoomOut').onclick=function(){mScale-=0.25;applyMapCam();};
+    byId('mReset').onclick=function(){mScale=1;mX=0;mY=0;applyMapCam();};
 
-    byId('cZoomIn').onclick=function(){cScale=Math.min(2.4,cScale+.2);applyCityCam();};
-    byId('cZoomOut').onclick=function(){cScale=Math.max(0.9,cScale-.2);applyCityCam();};
-    byId('cReset').onclick=function(){cScale=1;cX=0;cY=0;applyCityCam();};
     var cs=byId('cityStage');
     cs.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;cPan=true;cSX=e.clientX-cX;cSY=e.clientY-cY;});
     window.addEventListener('pointermove',function(e){if(!cPan)return;cX=e.clientX-cSX;cY=e.clientY-cSY;applyCityCam();});
     window.addEventListener('pointerup',function(){cPan=false;});
+    byId('cZoomIn').onclick=function(){cScale=Math.min(2.4,cScale+0.25);applyCityCam();};
+    byId('cZoomOut').onclick=function(){cScale=Math.max(0.85,cScale-0.25);applyCityCam();};
+    byId('cReset').onclick=function(){cScale=1;cX=0;cY=0;applyCityCam();};
 
     if(bc)bc.onmessage=function(ev){
       var d=ev.data||{};
@@ -2793,50 +2800,36 @@ svg#riskSvg{width:100%;height:100%;display:block}
       if(d.type==='lb_delete'&&d.key){var db2=readDB();delete db2[normKey(d.key)];writeDB(db2);if(byId('lbView').classList.contains('active'))renderLBTable(db2);}
       if(d.type==='feed'&&d.item){memFeed.unshift(d.item);memFeed=memFeed.slice(0,25);applyTicker(memFeed);}
       if(d.type==='chat'&&d.msg){
-        if(isRemovedTitleId(d.msg.activeTitle))d.msg.activeTitle='';
-        var next=loadLocalChat();var exists=false;for(var i=0;i<next.length;i++)if(next[i].id===d.msg.id)exists=true;
+        var arr=loadLocalChat(),exists=false;
+        for(var i=0;i<arr.length;i++)if(arr[i].id===d.msg.id){exists=true;break;}
         if(!exists){
-          seenChatIds[d.msg.id]=true;
-          next.push(d.msg);saveLocalChat(next);renderChat();
-          if(normKey(d.msg.s)!==normKey(currentUser.ruler)){sfxDoveChime();showPromotionToast('DİVAN KUŞU: '+d.msg.s,d.msg.t);}
+          arr.push(d.msg);saveLocalChat(arr);renderChat();
+          if(normKey(d.msg.s)!==normKey(currentUser.ruler)){
+            sfxDoveChime();
+            showPromotionToast('DİVAN KUŞU: '+d.msg.s,'Divan kuşu uçuyor… '+d.msg.t+' • Divan kuşu kondu.');
+          }
         }
       }
-      if(d.type==='chat_clear'){saveLocalChat([]);seenChatIds={};renderChat();}
+      if(d.type==='chat_clear'&&d.day===todayKey()){saveLocalChat([]);seenChatIds={};renderChat();}
       if(d.type==='mod_dove'&&d.mail&&isModAccount(currentUser)){pushDoveMail(d.mail,currentUser);if(byId('doveView').classList.contains('active'))renderDoveList();}
     };
   }
 
   buildSnow();buildSplashParticles();bindEvents();
   applyWeeklyLeaderboardResetIfNeeded();
-  try{var savedFeed=JSON.parse(window.localStorage.getItem(FEED_KEY)||'[]');if(Array.isArray(savedFeed)&&savedFeed.length)memFeed=savedFeed;}catch(e){}
-  memChat=loadLocalChat();
-  for(var sc=0;sc<memChat.length;sc++)if(memChat[sc]&&memChat[sc].id)seenChatIds[memChat[sc].id]=true;
-  chatBooted=true;
-  applyTicker(memFeed);startTickerLoop();
-  var restored=restoreRememberedSession();
+  restoreRememberedSession();
   applySeasonSoftResetIfNeeded(currentUser);
   syncAchievements(currentUser);
-  if(restored){
-    applySupporterAndSeasonAnnouncements(currentUser);
-    saveAccount(currentUser);
-    byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');
-    showView('hubView',false);
-    promptEmpireNameIfNeeded(false);
-  }
-  updateHub();renderChat();updateSeasonAndCrateTimers();
-  setInterval(updateSeasonAndCrateTimers,1000);
-  syncGlobal(function(db){
-    if(byId('lbView').classList.contains('active'))renderLBTable(db);
-    updateHub();
-  });
-  syncChatFromCloud();
-  syncModDoveFromCloud();
+  memChat=loadLocalChat();
+  for(var i=0;i<memChat.length;i++)if(memChat[i].id)seenChatIds[memChat[i].id]=true;
+  chatBooted=true;
+  applyTicker(memFeed);updateHub();renderChat();
   setInterval(function(){
-    if(normKey(currentUser.key)!=='yeni_padisah')saveAccount(currentUser,{pushCloud:true});
-    syncGlobal(function(db){if(byId('lbView').classList.contains('active'))renderLBTable(db);});
-    syncChatFromCloud();
-    syncModDoveFromCloud();
-  },12000);
+    updateSeasonAndCrateTimers();
+    if(applyWeeklyLeaderboardResetIfNeeded()&&byId('lbView').classList.contains('active'))renderLBTable(readDB());
+    if(byId('chatView').classList.contains('active')||byId('gameView').classList.contains('active'))syncChatFromCloud();
+    if(byId('doveView').classList.contains('active'))syncModDoveFromCloud();
+  },3000);
 })();
 </script>
 </body>
