@@ -101,15 +101,21 @@ header.show{display:flex}
 .status-sleep{font-size:11px;color:#94a3b8;font-weight:700}
 
 .deha-badge{
-  position:relative;display:inline-flex;align-items:center;gap:5px;
-  padding:4px 11px;margin-top:6px;border-radius:999px;
+  position:relative;display:inline-flex;align-items:center;gap:6px;
+  padding:11px 13px 5px;margin-top:8px;border-radius:999px;
   font-family:var(--calligraphy);font-weight:900;font-size:11.5px;letter-spacing:1.1px;
   color:#fffbeb;
   background:linear-gradient(110deg,#78350f 0%,#f59e0b 32%,#fef08a 50%,#d97706 72%,#78350f 100%);
   border:1.5px solid #fffbeb;
   box-shadow:0 0 14px rgba(250,204,21,.65);
-  overflow:hidden;white-space:nowrap;
+  overflow:visible;white-space:nowrap;
   animation:dehaPulse 2.1s ease-in-out infinite alternate
+}
+.deha-top-star{
+  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  font-size:14px;line-height:1;color:#fffbeb;
+  text-shadow:0 0 8px #fef08a,0 0 14px #f59e0b;
+  pointer-events:none
 }
 .deha-stars-side{font-size:10px;color:#fef08a;text-shadow:0 0 6px #fffbeb;letter-spacing:1px}
 @keyframes dehaPulse{
@@ -352,7 +358,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .parchment-mail{background:linear-gradient(165deg,#f7ebd2,#ecd5a7 60%,#dfc088);color:#2b1506;border:2px solid #92400e;border-radius:14px;padding:16px;cursor:pointer}
 .parchment-mail.unread{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.55)}
 
-.lb-table{width:100%;min-width:1120px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.lb-table{width:100%;min-width:1180px;border-collapse:separate;border-spacing:0;table-layout:fixed}
 .lb-table th,.lb-table td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle;overflow-wrap:anywhere}
 .lb-table th{color:var(--gold2);font-weight:900;background:rgba(43,22,18,.92);position:sticky;top:0;z-index:2}
 .lb-table tbody tr:hover{background:rgba(245,158,11,.08)}
@@ -707,6 +713,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
               <th style="width:92px;">Fetih</th>
               <th style="width:110px;">Nüfus</th>
               <th style="width:130px;">Akçe</th>
+              <th style="width:90px;">İşlem</th>
             </tr>
           </thead>
           <tbody id="lbBody"></tbody>
@@ -770,6 +777,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 (function(){
   var DEFAULT_CLOUD_URL='https://fetih-2027-default-rtdb.firebaseio.com';
   var MOD_KEY='furkhan';
+  var MOD_DISPLAY_NAME='SultaN FURKHAN';
   var MOD_PASS='435435';
   var MOD_GOLD=9999999999999999;
   var MAX_LEVEL=500;
@@ -783,7 +791,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
     'hacı bayram imparatorluğu':200,
     'haci bayram imparatorlugu':200,
     'hacı bayram':200,
-    'haci bayram':200,
     'selami':168
   };
 
@@ -976,6 +983,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function getPop(u){var c=u.city||{};return 100+(c.houses||0)*25+(c.farm||0)*15+(c.well||0)*15+(c.bazaar||0)*30+(c.garden||0)*12;}
   function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
   function normKey(v){return String(v||'').trim().toLowerCase();}
+  function isModNameOrKey(v){var k=normKey(v);return k===MOD_KEY||k===normKey(MOD_DISPLAY_NAME);}
   function isRemovedTitleId(id){return !!(id&&REMOVED_TITLE_IDS[normKey(id)]);}
 
   function needsEmpireRename(u){
@@ -1093,10 +1101,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function renderRankBadge(u){
     var info=getRankInfoBySp(u.sp||0,u.level,u),rk=info.rank;
     if(rk.tier==='deha'){
-      var st=info.dehaStars||1;
-      var leftStars=st>=2?'★★':'★';
-      var rightStars=st>=4?'★★':(st===3?'★':'');
-      return '<span class="deha-badge"><span class="deha-stars-side">'+leftStars+'</span><span>DEHÂ</span><span class="deha-stars-side">'+rightStars+'</span></span>';
+      return '<span class="deha-badge"><span class="deha-top-star">★</span><span class="deha-stars-side">★★</span><span>DEHÂ</span><span class="deha-stars-side">★★</span></span>';
     }
     var icHtml=rankMiniIcon(rk.icon);
     if(rk.tier==='epic_red')return '<span class="rank-epic-red">'+icHtml+'<span>'+esc(rk.name)+'</span></span>';
@@ -1203,7 +1208,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
   function getModeObj(id){var target=id||selectedMode;for(var i=0;i<MODES.length;i++)if(MODES[i].id===target)return MODES[i];return MODES[0];}
   function getCloudUrl(){try{var raw=window.localStorage.getItem(CLOUD_URL_KEY);if(raw===null)return DEFAULT_CLOUD_URL.replace(/\/+$/,'');var t=String(raw).trim().replace(/\/+$/,'');return t||DEFAULT_CLOUD_URL.replace(/\/+$/,'');}catch(e){return DEFAULT_CLOUD_URL.replace(/\/+$/,'');}}
-  function isModAccount(u){return !!(u&&!u._forcePreview&&(u.isMod||normKey(u.key||u.ruler)===MOD_KEY));}
+  function isModAccount(u){return !!(u&&!u._forcePreview&&(u.isMod||isModNameOrKey(u.key||u.ruler)));}
   function pickFunnyQuote(){return FUNNY_QUOTES[Math.floor(Math.random()*FUNNY_QUOTES.length)];}
 
   function showOnlineSoonToast(){
@@ -1239,9 +1244,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(!s||!s.remember||!s.key)return false;
     var vault=readVault(),db=readDB(),saved=vault[s.key]||db[s.key];
     if(!saved)return false;
-    if(s.key===MOD_KEY){
+    if(isModNameOrKey(s.key)){
       if(s.passHash!==hashPass(MOD_PASS))return false;
-      currentUser=Object.assign(freshNewPadisah(),saved,{key:MOD_KEY,ruler:'FURKHAN',isMod:true,passHash:s.passHash,gold:MOD_GOLD,level:MAX_LEVEL});
+      currentUser=Object.assign(freshNewPadisah(),saved,{key:MOD_KEY,ruler:MOD_DISPLAY_NAME,isMod:true,passHash:s.passHash,gold:MOD_GOLD,level:MAX_LEVEL});
     }else{
       if(saved.passHash&&s.passHash&&saved.passHash!==s.passHash)return false;
       currentUser=Object.assign(freshNewPadisah(),saved,{key:s.key,ruler:saved.ruler||s.key,isMod:false,passHash:saved.passHash||s.passHash||''});
@@ -1485,6 +1490,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var maxTier=getSeasonUnlockedTier(u);
     for(var i=0;i<ACHIEVEMENT_TITLES.length;i++){var at=ACHIEVEMENT_TITLES[i];if(at.check(u)&&u.titlesOwned.indexOf(at.id)===-1)u.titlesOwned.push(at.id);}
     if(isModAccount(u)){
+      u.ruler=MOD_DISPLAY_NAME;
+      u.key=MOD_KEY;
       u.gold=MOD_GOLD;
       if((u.sp||0)<RANKS[RANKS.length-1].reqSp)u.sp=RANKS[RANKS.length-1].reqSp;
       u.level=MAX_LEVEL;
@@ -1558,14 +1565,18 @@ svg#riskSvg{width:100%;height:100%;display:block}
       if(!Object.prototype.hasOwnProperty.call(db,k))continue;
       var rec=db[k];
       if(!rec||!rec.ruler)continue;
-      var key=normKey(rec.key||rec.ruler||k);
+      var rawKey=normKey(rec.key||rec.ruler||k);
+      var key=isModNameOrKey(rawKey)?MOD_KEY:rawKey;
       if(key==='yeni_padisah'||key==='guest_padisah'||key.indexOf('kopya')!==-1){
-        removedKeys.push(key);
+        removedKeys.push(rawKey);
         continue;
       }
-      if(key!==MOD_KEY&&normKey(rec.ruler)===MOD_KEY){
-        removedKeys.push(key);
+      if(key!==MOD_KEY&&rec.isMod){
+        removedKeys.push(rawKey);
         continue;
+      }
+      if(key===MOD_KEY){
+        rec=Object.assign({},rec,{key:MOD_KEY,ruler:MOD_DISPLAY_NAME,isMod:true});
       }
       if(!cleanedDb[key]||(rec.updated||0)>(cleanedDb[key].updated||0)){
         cleanedDb[key]=Object.assign({},rec,{key:key});
@@ -1575,7 +1586,18 @@ svg#riskSvg{width:100%;height:100%;display:block}
       for(var vk in vault){
         if(!Object.prototype.hasOwnProperty.call(vault,vk))continue;
         var vkey=normKey(vk);
-        if(vkey==='yeni_padisah'||vkey==='guest_padisah'||vkey.indexOf('kopya')!==-1||(vkey!==MOD_KEY&&normKey((vault[vk]||{}).ruler)===MOD_KEY)){
+        if(vkey==='yeni_padisah'||vkey==='guest_padisah'||vkey.indexOf('kopya')!==-1){
+          delete vault[vk];
+          removedKeys.push(vkey);
+          continue;
+        }
+        if(!isModNameOrKey(vkey)&&(vault[vk]||{}).isMod){
+          delete vault[vk];
+          removedKeys.push(vkey);
+          continue;
+        }
+        if(isModNameOrKey(vkey)&&vkey!==MOD_KEY){
+          vault[MOD_KEY]=Object.assign({},vault[vk],{key:MOD_KEY,ruler:MOD_DISPLAY_NAME,isMod:true});
           delete vault[vk];
           removedKeys.push(vkey);
         }
@@ -1590,6 +1612,24 @@ svg#riskSvg{width:100%;height:100%;display:block}
       }
     }
     return cleanedDb;
+  }
+
+  function deleteLeaderboardAccount(key){
+    if(!isModAccount(currentUser))return;
+    var targetKey=normKey(key);
+    if(!targetKey||targetKey===MOD_KEY)return;
+    var db=readDB(),vault=readVault();
+    delete db[targetKey];
+    delete vault[targetKey];
+    writeDB(db);
+    writeVault(vault);
+    if(bc)try{bc.postMessage({type:'lb_delete',key:targetKey});}catch(e){}
+    var base=getCloudUrl();
+    if(base&&typeof fetch==='function'){
+      fetch(base+GLOBAL_LB_PATH+'/'+encodeURIComponent(targetKey)+'.json',{method:'DELETE',mode:'cors'}).catch(function(){});
+    }
+    renderLBTable(db);
+    showPromotionToast('HESAP SİLİNDİ',targetKey+' sıralamadan kaldırıldı.');
   }
 
   function startTickerLoop(){if(tickerRaf)cancelAnimationFrame(tickerRaf);var track=byId('tickerTrack'),bar=byId('tickerBar');if(!track||!bar)return;function step(){var w=track.scrollWidth,bw=bar.clientWidth||window.innerWidth||600;tickerPos-=0.75;if(tickerPos<-w)tickerPos=bw;track.style.transform='translate3d('+tickerPos+'px,0,0)';tickerRaf=requestAnimationFrame(step);}tickerRaf=requestAnimationFrame(step);}
@@ -1759,12 +1799,16 @@ svg#riskSvg{width:100%;height:100%;display:block}
       if(d&&typeof d==='object'){
         for(var k in d){
           if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]&&d[k].ruler){
-            var key=normKey(d[k].key||k||d[k].ruler);
+            var rawKey=normKey(d[k].key||k||d[k].ruler);
+            var key=isModNameOrKey(rawKey)?MOD_KEY:rawKey;
             var rec=Object.assign({},d[k],{key:key});
             rec.titlesOwned=(rec.titlesOwned||[]).filter(function(id){return !isRemovedTitleId(id);});
             if(isRemovedTitleId(rec.activeTitle))rec.activeTitle='';
             rec.level=normalizeUserLevel(rec);
-            if(isModAccount(rec)){
+            if(key===MOD_KEY||rec.isMod){
+              rec.key=MOD_KEY;
+              rec.ruler=MOD_DISPLAY_NAME;
+              rec.isMod=true;
               rec.level=MAX_LEVEL;
               rec.levelSp=Math.max(Number(rec.levelSp||0),MAX_LEVEL*LEVEL_SP_STEP);
               rec.sp=Math.max(Number(rec.sp||0),RANKS[RANKS.length-1].reqSp);
@@ -1794,7 +1838,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       if(myKey&&cloudDb[myKey]&&cloudDb[myKey].passHash&&currentUser.passHash===cloudDb[myKey].passHash){
         var cRec=cloudDb[myKey];
         if((cRec.updated||0)>(currentUser.updated||0)){
-          currentUser=Object.assign(freshNewPadisah(),currentUser,cRec,{key:myKey,isMod:isModAccount(currentUser)});
+          currentUser=Object.assign(freshNewPadisah(),currentUser,cRec,{key:myKey,isMod:isModAccount(currentUser),ruler:isModAccount(currentUser)?MOD_DISPLAY_NAME:(cRec.ruler||currentUser.ruler)});
           syncAchievements(currentUser);
           updateHub();
         }
@@ -1819,8 +1863,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
     u.conquests=Math.max(0,Math.floor(Number(u.conquests||0)));
     u.campaigns=Math.max(0,Math.floor(Number(u.campaigns||0)));
     u.updated=Date.now();
-    var key=normKey(u.key||u.ruler)||'yeni_padisah';
+    var key=isModAccount(u)?MOD_KEY:(normKey(u.key||u.ruler)||'yeni_padisah');
     u.key=key;
+    if(u.isMod)u.ruler=MOD_DISPLAY_NAME;
     if(key===normKey(currentUser.key||currentUser.ruler)){
       try{window.localStorage.setItem(ACC_KEY,JSON.stringify(u));}catch(e){}
     }
@@ -1995,12 +2040,12 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var key=normKey(name);
     var ph=hashPass(pass);
     var vault=readVault(),db=readDB();
-    if(key===MOD_KEY){
-      if(pass!==MOD_PASS)return {ok:false,msg:'FURKHAN moderatör şifresi hatalı.'};
-      var savedMod=vault[key]||db[key]||{};
-      var modAcc=Object.assign(freshNewPadisah(),savedMod,{key:MOD_KEY,ruler:'FURKHAN',isMod:true,passHash:ph,gold:MOD_GOLD,level:MAX_LEVEL});
+    if(isModNameOrKey(key)){
+      if(pass!==MOD_PASS)return {ok:false,msg:'SultaN FURKHAN moderatör şifresi hatalı.'};
+      var savedMod=vault[MOD_KEY]||db[MOD_KEY]||{};
+      var modAcc=Object.assign(freshNewPadisah(),savedMod,{key:MOD_KEY,ruler:MOD_DISPLAY_NAME,isMod:true,passHash:ph,gold:MOD_GOLD,level:MAX_LEVEL});
       syncAchievements(modAcc);
-      return {ok:true,key:key,account:modAcc};
+      return {ok:true,key:MOD_KEY,account:modAcc};
     }
     var existing=vault[key]||db[key];
     if(existing&&existing.passHash&&existing.passHash!==ph){
@@ -2396,7 +2441,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('profileDetailCard').innerHTML=
       '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:20px;color:var(--gold2);">'+esc(currentUser.ruler)+'</strong> <span class="muted">• '+esc(currentUser.empire)+'</span></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="lvl-chip">Sv. '+info.level+'/'+MAX_LEVEL+' ('+fmtNum(currentUser.levelSp||0)+' Seviye SP)</span><span class="lvl-chip">Rütbe SP: '+fmtNum(info.sp)+'</span>'+renderRankBadge(currentUser)+'</div></div>'+
       '<div class="muted">'+esc(rk.quote)+'</div>'+
-      '<div class="muted">'+(info.next?('Sonraki rütbe ('+info.next.name+' • '+info.next.reqSp+' Rütbe SP): '+info.intoRank+' / '+info.needRank+' SP'):('DEHÂ Yıldız İlerlemesi: '+info.dehaStars+'/5 ★ (Sonraki yıldız: '+info.intoRank+' / 1.200 SP)'))+'</div>';
+      '<div class="muted">'+(info.next?('Sonraki rütbe ('+info.next.name+' • '+info.next.reqSp+' Rütbe SP): '+info.intoRank+' / '+info.needRank+' SP'):('DEHÂ Yıldız İlerlemesi: 5/5 ★ (Sonraki yıldız: '+info.intoRank+' / 1.200 SP)'))+'</div>';
     byId('rankGrid').innerHTML=RANKS.map(function(r){
       var isCur=rk.name===r.name,unlocked=info.sp>=r.reqSp;
       var previewSp=r.reqSp+(r.isDeha?(info.overDeha||0):0);
@@ -2425,235 +2470,234 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   function renderLBTable(db){
     var cyc=getSeasonCycleInfo();
+    var canMod=isModAccount(currentUser);
     byId('lbSyncBanner').textContent='Sezon '+cyc.cycleIdx+' (Cuma bitiyor: '+formatCountdown(cyc.remMs)+') • Günlük ilk 3: 🥇 100.000 • 🥈 50.000 • 🥉 25.000 Akçe'+(cloudStatus?' • '+cloudStatus:'');
     var byKey={};
     for(var k in db){
       if(!Object.prototype.hasOwnProperty.call(db,k))continue;
       var rec=db[k];
-      var canonKey=normKey(rec.key||rec.ruler||k);
+      var rawKey=normKey(rec.key||rec.ruler||k);
+      var canonKey=isModNameOrKey(rawKey)?MOD_KEY:rawKey;
       if(canonKey==='yeni_padisah'||canonKey==='guest_padisah')continue;
-      if(!byKey[canonKey]||(rec.updated||0)>(byKey[canonKey].updated||0)){
-        byKey[canonKey]=Object.assign({},rec,{key:canonKey});
+      if(canonKey!==MOD_KEY&&rec.isMod)continue;
+      var item=Object.assign({},rec,{key:canonKey,ruler:canonKey===MOD_KEY?MOD_DISPLAY_NAME:rec.ruler,isMod:canonKey===MOD_KEY});
+      if(!byKey[canonKey]||(item.updated||0)>(byKey[canonKey].updated||0)){
+        byKey[canonKey]=item;
       }
     }
     var arr=[];for(var ck in byKey)if(Object.prototype.hasOwnProperty.call(byKey,ck))arr.push(byKey[ck]);
     arr.sort(function(a,b){return (b.conquests||0)-(a.conquests||0)||(b.sp||0)-(a.sp||0)||(b.pop||0)-(a.pop||0);});
     byId('lbBody').innerHTML=arr.map(function(c,i){
       var pop=c.pop||getPop(c),lvl=normalizeUserLevel(c),modTag=isModAccount(c)?' <span class="mod-badge">MOD</span>':'';
-      return '<tr><td>'+rankBadge(i)+'</td><td><div><strong>'+esc(c.ruler)+'</strong>'+modTag+' ['+esc(c.flag||'TR')+']</div><div style="margin-top:3px;">'+getActivityBadge(c)+'</div></td><td><span class="lvl-chip">Sv. '+lvl+'</span></td><td>'+renderRankBadge(c)+'</td><td>'+renderTitle(c.activeTitle)+'</td><td>'+esc(c.empire)+'</td><td><strong>'+(c.campaigns||0)+'</strong></td><td><strong>'+(c.conquests||0)+'</strong></td><td>'+fmtNum(pop)+'</td><td>'+fmtNum(c.gold)+'</td></tr>';
-    }).join('')||'<tr><td colspan="10" class="muted">Sıralama henüz boş.</td></tr>';
+      var delBtn=(canMod&&c.key!==MOD_KEY)?'<button type="button" class="btn danger sm" data-lb-del="'+esc(c.key)+'">Sil</button>':'<span class="muted">—</span>';
+      return '<tr><td>'+rankBadge(i)+'</td><td><strong>'+esc(c.ruler)+'</strong>'+modTag+'<div>'+getActivityBadge(c)+'</div></td><td><span class="lvl-chip">Sv. '+lvl+'</span></td><td>'+renderRankBadge(c)+'</td><td>'+renderTitle(c.activeTitle)+'</td><td>'+esc(c.empire)+'</td><td>'+(c.campaigns||0)+'</td><td>'+(c.conquests||0)+'</td><td>'+fmtNum(pop)+'</td><td>'+fmtNum(c.gold)+'</td><td>'+delBtn+'</td></tr>';
+    }).join('')||'<tr><td colspan="11" class="muted">Henüz kayıt yok.</td></tr>';
+    var dBtns=byId('lbBody').querySelectorAll('button[data-lb-del]');
+    for(var d=0;d<dBtns.length;d++)(function(btn){
+      btn.onclick=function(){
+        var k=btn.getAttribute('data-lb-del');
+        if(k)deleteLeaderboardAccount(k);
+      };
+    })(dBtns[d]);
   }
 
-  function openLB(){
-    showView('lbView');
-    syncGlobal(function(db){renderLBTable(db);});
-  }
-
-  function openAccountModal(){
-    var sess=readSession();
-    byId('linkErrTxt').textContent='';
-    byId('linkNameInp').value=(sess&&sess.key)?currentUser.ruler:'';
-    byId('linkPassInp').value='';
-    byId('linkRememberChk').checked=!(sess&&sess.remember===false);
-    byId('linkOv').classList.add('active');
-  }
-
-  function completeAccountLogin(k,n,ph,rem,existing){
-    var isNew=!existing;
-    currentUser=existing
-      ?Object.assign(freshNewPadisah(),existing,{key:k,ruler:existing.ruler||n,isMod:false,passHash:existing.passHash||ph})
-      :Object.assign(freshNewPadisah(),{key:k,ruler:n,isMod:false,passHash:ph});
-    var floor=getLegacyLevelFloor(currentUser);
-    if(floor>normalizeUserLevel(currentUser))currentUser.level=floor;
-    if(currentUser.levelSp===undefined)currentUser.levelSp=Math.max(0,(normalizeUserLevel(currentUser)-1)*LEVEL_SP_STEP);
-    slotConfig[0].ruler=currentUser.ruler;
-    slotConfig[0].empire=currentUser.empire;
-    slotConfig[0].flag=currentUser.flag||'TR';
-    slotConfig[0].linkedKey=currentUser.key;
-    slotConfig[0].linkedUser=currentUser;
-    applySeasonSoftResetIfNeeded(currentUser);
-    saveAccount(currentUser);
-    writeSession(rem?{key:k,passHash:ph,remember:true}:{key:k,passHash:ph,remember:false});
+  function openLinkModal(){byId('linkErrTxt').textContent='';byId('linkNameInp').value='';byId('linkPassInp').value='';byId('linkRememberChk').checked=true;byId('linkOv').classList.add('active');}
+  function confirmLinkAccount(){
+    var n=byId('linkNameInp').value.trim(),p=byId('linkPassInp').value.trim(),remember=!!byId('linkRememberChk').checked;
+    if(!n||!p){byId('linkErrTxt').textContent='İsim ve şifre zorunludur.';return;}
+    var key=normKey(n),ph=hashPass(p),vault=readVault(),db=readDB();
+    var isNewUser=false;
+    if(isModNameOrKey(key)){
+      if(p!==MOD_PASS){byId('linkErrTxt').textContent='SultaN FURKHAN moderatör şifresi hatalı.';return;}
+      var savedMod=vault[MOD_KEY]||db[MOD_KEY]||{};
+      currentUser=Object.assign(freshNewPadisah(),savedMod,{key:MOD_KEY,ruler:MOD_DISPLAY_NAME,isMod:true,passHash:ph,gold:MOD_GOLD,level:MAX_LEVEL});
+      syncAchievements(currentUser);
+      saveAccount(currentUser);
+    }else{
+      var existing=vault[key]||db[key];
+      if(existing&&existing.passHash&&existing.passHash!==ph){
+        byId('linkErrTxt').textContent='Bu hesabın şifresi hatalı.';
+        return;
+      }
+      if(existing){
+        currentUser=Object.assign(freshNewPadisah(),existing,{key:key,ruler:existing.ruler||n,isMod:false,passHash:existing.passHash||ph});
+      }else{
+        isNewUser=true;
+        currentUser=Object.assign(freshNewPadisah(),{key:key,ruler:n,isMod:false,passHash:ph});
+      }
+      syncAchievements(currentUser);
+      saveAccount(currentUser);
+    }
+    writeSession(remember?{remember:true,key:currentUser.key,passHash:ph}:null);
+    slotConfig[0].ruler=currentUser.ruler;slotConfig[0].empire=currentUser.empire;slotConfig[0].flag=currentUser.flag||'TR';slotConfig[0].linkedKey=currentUser.key;slotConfig[0].linkedUser=currentUser;
     byId('linkOv').classList.remove('active');
     byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');
     showView('hubView');
-    if(!promptEmpireNameIfNeeded(isNew)){
-      syncGlobal(function(db){renderLBTable(db);});
-    }
+    if(isModAccount(currentUser))syncModDoveFromCloud();
+    promptEmpireNameIfNeeded(isNewUser);
   }
 
-  function enterDivan(){
-    byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');
-    if(restoreRememberedSession()){
-      applySeasonSoftResetIfNeeded(currentUser);
-      saveAccount(currentUser);
-      showView('hubView');
-      if(!promptEmpireNameIfNeeded(false)){
-        syncGlobal(function(db){renderLBTable(db);});
-      }
-      return;
-    }
-    showView('hubView');
-    syncGlobal(function(db){renderLBTable(db);});
-  }
-
-  function leaveDivanToSplash(){
+  function leaveStateSession(){
     cancelStartCountdown();clearTimeout(aiTimer);clearInterval(qTimer);
+    players=[];turn=0;phase='pick';allyIdx=null;
     writeSession(null);
     currentUser=freshNewPadisah();
     slotConfig[0]={ruler:'Yeni Padişah',empire:'Yeni Devlet',flag:'TR',pass:'',linkedKey:'',linkedUser:null,ready:false};
     updateSnow();
     byId('topBar').classList.remove('show');
     byId('tickerBar').classList.remove('show');
-    var vs=document.querySelectorAll('.view');for(var i=0;i<vs.length;i++)vs[i].classList.remove('active');
-    byId('splashView').classList.add('active');
-    updateHub();
+    showView('splashView',false);
   }
 
-  function bindEvents(){
-    byId('enterGameBtn').onclick=function(){sfxClick();enterDivan();};
-    byId('splashLoginBtn').onclick=function(){sfxClick();openAccountModal();};
-    byId('backNavBtn').onclick=function(){sfxClick();goBack();};
-    var backs=document.querySelectorAll('[data-back]');for(var i=0;i<backs.length;i++)backs[i].onclick=function(){sfxClick();goBack();};
-    byId('menuDrawerBtn').onclick=function(e){e.stopPropagation();byId('menuDrawer').classList.toggle('open');};
-    document.addEventListener('click',function(){byId('menuDrawer').classList.remove('open');});
-    byId('chatNavBtn').onclick=function(){sfxClick();showView('chatView');};
-    byId('doveNavBtn').onclick=function(){sfxClick();showView('doveView');};
-    byId('openFullChatBtn').onclick=function(){sfxClick();showView('chatView');};
-    byId('chatRefreshBtn').onclick=function(){sfxClick();syncChatFromCloud();};
-    byId('chatClearAllBtn').onclick=function(){sfxClick();clearAllDailyChat();};
+  function bind(){
+    byId('enterGameBtn').onclick=function(){
+      restoreRememberedSession();
+      byId('topBar').classList.add('show');
+      byId('tickerBar').classList.add('show');
+      showView('hubView');
+      syncGlobal(function(db){
+        var myKey=normKey(currentUser.key||currentUser.ruler);
+        if(myKey&&db[myKey]&&db[myKey].passHash&&currentUser.passHash===db[myKey].passHash){
+          currentUser=Object.assign(freshNewPadisah(),currentUser,db[myKey],{key:myKey,isMod:isModAccount(currentUser),ruler:isModAccount(currentUser)?MOD_DISPLAY_NAME:(db[myKey].ruler||currentUser.ruler)});
+          syncAchievements(currentUser);
+          updateHub();
+        }
+        if(isModAccount(currentUser))syncModDoveFromCloud();
+        if(byId('lbView').classList.contains('active'))renderLBTable(db);
+      });
+      promptEmpireNameIfNeeded(false);
+    };
+    byId('splashLoginBtn').onclick=openLinkModal;
+    byId('linkConfirmBtn').onclick=confirmLinkAccount;
+    byId('linkCancelBtn').onclick=function(){byId('linkOv').classList.remove('active');};
+    byId('empireSaveBtn').onclick=function(){
+      var val=byId('empireNameInp').value.trim().slice(0,36);
+      if(!val||normKey(val)==='yeni devlet'){byId('empireErrTxt').textContent='Lütfen geçerli ve özel bir devlet ismi gir.';return;}
+      currentUser.empire=val;
+      slotConfig[0].empire=val;
+      saveAccount(currentUser);
+      updateHub();
+      byId('empireOv').classList.remove('active');
+      showPromotionToast('DEVLET KURULDU',val+' adına seferler hazır!');
+    };
+    byId('hubLeaveStateBtn').onclick=leaveStateSession;
+
+    byId('backNavBtn').onclick=goBack;
+    var backs=document.querySelectorAll('[data-back]');for(var i=0;i<backs.length;i++)backs[i].onclick=goBack;
+    byId('menuDrawerBtn').onclick=function(){byId('menuDrawer').classList.toggle('open');};
+    byId('chatNavBtn').onclick=function(){showView('chatView');};
+    byId('doveNavBtn').onclick=function(){showView('doveView');};
+    byId('hubProfileCard').onclick=openInv;
+    byId('hubPlayBtn').onclick=function(){byId('wizMapTab').classList.add('active');byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.remove('active');showView('setupView');};
+    byId('hubPalaceBtn').onclick=openPalace;
+    byId('hubOnlineMatchBtn').onclick=showOnlineSoonToast;
+    byId('hubQuestBtn').onclick=function(){renderQuests();showView('questView');};
+    byId('hubChatBtn').onclick=function(){showView('chatView');};
+    byId('hubSeasonBtn').onclick=openSeason;
+    byId('hubCratesBtn').onclick=openShop;
+    byId('hubFeedbackBtn').onclick=function(){byId('feedbackSender').value=currentUser.ruler||'';showView('feedbackView');};
+
     byId('drawerHubBtn').onclick=function(){showView('hubView');};
-    byId('drawerOnlineBtn').onclick=function(){byId('menuDrawer').classList.remove('open');showOnlineSoonToast();};
+    byId('drawerOnlineBtn').onclick=showOnlineSoonToast;
     byId('drawerQuestBtn').onclick=function(){renderQuests();showView('questView');};
     byId('drawerChatBtn').onclick=function(){showView('chatView');};
     byId('drawerSettingsBtn').onclick=function(){byId('cloudUrlInp').value=getCloudUrl();showView('settingsView');};
-    byId('drawerSeasonBtn').onclick=function(){openSeason();};
-    byId('drawerShopBtn').onclick=function(){openShop();};
-    byId('drawerFeedbackBtn').onclick=function(){byId('feedbackSender').value=currentUser.ruler;showView('feedbackView');};
-    byId('drawerPalaceBtn').onclick=function(){openPalace();};
-    byId('drawerInvBtn').onclick=function(){openInv();};
-    byId('drawerLbBtn').onclick=function(){openLB();};
-    byId('hubProfileCard').onclick=function(){openInv();};
-    byId('hubPlayBtn').onclick=function(){sfxClick();byId('wizMapTab').classList.add('active');byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.remove('active');showView('setupView');};
-    byId('hubPalaceBtn').onclick=function(){sfxClick();openPalace();};
-    byId('hubOnlineMatchBtn').onclick=function(){showOnlineSoonToast();};
-    byId('hubQuestBtn').onclick=function(){sfxClick();renderQuests();showView('questView');};
-    byId('hubChatBtn').onclick=function(){sfxClick();showView('chatView');};
-    byId('hubSeasonBtn').onclick=function(){sfxClick();openSeason();};
-    byId('hubCratesBtn').onclick=function(){sfxClick();openShop();};
-    byId('hubFeedbackBtn').onclick=function(){sfxClick();byId('feedbackSender').value=currentUser.ruler;showView('feedbackView');};
-    byId('hubLeaveStateBtn').onclick=function(){sfxClick();leaveDivanToSplash();};
-    byId('claimAllSeasonBtn').onclick=function(){sfxClick();claimAllSeasonRewards();};
-    byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);updateSnow();openPalace();};
+    byId('drawerSeasonBtn').onclick=openSeason;
+    byId('drawerShopBtn').onclick=openShop;
+    byId('drawerFeedbackBtn').onclick=function(){showView('feedbackView');};
+    byId('drawerPalaceBtn').onclick=openPalace;
+    byId('drawerInvBtn').onclick=openInv;
+    byId('drawerLbBtn').onclick=function(){showView('lbView');};
+
     byId('soundToggleBtn').onclick=function(){sfxOn=!sfxOn;byId('soundToggleBtn').textContent=sfxOn?'Açık':'Kapalı';};
-    byId('saveCloudUrlBtn').onclick=function(){var v=byId('cloudUrlInp').value.trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,v);}catch(e){}byId('cloudStatusTxt').textContent=v?'Kaydedildi':'Varsayılan oda kullanılıyor';syncGlobal(function(db){renderLBTable(db);});};
-    byId('pickAnkaraCard').onclick=function(){sfxClick();byId('wizMapTab').classList.remove('active');byId('wizModeTab').classList.add('active');renderModes();byId('modeInfoBox').textContent=getModeObj(selectedMode).name+' — '+getModeObj(selectedMode).desc;};
+    byId('saveCloudUrlBtn').onclick=function(){var u=byId('cloudUrlInp').value.trim().replace(/\/+$/,'');try{window.localStorage.setItem(CLOUD_URL_KEY,u);}catch(e){}byId('cloudStatusTxt').textContent=u?'Oda kaydedildi':'Yerel mod';syncGlobal(function(db){if(byId('lbView').classList.contains('active'))renderLBTable(db);});syncChatFromCloud();};
+
+    byId('pickAnkaraCard').onclick=function(){byId('wizMapTab').classList.remove('active');byId('wizModeTab').classList.add('active');renderModes();byId('modeInfoBox').textContent=getModeObj(selectedMode).name+' — '+getModeObj(selectedMode).desc;};
     byId('backToMapBtn').onclick=function(){byId('wizModeTab').classList.remove('active');byId('wizMapTab').classList.add('active');};
-    byId('goPlayersTabBtn').onclick=function(){sfxClick();byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.add('active');renderSetup();};
+    byId('goPlayersTabBtn').onclick=function(){byId('wizModeTab').classList.remove('active');byId('wizPlayersTab').classList.add('active');renderSetup();};
     byId('backToModeBtn').onclick=function(){cancelStartCountdown();byId('wizPlayersTab').classList.remove('active');byId('wizModeTab').classList.add('active');};
-    var cps=document.querySelectorAll('.count-pill');for(var i=0;i<cps.length;i++)(function(p){p.onclick=function(){cancelStartCountdown();var all=document.querySelectorAll('.count-pill');for(var j=0;j<all.length;j++)all[j].classList.remove('active');p.classList.add('active');playerCount=+p.getAttribute('data-pcount');renderSetup();};})(cps[i]);
-    byId('startBtn').onclick=function(){sfxClick();triggerStartWithCountdown();};
-    byId('allianceBtn').onclick=function(){allyIdx=allyIdx===null?1:null;byId('banterBox').textContent=allyIdx!==null?'İttifak aktif!':'İttifak bozuldu.';renderMap();};
-    byId('endCampBtn').onclick=function(){sfxClick();finishCampaignAndSave();};
-    byId('openCrateBtn').onclick=function(){sfxClick();openCrate10x();};
-    byId('openCastle1Btn').onclick=function(){sfxClick();openCastleCrate(1);};
-    byId('openCastle10Btn').onclick=function(){sfxClick();openCastleCrate(10);};
-    byId('crateCloseBtn').onclick=function(){byId('crateOv').classList.remove('active');};
-    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');};
-    byId('lbRefreshBtn').onclick=function(){sfxClick();syncGlobal(function(db){renderLBTable(db);});};
-    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var s=byId('feedbackSender').value.trim()||currentUser.ruler,t=byId('feedbackText').value.trim();if(!t)return;sendFeedbackToModDove(s,t);byId('feedbackText').value='';byId('feedbackStatus').textContent='✓ Divan güverciniyle FURKHAN’a iletildi!';};
+    var cps=document.querySelectorAll('.count-pill');for(var c=0;c<cps.length;c++)(function(el){el.onclick=function(){for(var k=0;k<cps.length;k++)cps[k].classList.remove('active');el.classList.add('active');playerCount=+el.getAttribute('data-pcount');renderSetup();};})(cps[c]);
+    byId('startBtn').onclick=triggerStartWithCountdown;
+
+    byId('allianceBtn').onclick=function(){var next=-1;for(var i=1;i<players.length;i++)if(players[i].alive){next=i;break;}if(next===-1)return;allyIdx=(allyIdx===next?null:next);byId('banterBox').textContent=allyIdx!==null?(players[next].empire+' ile 🤝 ittifak kuruldu!'):'İttifak bozuldu.';renderMap();};
+    byId('endCampBtn').onclick=finishCampaignAndSave;
+    byId('openFullChatBtn').onclick=function(){showView('chatView');};
+    byId('chatRefreshBtn').onclick=function(){syncChatFromCloud();renderChat();};
+    byId('chatClearAllBtn').onclick=clearAllDailyChat;
     byId('chatForm').onsubmit=function(e){e.preventDefault();var inp=byId('chatInput');if(sendChatMessage(inp.value))inp.value='';};
     byId('fullChatForm').onsubmit=function(e){e.preventDefault();var inp=byId('fullChatInput');if(sendChatMessage(inp.value))inp.value='';};
-    byId('linkCancelBtn').onclick=function(){byId('linkOv').classList.remove('active');};
-    byId('linkConfirmBtn').onclick=function(){
-      var n=byId('linkNameInp').value.trim(),p=byId('linkPassInp').value.trim(),rem=byId('linkRememberChk').checked,err=byId('linkErrTxt');
-      if(!n||!p){err.textContent='Padişah adı ve şifre zorunludur.';return;}
-      var k=normKey(n),ph=hashPass(p),vault=readVault(),db=readDB();
-      if(k===MOD_KEY){
-        if(p!==MOD_PASS){err.textContent='FURKHAN moderatör şifresi hatalı.';return;}
-        var savedMod=vault[k]||db[k]||{};
-        currentUser=Object.assign(freshNewPadisah(),savedMod,{key:MOD_KEY,ruler:'FURKHAN',isMod:true,passHash:ph,gold:MOD_GOLD,level:MAX_LEVEL});
-        slotConfig[0].ruler=currentUser.ruler;slotConfig[0].empire=currentUser.empire;slotConfig[0].flag=currentUser.flag||'TR';slotConfig[0].linkedKey=currentUser.key;slotConfig[0].linkedUser=currentUser;
-        applySeasonSoftResetIfNeeded(currentUser);
-        saveAccount(currentUser);
-        writeSession(rem?{key:k,passHash:ph,remember:true}:{key:k,passHash:ph,remember:false});
-        byId('linkOv').classList.remove('active');
-        byId('topBar').classList.add('show');byId('tickerBar').classList.add('show');
-        showView('hubView');
-        syncModDoveFromCloud();
-        syncGlobal(function(cloudDb){renderLBTable(cloudDb);});
-        return;
-      }
-      var existing=vault[k]||db[k];
-      if(existing&&existing.passHash&&existing.passHash!==ph){err.textContent='Bu hesabın şifresi hatalı.';return;}
-      if(existing&&!existing.passHash&&typeof fetch==='function'){
-        var base=getCloudUrl();
-        fetch(base+GLOBAL_LB_PATH+'/'+encodeURIComponent(k)+'.json?t='+Date.now(),{mode:'cors',cache:'no-store'}).then(function(r){return r.json();}).then(function(cloudRec){
-          if(cloudRec&&cloudRec.passHash&&cloudRec.passHash!==ph){err.textContent='Bu hesabın şifresi hatalı.';return;}
-          completeAccountLogin(k,n,ph,rem,cloudRec||existing);
-        }).catch(function(){
-          completeAccountLogin(k,n,ph,rem,existing);
-        });
-        return;
-      }
-      completeAccountLogin(k,n,ph,rem,existing);
-    };
-    byId('empireSaveBtn').onclick=function(){
-      var val=byId('empireNameInp').value.trim(),err=byId('empireErrTxt');
-      if(!val||val.length<2||normKey(val)==='yeni devlet'){err.textContent='Lütfen geçerli ve özel bir devlet ismi gir.';return;}
-      currentUser.empire=val.slice(0,36);
-      slotConfig[0].empire=currentUser.empire;
-      byId('empireOv').classList.remove('active');
-      saveAccount(currentUser);
-      updateHub();
-      showPromotionToast('DEVLET KAYDEDİLDİ',currentUser.empire);
-      syncGlobal(function(db){renderLBTable(db);});
-    };
+
+    byId('claimAllSeasonBtn').onclick=claimAllSeasonRewards;
+    byId('openCrateBtn').onclick=openCrate10x;
+    byId('openCastle1Btn').onclick=function(){openCastleCrate(1);};
+    byId('openCastle10Btn').onclick=function(){openCastleCrate(10);};
+    byId('toggleCastleBtn').onclick=function(){currentUser.castleActive=!currentUser.castleActive;saveAccount(currentUser);updateSnow();openPalace();};
+    byId('closeFullMailBtn').onclick=function(){byId('fullMailOv').classList.remove('active');};
+    byId('crateCloseBtn').onclick=function(){byId('crateOv').classList.remove('active');};
+    byId('lbRefreshBtn').onclick=function(){syncGlobal(function(db){renderLBTable(db);});};
+    byId('rematchBtn').onclick=startCampaign;
     byId('winReportBtn').onclick=function(){byId('winOv').classList.remove('active');openReportModal('Zafer',true);};
+    byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView');};
     byId('reportRematchBtn').onclick=function(){byId('reportOv').classList.remove('active');startCampaign();};
     byId('reportHubBtn').onclick=function(){byId('reportOv').classList.remove('active');showView('hubView');};
-    byId('rematchBtn').onclick=function(){byId('winOv').classList.remove('active');startCampaign();};
-    byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView');};
-    byId('mZoomIn').onclick=function(){mScale*=1.25;applyMapCam();};
-    byId('mZoomOut').onclick=function(){mScale/=1.25;applyMapCam();};
-    byId('mReset').onclick=function(){mScale=1;mX=0;mY=0;applyMapCam();};
-    byId('cZoomIn').onclick=function(){cScale=Math.min(2.6,cScale*1.25);applyCityCam();};
-    byId('cZoomOut').onclick=function(){cScale=Math.max(0.85,cScale/1.25);applyCityCam();};
-    byId('cReset').onclick=function(){cScale=1;cX=0;cY=0;applyCityCam();};
-    var ms=byId('mapStage');
-    ms.addEventListener('pointerdown',function(e){if(e.pointerType==='touch')return;mDrag=true;mMoved=false;mSX=e.clientX-mX;mSY=e.clientY-mY;ms.classList.add('dragging');});
+
+    byId('feedbackForm').onsubmit=function(e){e.preventDefault();var s=byId('feedbackSender').value.trim()||currentUser.ruler,t=byId('feedbackText').value.trim();if(!t)return;sendFeedbackToModDove(s,t);byId('feedbackText').value='';byId('feedbackStatus').textContent='Önerin divan güverciniyle iletildi!';};
+
+    var st=byId('mapStage');
+    st.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;mDrag=true;mMoved=false;mSX=e.clientX-mX;mSY=e.clientY-mY;st.classList.add('dragging');});
     window.addEventListener('pointermove',function(e){if(!mDrag)return;var nx=e.clientX-mSX,ny=e.clientY-mSY;if(Math.hypot(nx-mX,ny-mY)>6)mMoved=true;mX=nx;mY=ny;applyMapCam();});
-    window.addEventListener('pointerup',function(){mDrag=false;ms.classList.remove('dragging');setTimeout(function(){mMoved=false;},60);});
-    ms.addEventListener('touchstart',function(e){if(e.touches.length===2){mPinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}else if(e.touches.length===1){mDrag=true;mMoved=false;mSX=e.touches[0].clientX-mX;mSY=e.touches[0].clientY-mY;ms.classList.add('dragging');}},{passive:true});
-    ms.addEventListener('touchmove',function(e){if(e.touches.length===2){var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(mPinchDist>0){mScale*=d/mPinchDist;applyMapCam();}mPinchDist=d;}else if(e.touches.length===1&&mDrag){var nx=e.touches[0].clientX-mSX,ny=e.touches[0].clientY-mSY;if(Math.hypot(nx-mX,ny-mY)>6)mMoved=true;mX=nx;mY=ny;applyMapCam();}},{passive:true});
-    ms.addEventListener('touchend',function(){mPinchDist=0;mDrag=false;ms.classList.remove('dragging');setTimeout(function(){mMoved=false;},60);});
+    window.addEventListener('pointerup',function(){if(!mDrag)return;mDrag=false;st.classList.remove('dragging');setTimeout(function(){mMoved=false;},40);});
+    st.addEventListener('touchstart',function(e){if(e.touches.length===2)mPinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
+    st.addEventListener('touchmove',function(e){if(e.touches.length===2){var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(mPinchDist>0){mScale=Math.max(0.85,Math.min(2.8,mScale*(d/mPinchDist)));applyMapCam();}mPinchDist=d;}},{passive:true});
+    st.addEventListener('wheel',function(e){e.preventDefault();mScale+=(e.deltaY<0?0.18:-0.18);applyMapCam();},{passive:false});
+    byId('mZoomIn').onclick=function(){mScale+=0.25;applyMapCam();};
+    byId('mZoomOut').onclick=function(){mScale-=0.25;applyMapCam();};
+    byId('mReset').onclick=function(){mScale=1;mX=0;mY=0;applyMapCam();};
+
     var cs=byId('cityStage');
-    cs.addEventListener('pointerdown',function(e){cPan=true;cSX=e.clientX-cX;cSY=e.clientY-cY;});
+    cs.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;cPan=true;cSX=e.clientX-cX;cSY=e.clientY-cY;});
     window.addEventListener('pointermove',function(e){if(!cPan)return;cX=e.clientX-cSX;cY=e.clientY-cSY;applyCityCam();});
     window.addEventListener('pointerup',function(){cPan=false;});
-    if(bc)bc.onmessage=function(ev){
-      var d=ev.data||{};
-      if(d.type==='chat'&&d.msg){var next=loadLocalChat();if(!next.some(function(x){return x.id===d.msg.id;})){next.push(d.msg);saveLocalChat(next);renderChat();}}
-      if(d.type==='chat_clear'){saveLocalChat([]);seenChatIds={};renderChat();}
-      if(d.type==='feed'&&d.item){memFeed.unshift(d.item);memFeed=memFeed.slice(0,25);applyTicker(memFeed);}
-      if(d.type==='lb'&&d.rec){var db=readDB();db[normKey(d.rec.key||d.rec.ruler)]=d.rec;writeDB(db);if(byId('lbView').classList.contains('active'))renderLBTable(db);}
-      if(d.type==='mod_dove'&&d.mail&&isModAccount(currentUser)){pushDoveMail(d.mail,currentUser);if(byId('doveView').classList.contains('active'))renderDoveList();}
-    };
+    byId('cZoomIn').onclick=function(){cScale=Math.min(2.4,cScale+.2);applyCityCam();};
+    byId('cZoomOut').onclick=function(){cScale=Math.max(.75,cScale-.2);applyCityCam();};
+    byId('cReset').onclick=function(){cScale=1;cX=0;cY=0;applyCityCam();};
+
+    if(bc)bc.onmessage=function(ev){var d=ev.data;if(!d)return;if(d.type==='chat'&&d.msg){var a=loadLocalChat(),ex=false;for(var i=0;i<a.length;i++)if(a[i].id===d.msg.id){ex=true;break;}if(!ex){a.push(d.msg);saveLocalChat(a);renderChat();if(normKey(d.msg.s)!==normKey(currentUser.ruler)){sfxDoveChime();showPromotionToast('GÜVERCİN HABERİ: '+d.msg.s,d.msg.t);}}}else if(d.type==='chat_clear'){saveLocalChat([]);seenChatIds={};renderChat();}else if(d.type==='lb'&&d.rec){var db=readDB();var rk=isModNameOrKey(d.rec.key||d.rec.ruler)?MOD_KEY:normKey(d.rec.key||d.rec.ruler);if(rk!==MOD_KEY&&d.rec.isMod)return;db[rk]=Object.assign({},d.rec,{key:rk,ruler:rk===MOD_KEY?MOD_DISPLAY_NAME:d.rec.ruler,isMod:rk===MOD_KEY});writeDB(db);if(byId('lbView').classList.contains('active'))renderLBTable(db);}else if(d.type==='lb_delete'&&d.key){var db2=readDB();delete db2[normKey(d.key)];writeDB(db2);if(byId('lbView').classList.contains('active'))renderLBTable(db2);}else if(d.type==='feed'&&d.item){memFeed.unshift(d.item);applyTicker(memFeed);}else if(d.type==='mod_dove'&&d.mail&&isModAccount(currentUser)){pushDoveMail(d.mail,currentUser);if(byId('doveView').classList.contains('active'))renderDoveList();}};
+
+    setInterval(function(){
+      updateSeasonAndCrateTimers();
+      syncChatFromCloud();
+      if(isModAccount(currentUser))syncModDoveFromCloud();
+      if(byId('lbView').classList.contains('active'))syncGlobal(function(db){renderLBTable(db);});
+    },7000);
   }
 
-  buildSplashParticles();buildSnow();bindEvents();
-  memChat=loadLocalChat();renderChat();applyTicker(memFeed);startTickerLoop();
-  restoreRememberedSession();
-  updateHub();
-  setInterval(function(){
-    updateSeasonAndCrateTimers();
-    if(byId('chatView').classList.contains('active')||byId('gameView').classList.contains('active'))syncChatFromCloud();
+  buildSplashParticles();
+  buildSnow();
+  memChat=loadLocalChat();
+  var cleanedInitDb=purgeDuplicateAccounts(readDB(),readVault());
+  writeDB(cleanedInitDb);
+  applySeasonSoftResetIfNeeded(currentUser);
+  updateSeasonAndCrateTimers();
+  applyTicker(memFeed);
+  startTickerLoop();
+  bind();
+  if(restoreRememberedSession()){
+    applySeasonSoftResetIfNeeded(currentUser);
+    syncAchievements(currentUser);
+    saveAccount(currentUser,{pushCloud:false});
+    updateHub();
     if(isModAccount(currentUser))syncModDoveFromCloud();
-  },5000);
-  setInterval(function(){
-    if(byId('lbView').classList.contains('active'))syncGlobal(function(db){renderLBTable(db);});
-  },15000);
-  syncGlobal(function(db){renderLBTable(db);});
+  }
+  syncGlobal(function(db){
+    var myKey=normKey(currentUser.key||currentUser.ruler);
+    if(myKey&&db[myKey]&&db[myKey].passHash&&currentUser.passHash===db[myKey].passHash){
+      currentUser=Object.assign(freshNewPadisah(),currentUser,db[myKey],{key:myKey,isMod:isModAccount(currentUser),ruler:isModAccount(currentUser)?MOD_DISPLAY_NAME:(db[myKey].ruler||currentUser.ruler)});
+      syncAchievements(currentUser);
+      updateHub();
+    }
+    if(byId('lbView').classList.contains('active'))renderLBTable(db);
+  });
 })();
 </script>
 </body>
