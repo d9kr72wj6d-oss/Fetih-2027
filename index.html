@@ -145,7 +145,6 @@ header.show{display:flex}
 .view.active{display:flex;animation:viewIn .22s ease}
 @keyframes viewIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-/* Madde 6: Giriş ekranı - toz bulutu + dengeli kıvılcım + savaş atmosferi */
 #splashView.active{position:relative;overflow:hidden;align-items:center;justify-content:center;min-height:100dvh;background:radial-gradient(ellipse 80% 58% at 50% 42%,rgba(180,83,9,.22),transparent 64%),radial-gradient(circle at 18% 98%,rgba(153,27,27,.72),transparent 54%),radial-gradient(circle at 82% 98%,rgba(124,45,18,.68),transparent 54%),linear-gradient(180deg,#23070a 0%,#100607 52%,#040405 100%)}
 .splash-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .dust-cloud{position:absolute;inset:-18%;background:radial-gradient(ellipse 46% 24% at 22% 76%,rgba(214,178,130,.22),transparent 70%),radial-gradient(ellipse 52% 28% at 78% 68%,rgba(168,124,82,.2),transparent 72%),radial-gradient(ellipse 65% 32% at 50% 92%,rgba(120,53,15,.36),transparent 76%);filter:blur(26px);animation:dustDrift 14s ease-in-out infinite alternate}
@@ -188,7 +187,6 @@ header.show{display:flex}
 .hub-btn-title{font-family:var(--calligraphy);font-size:19px;font-weight:900;letter-spacing:1.1px}
 .hub-btn-sub{font-size:12px;opacity:.92;margin-top:2px}
 
-/* Madde 7: Yıldız Sarayı kuşbakışı kasaba & gezinen insanlar */
 .palace-stage{position:relative;border-radius:22px;overflow:hidden;border:2px solid #fef08a;min-height:370px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;transition:background .35s ease}
 .palace-stage.paint-royal{background:radial-gradient(circle at 50% 50%,rgba(254,240,138,.18),rgba(13,44,32,.95) 75%)}
 .palace-stage.paint-crimson{background:radial-gradient(circle at 50% 50%,rgba(254,240,138,.18),rgba(42,14,16,.95) 75%)}
@@ -359,7 +357,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <button class="btn ghost sm" id="drawerLbBtn" type="button">En İyi Padişahlar</button>
 </aside>
 
-<!-- Madde 6: Savaş atmosferli giriş ekranı (toz bulutu + dengeli kıvılcım) -->
 <section id="splashView" class="view active">
   <div class="splash-fx" id="splashFx">
     <div class="dust-cloud"></div>
@@ -431,7 +428,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
   </div>
 </section>
 
-<!-- Madde 7: Kuşbakışı Yıldız Sarayı Kasabası -->
 <section id="palaceView" class="view">
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -586,7 +582,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
         <strong style="color:#7dd3fc;font-size:18px;">🏠 Oda Kur</strong>
         <label class="muted">Harita Seç
           <select id="onlineMapSel">
-            <option value="ankara">Ankara Haritası (Kara • Beşgen)</option>
+            <option value="ankara">Ankara Haritası (Kara • Kare)</option>
             <option value="istanbul">İstanbul Haritası (Mavi • Beşgen)</option>
           </select>
         </label>
@@ -699,9 +695,9 @@ svg#riskSvg{width:100%;height:100%;display:block}
       </div>
       <div class="map-cards">
         <div class="map-card ankara-ornate" id="pickAnkaraCard">
-          <div class="ankara-crest"><span class="ankara-seal">✦ TOPRAK BEŞGEN</span><span class="badge">24 SEMT</span></div>
+          <div class="ankara-crest"><span class="ankara-seal">✦ TOPRAK KARE</span><span class="badge">24 SEMT</span></div>
           <div class="ankara-title">Ankara Haritası</div>
-          <p class="muted" style="color:#fef3c7;">Simsiyah zemin üzerinde toprak beşgen semtler.</p>
+          <p class="muted" style="color:#fef3c7;">Simsiyah zemin üzerinde kare toprak semtler.</p>
         </div>
         <div class="map-card istanbul-ornate" id="pickIstanbulCard">
           <div class="ankara-crest"><span class="ankara-seal" style="background:linear-gradient(90deg,#0369a1,#0284c7);">⚓ MAVİ BEŞGEN</span><span class="badge">24 SEMT</span></div>
@@ -762,7 +758,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
         <button class="btn sm" id="endCampBtn" type="button">Bitir &amp; Kaydet</button>
       </div>
       <div id="scores" class="scores"></div>
-      <div id="banterBox" class="log-box">Önce bir başkent kur. Sonra sahipsiz beşgen semtleri fethet.</div>
+      <div id="banterBox" class="log-box">Önce bir başkent kur. Sonra sahipsiz semtleri fethet.</div>
       <div class="chat-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong style="font-size:12px;color:var(--gold2);">Divan Sohbeti (Hızlı)</strong>
@@ -892,7 +888,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   var REGIONS=ANKARA_REGIONS,selectedMap='ankara',selectedEntryType='solo';
   var CONTRAST_COLORS=['#ef4444','#2563eb','#eab308','#a855f7','#ec4899','#06b6d4','#f97316','#10b981'];
   var QUICK_MESSAGES=['Surları yıkıyoruz!','İttifak kuralım mı?','Hazır ol, sıra sende!','Zafere az kaldı!','Divan selam olsun!'];
-  var PATCH_NOTES=['Vatan size minnettar • Yıldız Sarayı kuşbakışı kasaba açıldı!','Ankara toprak beşgen & İstanbul mavi beşgen haritalar aktif!','DÂHİ rütbesi 7 yıldızda sabitlendi!','Profilde Ünvanlarım tuşu eklendi.'];
+  var PATCH_NOTES=['Vatan size minnettar • Ankara toprak kareleri düzeltildi!','Harita yakınlaşması boş alana kaymayacak şekilde sabitlendi!','100 kademenin tamamına kendine has ünvanlar eklendi!'];
 
   var RANKS=[
     {idx:0,reqSp:0,tier:'green',name:'Nefer',penalizeWrong:false,quote:'“İlk sancak yere düşmez.”'},
@@ -918,9 +914,8 @@ svg#riskSvg{width:100%;height:100%;display:block}
     {id:'divan_siege',name:'Surları Yık',sec:5,desc:'Kalın surlu merkezler.'}
   ];
 
-  // Madde 3: Tüm ünvanlar aktif
   var ALL_TITLES=[
-    {id:'ach_scholar',name:'Çalışkan Talebe',cls:'title-ribbon tr-common',icon:'book',reqText:'Başlangıç / 15 fetih',check:function(u){return true;}},
+    {id:'ach_scholar',name:'Çalışkan Talebe',cls:'title-ribbon tr-common',icon:'book',reqText:'Başlangıç / 15 fetih',check:function(){return true;}},
     {id:'ach_mul_artist',name:'Çarpma Sanatçısı',cls:'title-ribbon tr-rare',icon:'calc',reqText:'100 hızlı çarpma',check:function(u){return (u.fastMul||0)>=100;}},
     {id:'ach_mul_fatih',name:'Çarpma Fatih’i',cls:'title-ribbon tr-epic',icon:'crown',reqText:'300 hızlı çarpma',check:function(u){return (u.fastMul||0)>=300;}},
     {id:'ach_vip_lord',name:'Divan VIP Hünkârı',cls:'title-ribbon tr-vip',icon:'flame',reqText:'100 fetih',check:function(u){return (u.conquests||0)>=100;}},
@@ -936,10 +931,24 @@ svg#riskSvg{width:100%;height:100%;display:block}
     {id:'q_crate',title:'Divan Hazinesi',desc:'Sandıklar ekranını ziyaret et',target:1,sp:50,stat:'treasuryVisits'}
   ];
 
+  // Her kademeye kendine has ünvan (kademe sancagi kaldirildi)
+  var UNIQUE_TIER_TITLES=[
+    'Talebe-i İlm','Mektepli','Kalem Şagirdi','Divan Kâtibi','Otağ Çırağı','Sancak Eri','Akıncı Neferi','Menzil Gözcüsü','Sipahi Adayı','Tımarlı Er',
+    'Yaya Başı','Segban','Solak','Peyk','Çavuş','Başçavuş','Bölükbaşı','Turnacı','Samsuncubaşı','Zağarcıbaşı',
+    'Alaybeyi','Miralay','Sancakbeyi','Liva Paşası','Mutasarrıf','Muhafız','Serhad Ağası','Kaptan-ı Derya','Topçu Başı','Humbaracıbaşı',
+    'Mimarbaşı','Hekimbaşı','Defterdar','Nişancı','Reisülküttab','Kazasker','Şeyhülislam','Beylerbeyi','Rumeli Beylerbeyi','Anadolu Beylerbeyi',
+    'Mısır Valisi','Budin Fatihi','Vidin Muhafızı','Tuna Serdarı','Kafkas Nazırı','Hicaz Emiri','Bağdat Fatihi','Tebriz Fatihi','Balkan Kartalı','Boğaz Muhafızı',
+    'Kubbealtı Veziri','İkinci Vezir','Üçüncü Vezir','Dördüncü Vezir','Vezir-i Azam','Müverrih','Hattat-ı Sultanî','Müneccimbaşı','Divan Hatibi','Ferman Sahibi',
+    'Altın Mührün Sahibi','Cihan Seyyahı','Kızıl Elma Yolcusu','Akdeniz Hakimi','Karadeniz Fatihi','İpek Yolu Muhafızı','Hazine-i Amire','Darphane Emini','Sikke-i Hümayun','Zülfikar Eri',
+    'Gazi-i Ekber','Devlet-i Aliyye','Sahib-i Kıran','Hünkâr Yaveri','Saray-ı Hümayun','Tuğra-i Şerif','Ferman-ı Âli','Şah-ı Merdan','Cihan Pehlivanı','Demir Yumruk',
+    'Yıldırım Akıncısı','Kılıç Arslanı','Sır-ı Divan','Nur-ı Zafer','Tac-ı Devlet','Ebedî Muhafız','Hakan-ı Azam','Sultan-ı Âlem','Zıllullah','Mülk-ü İslam',
+    'Büyük Hakan','Cihan Hünkârı','Kudret-i Sultan','Fetih Muştusu','Efsane-i Devran','Altın Çağ Lideri','Kutb-u Cihan','Süleyman-ı Devran','Hakanü’l-Bahreyn','Fatih Sultan Mehmet'
+  ];
+
   var SEASON_REWARDS=[];
   for(var t=1;t<=100;t++){
     var cls='title-ribbon '+(t===100?'tr-fatih':t>=85?'tr-vip':t>=65?'tr-elite':t>=45?'tr-epic':t>=25?'tr-purple':t>=12?'tr-rare':'tr-common');
-    SEASON_REWARDS.push({tier:t,needSp:t*50,id:'sr_'+t,name:t===100?'Fatih Sultan Mehmet':('Kademe '+t+' Sancağı'),cls:cls});
+    SEASON_REWARDS.push({tier:t,needSp:t*50,id:'sr_'+t,name:UNIQUE_TIER_TITLES[t-1]||('Divan Ünvanı '+t),cls:cls});
   }
 
   var AI_PRESETS=[{ruler:'Akıncı AI',empire:'Kızıl Otağ',flag:'AZ'},{ruler:'Divan AI',empire:'Demir Kasır',flag:'DE'},{ruler:'Sancak AI',empire:'Gök Kubbe',flag:'JP'}];
@@ -988,7 +997,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function readSession(){try{return JSON.parse(window.localStorage.getItem(SESSION_KEY)||'null');}catch(e){return null;}}
   function writeSession(s){try{if(s)window.localStorage.setItem(SESSION_KEY,JSON.stringify(s));else window.localStorage.removeItem(SESSION_KEY);}catch(e){}}
 
-  // Madde 4 & 5: DÂHİ en fazla 7 yıldız, PS/rütbe korumalı
   function getRankInfoBySp(spVal,explicitLevel,u){
     var rawSp=Math.max(0,Number(spVal||0));
     var sp=isModAccount(u)?Math.max(rawSp,2000):rawSp;
@@ -1036,7 +1044,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(key!=='yeni_padisah'){
       var v=readVault(),prevV=v[key];
       var merged=Object.assign({},u);
-      // Madde 5: Mevcut kaydın rütbesi/SP'si korunur, şişirilmez
       if(prevV&&!isModAccount(merged)){
         merged.sp=Math.max(0,Number(merged.sp||0));
         if(prevV.sp!==undefined&&Math.abs(merged.sp-prevV.sp)>2500)merged.sp=prevV.sp;
@@ -1058,7 +1065,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(currentUser.lastDailyGreetDay===t)return;
     currentUser.lastDailyGreetDay=t;
     saveAccount(currentUser);
-    var msg='Hünkârım hoşgeldiniz. Divan Kuşu malumat arz eder: Yıldız Sarayı kuşbakışı kasaba açıldı, DÂHİ 7 yıldızda sabitlendi.';
+    var msg='Hünkârım hoşgeldiniz. Divan Kuşu malumat arz eder: Ankara toprak kareleri ve kamera sınırları güncellendi.';
     pushMail('🕊 Divan Kuşu • Günlük Malumat',msg,0,currentUser);
     showPromotionToast('Hünkârım hoşgeldiniz.',msg);
   }
@@ -1125,7 +1132,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
   }
   function goBack(){if(navHistory.length>1){navHistory.pop();showView(navHistory[navHistory.length-1]||'hubView',false);}else showView('hubView',false);}
 
-  // Madde 7: Kuşbakışı Yıldız Sarayı kasaba çizimi + gezinen halk
   function renderPalace(){
     var p=currentUser.palace=currentUser.palace||{paint:'royal',houses:2,flowers:2,pools:0,renovation:1,animals:['🐎','🕊️']};
     var pop=getPop(currentUser);
@@ -1174,7 +1180,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
     updateHub();
   }
 
-  // Madde 3: Profil + Ünvanlarım ayrı tuşu
   function renderInv(){
     syncAchievements(currentUser);
     var info=getRankInfoBySp(currentUser.sp||0,currentUser.level,currentUser);
@@ -1209,7 +1214,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     byId('rankGrid').innerHTML='<div class="rank-spine-track"><div class="rank-spine-fill" style="height:'+pctSpine+'%;"></div></div><div class="rank-spine-list">'+rows+'</div>'+dehaCard;
 
     var owned=currentUser.titlesOwned||[];
-    var seasonOwned=(currentUser.claimed||[]).map(function(t){return {id:'sr_'+t,name:'Kademe '+t+' Sancağı',cls:SEASON_REWARDS[t-1]?SEASON_REWARDS[t-1].cls:'title-ribbon tr-common',reqText:'Sezon Ödülü',unlocked:true};});
+    var seasonOwned=(currentUser.claimed||[]).map(function(t){var sr=SEASON_REWARDS[t-1];return {id:'sr_'+t,name:sr?sr.name:('Divan Ünvanı '+t),cls:sr?sr.cls:'title-ribbon tr-common',reqText:'Kademe '+t+' Ödülü',unlocked:true};});
     var achList=ALL_TITLES.map(function(at){return {id:at.id,name:at.name,cls:at.cls,icon:at.icon,reqText:at.reqText,unlocked:owned.indexOf(at.id)!==-1};});
     var combined=achList.concat(seasonOwned);
 
@@ -1222,7 +1227,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
     for(var i=0;i<tbs.length;i++)(function(b){b.onclick=function(){currentUser.activeTitle=b.getAttribute('data-tid');saveAccount(currentUser);renderInv();updateHub();};})(tbs[i]);
   }
 
-  // Ahbab işlemleri
   function renderFriendsView(){
     var tabs=byId('ahbabMainTabs').querySelectorAll('.sub-tab-btn');
     for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle('active',tabs[i].getAttribute('data-atab')===activeAhbabTab);
@@ -1302,7 +1306,14 @@ svg#riskSvg{width:100%;height:100%;display:block}
     if(players[0]&&players[0].isAI)scheduleAITurn();
   }
 
-  function buildMap(){var list=[];for(var i=0;i<24;i++){var col=i%6,row=Math.floor(i/6);list.push({id:i,name:REGIONS[i],x:150+col*205+(row%2?35:0),y:150+row*195,owner:null,troops:1,garrison:0,capitalOwner:null});}return list;}
+  function buildMap(){
+    var list=[];
+    for(var i=0;i<24;i++){
+      var col=i%6,row=Math.floor(i/6);
+      list.push({id:i,name:REGIONS[i],x:170+col*215,y:150+row*195,owner:null,troops:1,garrison:0,capitalOwner:null});
+    }
+    return list;
+  }
   function areNeighbors(a,b){var ac=a%6,ar=Math.floor(a/6),bc=b%6,br=Math.floor(b/6);return Math.abs(ar-br)<=1&&Math.abs(ac-bc)<=1&&(ar!==br||ac!==bc);}
   function hexPoints(cx,cy,r){var pts=[];for(var i=0;i<6;i++){var a=(Math.PI/3)*i-Math.PI/6;pts.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return pts.join(' ');}
   function getAttackableIndices(pIdx){
@@ -1316,14 +1327,15 @@ svg#riskSvg{width:100%;height:100%;display:block}
     return neutral.length?neutral:enemy;
   }
 
-  // Madde 2: Simsiyah zemin • Ankara toprak beşgen • İstanbul mavi beşgen
   function renderMap(){
     var svg=byId('riskSvg'),isIst=(selectedMap==='istanbul');
     byId('mapStage').classList.toggle('istanbul-stage',isIst);
     var html='<defs><marker id="atkArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#fef08a"/></marker></defs>';
     html+='<rect x="0" y="0" width="1480" height="1040" fill="'+(isIst?'#041c32':'#040405')+'"/>';
-    if(isIst)html+='<path d="M715,0 C750,260 680,520 765,790 L865,740 C790,500 855,250 815,0 Z" fill="rgba(14,165,233,.28)" stroke="rgba(125,211,252,.55)" stroke-width="2.5"/>';
-    for(var i=0;i<districts.length;i++)for(var j=i+1;j<districts.length;j++)if(areNeighbors(i,j))html+='<line x1="'+districts[i].x+'" y1="'+districts[i].y+'" x2="'+districts[j].x+'" y2="'+districts[j].y+'" stroke="'+(isIst?'rgba(125,211,252,.22)':'rgba(217,156,92,.22)')+'" stroke-width="2"/>';
+    if(isIst){
+      html+='<path d="M715,0 C750,260 680,520 765,790 L865,740 C790,500 855,250 815,0 Z" fill="rgba(14,165,233,.34)" stroke="rgba(125,211,252,.6)" stroke-width="2.5"/>';
+    }
+    for(var i=0;i<districts.length;i++)for(var j=i+1;j<districts.length;j++)if(areNeighbors(i,j))html+='<line x1="'+districts[i].x+'" y1="'+districts[i].y+'" x2="'+districts[j].x+'" y2="'+districts[j].y+'" stroke="'+(isIst?'rgba(125,211,252,.25)':'rgba(217,156,92,.28)')+'" stroke-width="2"/>';
     if(phase==='attack'&&players[turn]&&!players[turn].eliminated){
       var targets=getAttackableIndices(turn),myNodes=[];
       for(var m=0;m<districts.length;m++)if(districts[m].owner===turn)myNodes.push(districts[m]);
@@ -1337,11 +1349,16 @@ svg#riskSvg{width:100%;height:100%;display:block}
     }
     for(var k=0;k<districts.length;k++){
       var d=districts[k],ownerPl=(d.owner!==null&&players[d.owner])?players[d.owner]:null;
-      var fillCol=ownerPl?ownerPl.color:(isIst?'#0b3954':'#4a2c18');
-      var strokeCol=d.capitalOwner!==null?'#fef08a':(isIst?'#7dd3fc':'#d99b52');
+      var fillCol=ownerPl?ownerPl.color:(isIst?'#0b3954':'#6b4226');
+      var strokeCol=d.capitalOwner!==null?'#fef08a':(isIst?'#7dd3fc':'#e0a96d');
       html+='<g data-idx="'+k+'" style="cursor:pointer;">';
-      if(d.capitalOwner!==null)html+='<polygon points="'+hexPoints(d.x,d.y,67)+'" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="9 6" class="palace-aura"/>';
-      html+='<polygon points="'+hexPoints(d.x,d.y,54)+'" fill="'+fillCol+'" fill-opacity="'+(ownerPl?'0.84':'0.72')+'" stroke="'+strokeCol+'" stroke-width="3"/>';
+      if(isIst){
+        if(d.capitalOwner!==null)html+='<polygon points="'+hexPoints(d.x,d.y,67)+'" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="9 6" class="palace-aura"/>';
+        html+='<polygon points="'+hexPoints(d.x,d.y,54)+'" fill="'+fillCol+'" fill-opacity="'+(ownerPl?'0.84':'0.74')+'" stroke="'+strokeCol+'" stroke-width="3"/>';
+      }else{
+        if(d.capitalOwner!==null)html+='<rect x="'+(d.x-62)+'" y="'+(d.y-62)+'" width="124" height="124" rx="14" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="9 6" class="palace-aura"/>';
+        html+='<rect x="'+(d.x-50)+'" y="'+(d.y-50)+'" width="100" height="100" rx="10" fill="'+fillCol+'" fill-opacity="'+(ownerPl?'0.86':'0.82')+'" stroke="'+strokeCol+'" stroke-width="3"/>';
+      }
       if(ownerPl){
         if(isIst)html+='<g transform="translate('+(d.x-20)+','+(d.y-46)+')" class="ship-anim"><path d="M4,16 L36,16 L30,24 L10,24 Z" fill="#fef3c7" stroke="#0c4a6e" stroke-width="1.5"/><polygon points="20,2 20,16 30,16" fill="#fef08a"/></g>';
         else html+='<g transform="translate('+(d.x-17)+','+(d.y-46)+')" class="camp-anim"><polygon points="17,2 2,22 32,22" fill="'+(d.capitalOwner===d.owner?'#fef08a':'#f59e0b')+'" stroke="#451a03" stroke-width="2"/><circle cx="17" cy="18" r="3" fill="#ef4444"/></g>';
@@ -1357,18 +1374,27 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   function updateSidebar(){
     var pl=players[turn]||players[0];if(!pl)return;
-    byId('hud').textContent=(selectedMap==='istanbul'?'İstanbul • Mavi Beşgen':'Ankara • Toprak Beşgen')+' • Sıra: '+pl.ruler;
+    byId('hud').textContent=(selectedMap==='istanbul'?'İstanbul • Mavi Beşgen':'Ankara • Toprak Kare')+' • Sıra: '+pl.ruler;
     byId('activeCharBox').innerHTML='<div style="display:flex;justify-content:space-between;"><strong>'+esc(pl.empire)+'</strong><span class="badge">Havuz: '+(pl.pool||0)+'</span></div><div class="muted">Fetih: '+(pl.conquests||0)+' • Kombo: '+(pl.combo||0)+'</div>';
     byId('scores').innerHTML=players.map(function(p,i){var c=0;for(var k=0;k<districts.length;k++)if(districts[k].owner===i)c++;return '<div class="empire-row '+(i===turn?'active':'')+' '+(p.eliminated?'defeated':'')+'"><span><strong>'+esc(p.empire)+'</strong>'+(p.eliminated?'<span class="bozgun-tag">BOZGUN</span>':'')+'</span><span>'+c+' Semt</span></div>';}).join('');
   }
 
+  function clampMapPan(){
+    var stage=byId('mapStage'),sw=stage?stage.clientWidth:800,sh=stage?stage.clientHeight:560;
+    var mw=1480*mScale,mh=1040*mScale;
+    if(mw<=sw)mX=(sw-mw)/2;
+    else mX=Math.max(sw-mw,Math.min(0,mX));
+    if(mh<=sh)mY=(sh-mh)/2;
+    else mY=Math.max(sh-mh,Math.min(0,mY));
+  }
   function focusTurnCamera(){
     var stage=byId('mapStage'),sw=stage?stage.clientWidth:800,sh=stage?stage.clientHeight:560;
     var cap=null;for(var i=0;i<districts.length;i++)if(districts[i].owner===turn){cap=districts[i];break;}
-    mScale=cap?1.14:1;
+    mScale=cap?1.08:1;
     var tx=cap?cap.x:740,ty=cap?cap.y:520;
-    mX=Math.max(Math.min(0,sw-1480*mScale),Math.min(0,(sw*0.5)-tx*mScale));
-    mY=Math.max(Math.min(0,sh-1040*mScale),Math.min(0,(sh*0.5)-ty*mScale));
+    mX=(sw*0.5)-tx*mScale;
+    mY=(sh*0.5)-ty*mScale;
+    clampMapPan();
     applyMapTransform();
   }
   function applyMapTransform(){var vp=byId('mapVp');if(vp)vp.style.transform='translate('+mX+'px,'+mY+'px) scale('+mScale+')';}
@@ -1463,7 +1489,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function scheduleAITurn(){clearTimeout(aiTimer);aiTimer=setTimeout(function(){if(!byId('gameView').classList.contains('active'))return;var pl=players[turn];if(!pl||!pl.isAI||pl.eliminated)return;if(phase==='pick'){for(var i=0;i<districts.length;i++)if(districts[i].owner===null){onDistrictClick(i);return;}}var ts=getAttackableIndices(turn);if(ts.length){targetIdx=ts[0];siegeTotal=1;siegeLeft=1;ans=1;submitAnswer(1);}else advanceTurn();},900);}
   function finishCampaign(reason,isWin){clearInterval(qTimer);clearTimeout(aiTimer);byId('qOv').classList.remove('active');currentUser.campaigns=(currentUser.campaigns||0)+1;currentUser.levelSp=(currentUser.levelSp||0)+CAMPAIGN_FINISH_SP;currentUser.seasonSp=(currentUser.seasonSp||0)+CAMPAIGN_FINISH_SP;if(!isModAccount(currentUser))currentUser.gold=(currentUser.gold||0)+(isWin?3000:1000);saveAccount(currentUser);if(onlineActive)leaveOnlineRoom(true);byId('winTitle').textContent=isWin?'ZAFER!':'Sefer Bitti';byId('winDesc').textContent=reason;byId('winStandings').innerHTML=players.map(function(p){return '<div class="roll-item"><strong>'+esc(p.empire)+'</strong>'+(p.eliminated?' (BOZGUN)':'')+'</div>';}).join('');byId('winOv').classList.add('active');}
 
-  // Online oda & Kulis
   function getOnlineBase(){var b=getCloudUrl();return b?(b+ONLINE_ROOMS_PATH):'';}
   function openOnlineView(){onlineLeaving=false;byId('onlineModeSel').innerHTML=MODES.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>';}).join('');showView('onlineView');updateOnlineLobbyUI(onlineCurrentRoom);}
   function createOnlineRoom(){
@@ -1571,7 +1596,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
     }).join('');
   }
 
-  // Olaylar
   byId('enterGameBtn').onclick=function(){sfxClick();triggerDailyDivanKusu();showView('hubView');};
   byId('splashLoginBtn').onclick=function(){byId('linkOv').classList.add('active');};
   byId('linkCancelBtn').onclick=function(){byId('linkOv').classList.remove('active');};
@@ -1637,10 +1661,10 @@ svg#riskSvg{width:100%;height:100%;display:block}
 
   var stage=byId('mapStage');
   stage.addEventListener('pointerdown',function(e){if(e.target.closest('.map-ctrl')||e.target.closest('.hud-pill'))return;isDraggingMap=true;mMoved=false;stage.classList.add('dragging');dragStartX=e.clientX;dragStartY=e.clientY;dragOriginX=mX;dragOriginY=mY;});
-  window.addEventListener('pointermove',function(e){if(!isDraggingMap)return;var dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;if(Math.abs(dx)>5||Math.abs(dy)>5)mMoved=true;mX=dragOriginX+dx;mY=dragOriginY+dy;applyMapTransform();});
+  window.addEventListener('pointermove',function(e){if(!isDraggingMap)return;var dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;if(Math.abs(dx)>5||Math.abs(dy)>5)mMoved=true;mX=dragOriginX+dx;mY=dragOriginY+dy;clampMapPan();applyMapTransform();});
   window.addEventListener('pointerup',function(){if(!isDraggingMap)return;isDraggingMap=false;stage.classList.remove('dragging');setTimeout(function(){mMoved=false;},60);});
-  byId('mZoomIn').onclick=function(){mScale=Math.min(2.2,mScale+0.22);applyMapTransform();};
-  byId('mZoomOut').onclick=function(){mScale=Math.max(0.85,mScale-0.22);applyMapTransform();};
+  byId('mZoomIn').onclick=function(){mScale=Math.min(2.0,mScale+0.2);clampMapPan();applyMapTransform();};
+  byId('mZoomOut').onclick=function(){mScale=Math.max(0.95,mScale-0.2);clampMapPan();applyMapTransform();};
   byId('mReset').onclick=focusTurnCamera;
 
   byId('mobilizeModeBtn').onclick=function(){phase=(phase==='mobilize'?'attack':'mobilize');renderMap();};
@@ -1672,7 +1696,6 @@ svg#riskSvg{width:100%;height:100%;display:block}
   byId('winHubBtn').onclick=function(){byId('winOv').classList.remove('active');showView('hubView');};
   byId('rematchBtn').onclick=function(){byId('winOv').classList.remove('active');startCampaign();};
 
-  // Madde 6: Toz bulutu parçacıkları ve daha az kıvılcım
   var fx=byId('splashFx');
   for(var d=0;d<30;d++){
     var dot=document.createElement('span');dot.className='dust-dot';
