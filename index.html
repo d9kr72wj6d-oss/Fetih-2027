@@ -2039,7 +2039,7 @@ if(byId('hubStaminaBar'))byId('hubStaminaBar').style.width=stam+'%';;updateSeaso
     var neutralLeft=hasUnclaimedNeutral();
 
     // 1) Tüm topraklar alındıysa veya 2) Sona tek devlet / tek ittifak kaldıysa maçı bitir
-    if(teamKeys.length===1||(!neutralLeft&&teamKeys.length>0)){
+    if(teamKeys.length===1){
       var winTeamIndices=aliveTeams[teamKeys[0]]||[0];
       var winIdx=winTeamIndices[0];
       var winner=players[winIdx];
@@ -2314,9 +2314,49 @@ currentUser.stamina=Math.max(0,prevStam-15);
   }
 
   buildSnow();buildSplashParticles();populateOnlineModes();restoreRememberedSession();applySeasonSoftResetIfNeeded(currentUser);syncAchievements(currentUser);bindEvents();updateHub();startTickerLoop();
-  clearInterval(countdownTimer);
+  if(typeof countdownTimer!=='undefined')clearInterval(countdownTimer);
   countdownTimer=setInterval(function(){countdownValue++;updateSeasonAndCrateTimers();if(byId('lbView').classList.contains('active')&&countdownValue%15===0)syncGlobal(function(db){renderLBTable(db);});},1000);
   syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();syncModDoveFromCloud();
+})();
+(function(){
+  if(window.__FETIH_BRIDGE_V4)return;window.__FETIH_BRIDGE_V4=true;
+  function ds(){return(typeof districts!=='undefined'&&Array.isArray(districts))?districts:null;}
+  function hasFree(){var a=ds();return!a||a.some(function(d){return d&&(d.owner===null||d.owner===undefined||d.owner===-1);});}
+  function turnIdx(){return(typeof turn!=='undefined')?turn:0;}
+  function aliveOwnersCount(){
+    var a=ds();if(!a)return 99;
+    var o={};a.forEach(function(d){if(d&&d.owner!==null&&d.owner!==undefined&&d.owner!==-1)o[d.owner]=1;});
+    return Object.keys(o).length;
+  }
+  function closePrematureEndScreens(){
+    if(hasFree()||aliveOwnersCount()<=1)return;
+    if(typeof phase!=='undefined'&&phase==='pick')phase='war';
+    var els=document.querySelectorAll('.overlay,.modal,.fullscreen-mail,.result-overlay,[id*="win"],[id*="end"],[id*="result"]');
+    els.forEach(function(el){
+      var txt=(el.textContent||'');
+      if(txt.indexOf('Zaferi')!==-1||txt.indexOf('Sefer Sonu')!==-1||txt.indexOf('İttifak')!==-1){
+        if(el.id==='winOv'||el.classList.contains('active')||el.classList.contains('open')||el.classList.contains('show')||getComputedStyle(el).display!=='none'){
+          el.classList.remove('open','active','show');
+          el.style.display='none';
+        }
+      }
+    });
+  }
+  if(typeof MutationObserver!=='undefined'){
+    new MutationObserver(function(){closePrematureEndScreens();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+  }
+  document.addEventListener('click',function(e){
+    var g=e.target&&e.target.closest?e.target.closest('.dist-g'):null;if(!g)return;
+    var a=ds();if(!a)return;var d=a[Number(g.getAttribute('data-id'))];if(!d)return;
+    if(!hasFree()&&typeof phase!=='undefined'&&phase==='pick')phase='war';
+    if(window.FETIH_SIEGE&&window.FETIH_SIEGE.active){e.stopPropagation();e.preventDefault();alert('Kuşatma sürüyor! Kalan soru: '+(window.FETIH_SIEGE.active.needed-window.FETIH_SIEGE.active.asked));return;}
+    var p=turnIdx();
+    if(typeof phase!=='undefined'&&phase==='war'&&d.owner===p&&typeof fetihTryReinforce==='function'&&fetihTryReinforce(d,p)){
+      e.stopPropagation();e.preventDefault();
+      if(typeof renderMap==='function')renderMap();
+      alert('Asker eklendi! Toprak: '+d.troops+' | Yedek: '+fetihEnsureReserve(p));
+    }
+  },true);
 })();
 </script>
 </body>
