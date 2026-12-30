@@ -2039,7 +2039,7 @@ if(byId('hubStaminaBar'))byId('hubStaminaBar').style.width=stam+'%';;updateSeaso
     var neutralLeft=hasUnclaimedNeutral();
 
     // 1) Tüm topraklar alındıysa veya 2) Sona tek devlet / tek ittifak kaldıysa maçı bitir
-    if(teamKeys.length===1){
+    if(teamKeys.length===1 && (!onlineActive || (players && players.length>1 && !neutralLeft))){
       var winTeamIndices=aliveTeams[teamKeys[0]]||[0];
       var winIdx=winTeamIndices[0];
       var winner=players[winIdx];
@@ -2064,7 +2064,7 @@ if(byId('hubStaminaBar'))byId('hubStaminaBar').style.width=stam+'%';;updateSeaso
     if(phase==='mobilize'){if(d.owner!==turn){byId('banterBox').textContent='Garnizon yalnızca kendi toprağına kurulabilir.';return;}if((p.barracks||0)<=0){byId('banterBox').textContent='Garnizon hakkın kalmadı.';return;}d.barracksCount=(d.barracksCount||0)+1;d.troops+=2;p.barracks-=1;phase='attack';sfxMarchDeploy();byId('banterBox').textContent=d.name+' bölgesine garnizon kuruldu (+2 asker)!';if(onlineActive)pushOnlineState();renderMap();return;}
     if(hasUnclaimedNeutral()&&d.owner===null){var hasCap=false;for(var i=0;i<districts.length;i++)if(districts[i].capitalOf===turn){hasCap=true;break;}if(!hasCap){d.owner=turn;d.capitalOf=turn;d.troops=Math.max(4,p.pool);p.pool=1;phase='attack';sfxMarchDeploy();byId('banterBox').textContent=p.empire+' başkentini '+d.name+' şehrinde kurdu!';if(onlineActive)pushOnlineState();renderMap();advanceTurn();return;}targetIdx=id;siegeLeft=1;siegeTotal=1;openQuestion(d,true);return;}
     var atkSet=getAttackableSet(turn);if(!atkSet[id]){byId('banterBox').textContent='Komşu ve fethedilebilir bir toprağa saldırmalısın.';return;}
-    targetIdx=id;siegeLeft=(selectedMode==='divan_siege'&&d.owner!==null)?2:1;siegeTotal=siegeLeft;openQuestion(d,false);
+    targetIdx=id;siegeLeft=(d.owner!==null)?Math.max(1,Number(d.troops||1)):1;siegeTotal=siegeLeft;openQuestion(d,false);;siegeTotal=siegeLeft;openQuestion(d,false);
   }
 
   function openQuestion(d,isClaim){clearInterval(qTimer);var q=generateQuestionByMod(selectedMode);ans=q.answer;qLeft=getModeObj(selectedMode).sec;qStartTs=Date.now();byId('qInfo').textContent=d.name+(siegeTotal>1?(' • Sur '+siegeLeft+'/'+siegeTotal):'');byId('qModTag').textContent=q.tag;byId('qText').textContent=q.text;byId('qTime').textContent=qLeft+' sn';byId('qChoices').innerHTML=q.opts.map(function(o){return '<button class="choice" type="button" data-v="'+o+'">'+o+'</button>';}).join('');var bs=byId('qChoices').querySelectorAll('.choice');for(var i=0;i<bs.length;i++)(function(b){b.onclick=function(ev){clearInterval(qTimer);byId('qOv').classList.remove('active');resolveAnswer(+b.getAttribute('data-v')===ans,d,isClaim,q.op,ev);};})(bs[i]);byId('qOv').classList.add('active');qTimer=setInterval(function(){qLeft--;byId('qTime').textContent=qLeft+' sn';if(qLeft<=0){clearInterval(qTimer);byId('qOv').classList.remove('active');resolveAnswer(false,d,isClaim,q.op,null);}},1000);}
