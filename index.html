@@ -2914,7 +2914,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
     if (!hedef || hedef.closest('#fetihFermanModal')) return;
     var meta = ((hedef.getAttribute('aria-label') || '') + ' ' + (hedef.getAttribute('title') || '') + ' ' + (hedef.id || '') + ' ' + (hedef.className || '')).toLowerCase();
     var metin = (hedef.textContent || '').trim();
-    var kusMu = metin === '🕊️' || metin === '🐦' || meta.includes('divan') || meta.includes('kus') || meta.includes('kuş') || meta.includes('guvercin') || meta.includes('güvercin');
+    var kusMu = metin === '🕊️' || metin === '🐦' ||  meta.includes('kus') || meta.includes('kuş') || meta.includes('guvercin') || meta.includes('güvercin');
     if (kusMu && hedef.getBoundingClientRect().height < 80) {
       ev.preventDefault();
       ev.stopPropagation();
@@ -2972,5 +2972,167 @@ currentUser.stamina=Math.max(0,prevStam-15);
 })();
 </script>
 <!-- === FETİH 2027 DİVAN KUŞU FERMANI BİTİŞ === -->
+<!-- === FETİH 2027 SEFER DAYANIKLILIK KİLİDİ + DİVAN SOHBETİ (SİYAH/ALTIN) === -->
+<div id="fetihSohbetModal" onclick="if(event.target===this)fetihSohbetKapat();"
+  style="display:none;position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:14px;font-family:sans-serif;">
+  <div style="width:min(560px,96vw);max-height:85vh;display:flex;flex-direction:column;background:#120f0b;color:#f6ebd0;border:1.5px solid #d4af37;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.85);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(212,175,55,.35);background:#18130d;">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:#f5d77f;">💬 Divan Sohbeti</div>
+        <div style="font-size:11.5px;color:#cfc4a5;">Hünkarım, meclis kayıtları açık • Siyah &amp; Altın Divan</div>
+      </div>
+      <button type="button" onclick="fetihSohbetKapat();"
+        style="padding:6px 12px;border-radius:8px;border:1px solid #d4af37;background:#221b12;color:#f5d77f;font-weight:700;cursor:pointer;">Kapat ✕</button>
+    </div>
+
+    <div id="fetihSohbetMesajlar"
+      style="flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:#120f0b;">
+      <div style="padding:10px 12px;border-radius:10px;background:#1b1610;border-left:3px solid #d4af37;font-size:13px;line-height:1.5;">
+        <strong style="color:#f5d77f;">Divan Kâtibi:</strong> Hünkarım, sefer yorgunluğu artık yalnızca sefer dönüşünde işlenir; beklerken dayanıklılığınız eksilmez.
+      </div>
+    </div>
+
+    <form id="fetihSohbetForm" style="display:flex;gap:8px;padding:12px 14px;border-top:1px solid rgba(212,175,55,.3);background:#18130d;">
+      <input id="fetihSohbetGirdi" type="text" placeholder="Divan'a mesaj yaz..." autocomplete="off"
+        style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:#0d0b08;color:#f6ebd0;font-size:13.5px;outline:none;" />
+      <button type="submit"
+        style="padding:10px 14px;border-radius:10px;border:1px solid #d4af37;background:#2a2013;color:#f5d77f;font-weight:700;cursor:pointer;">Gönder</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  if (window.__fetihSeferSohbetYama) return;
+  window.__fetihSeferSohbetYama = true;
+
+  var SEFER_KEY = 'fetih_2027_sefer_aktif_v1';
+  var SOHBET_KEY = 'fetih_2027_divan_sohbet_v1';
+
+  function degerOku() {
+    var akce = 0;
+    var stamina = 100;
+    if (typeof aktifDegerleriOku === 'function') {
+      var d = aktifDegerleriOku();
+      if (d) {
+        akce = Number(d.akce) || 0;
+        stamina = Number(d.stamina);
+        if (isNaN(stamina)) stamina = 100;
+      }
+    }
+    return { akce: akce, stamina: stamina };
+  }
+
+  function degerYaz(akce, stamina, seferBaslangic) {
+    if (typeof kayitYaz === 'function') {
+      var eski = typeof kayitOku === 'function' ? kayitOku() : null;
+      kayitYaz(akce, stamina, seferBaslangic !== undefined ? seferBaslangic : (eski ? eski.seferBaslangic : null));
+    }
+    if (typeof dbSenkronla === 'function') dbSenkronla(akce, stamina);
+    if (typeof ekraniGuncelle === 'function') ekraniGuncelle(akce, stamina);
+  }
+
+  // Sefer başlatma / bitirme kancaları (ana ekranda kendi kendine düşmeyi engeller)
+  window.fetihSeferBaslat = function () {
+    if (localStorage.getItem(SEFER_KEY)) return;
+    localStorage.setItem(SEFER_KEY, String(Date.now()));
+  };
+
+  window.fetihSeferBitir = function () {
+    var raw = localStorage.getItem(SEFER_KEY);
+    if (!raw) return 0;
+    localStorage.removeItem(SEFER_KEY);
+
+    var baslangic = Number(raw) || Date.now();
+    var gecenDk = Math.max(0, Math.floor((Date.now() - baslangic) / 60000));
+    var dusus = gecenDk * 2;
+    if (dusus <= 0) return 0;
+
+    var cur = degerOku();
+    var yeniStamina = Math.max(0, cur.stamina - dusus);
+    degerYaz(cur.akce, yeniStamina, null);
+    return dusus;
+  };
+
+  // Oyundaki "Sefere Başla / Seferi Bitir" butonlarını yakala
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest('button, a, [role="button"]');
+    if (!btn) return;
+    var t = (btn.textContent || '').toLowerCase();
+    if (/sefere ba[şs]la|sefer [çc]ık/.test(t)) {
+      window.fetihSeferBaslat();
+    } else if (/seferi bitir|seferden d[öo]n|d[öo]n[üu][şs] yap/.test(t)) {
+      setTimeout(window.fetihSeferBitir, 120);
+    }
+  }, true);
+
+  // Divan Sohbeti penceresi
+  function sohbetYukle() {
+    var kutu = document.getElementById('fetihSohbetMesajlar');
+    if (!kutu) return;
+    var liste = [];
+    try { liste = JSON.parse(localStorage.getItem(SOHBET_KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(liste) || liste.length === 0) return;
+
+    kutu.innerHTML = liste.map(function (m) {
+      return '<div style="padding:10px 12px;border-radius:10px;background:#1b1610;border:1px solid rgba(212,175,55,.25);font-size:13px;line-height:1.45;">' +
+        '<div style="font-size:11px;color:#d4af37;font-weight:700;margin-bottom:3px;">' + (m.kim || 'Hünkar') + ' • ' + (m.saat || '') + '</div>' +
+        '<div>' + (m.metin || '') + '</div></div>';
+    }).join('');
+    kutu.scrollTop = kutu.scrollHeight;
+  }
+
+  window.fetihSohbetAc = function () {
+    sohbetYukle();
+    var m = document.getElementById('fetihSohbetModal');
+    if (m) {
+      m.style.display = 'flex';
+      var inp = document.getElementById('fetihSohbetGirdi');
+      if (inp) setTimeout(function () { inp.focus(); }, 60);
+    }
+  };
+
+  window.fetihSohbetKapat = function () {
+    var m = document.getElementById('fetihSohbetModal');
+    if (m) m.style.display = 'none';
+  };
+
+  var form = document.getElementById('fetihSohbetForm');
+  if (form) {
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var inp = document.getElementById('fetihSohbetGirdi');
+      if (!inp) return;
+      var metin = inp.value.trim();
+      if (!metin) return;
+
+      var liste = [];
+      try { liste = JSON.parse(localStorage.getItem(SOHBET_KEY) || '[]'); } catch (e) {}
+      var saat = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      liste.push({ kim: 'Hünkarım', saat: saat, metin: metin.replace(/</g, '&lt;').replace(/>/g, '&gt;') });
+      localStorage.setItem(SOHBET_KEY, JSON.stringify(liste.slice(-80)));
+      inp.value = '';
+      sohbetYukle();
+    });
+  }
+
+  // Sadece "Divan Sohbeti" butonunu yakala (Divan Kuşu'na dokunma)
+  document.addEventListener('click', function (ev) {
+    var hedef = ev.target && ev.target.closest('button, a, [role="button"], div, section');
+    if (!hedef || hedef.closest('#fetihSohbetModal') || hedef.closest('#fetihFermanModal')) return;
+    var t = (hedef.textContent || '').toLowerCase();
+    if (t.includes('divan sohbeti') && hedef.getBoundingClientRect().height < 140) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      window.fetihSohbetAc();
+    }
+  }, true);
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') window.fetihSohbetKapat();
+  });
+})();
+</script>
+<!-- === FETİH 2027 SEFER & DİVAN SOHBETİ YAMA BİTİŞ === -->
 </body>
 </html>
