@@ -3754,234 +3754,161 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setInterval(senkronla, 1500);
 })();
 </script>
-  <style id="zfOnlyStyle">
-  /* Diğer tüm sandıkları gizle */
-  [data-chest]:not([data-chest="zulfikar"]),
-  .chest-card:not(.zf-only),
-  .sandik-kart:not(.zf-only),
-  .crate-item:not(.zf-only),
-  .chest-item:not(.zf-only) {
-    display: none !important;
-  }
-
-  /* Mitik ZÜLFİKAR Ünvanı (Referans görsel estetiği) */
-  .zf-myth-badge {
+  <style id="zfCompactStyle">
+  /* Kibar, kompakt ZÜLFİKAR rozeti */
+  .zf-pill {
     display: inline-flex;
     align-items: center;
-    position: relative;
-    user-select: none;
+    height: 28px;
     vertical-align: middle;
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
+    user-select: none;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
   }
-  .zf-myth-crown {
+  .zf-pill-crown {
     position: relative;
     z-index: 3;
-    width: 60px;
-    height: 46px;
-    flex: 0 0 60px;
+    width: 34px;
+    height: 28px;
+    margin-right: -7px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-right: -13px;
+    flex: 0 0 34px;
   }
-  .zf-myth-crown svg {
-    width: 56px;
-    height: 40px;
+  .zf-pill-crown svg {
+    width: 32px;
+    height: 22px;
     display: block;
   }
-  .zf-myth-year {
+  .zf-pill-year {
     position: absolute;
-    bottom: -4px;
+    bottom: -1px;
     left: 50%;
     transform: translateX(-50%);
-    padding: 0 5px;
-    border-radius: 3px;
-    background: linear-gradient(180deg, #54140d, #190605);
-    border: 1px solid #ffd875;
-    color: #ffe99e;
-    font-size: 9px;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    line-height: 1.25;
+    padding: 0 3px;
+    border-radius: 2px;
+    background: #2a0b08;
+    border: 1px solid #f4c95d;
+    color: #ffe89e;
+    font-size: 6.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
   }
-  .zf-myth-ribbon {
+  .zf-pill-bar {
     position: relative;
     z-index: 2;
-    padding: 7px 26px 7px 24px;
-    background:
-      linear-gradient(180deg, rgba(255,228,165,0.32), transparent 45%),
-      linear-gradient(95deg, #4b0d09 0%, #c82816 42%, #ff5a1f 78%, #1e88ff 100%);
-    clip-path: polygon(5% 0%, 100% 0%, 94% 100%, 0% 100%);
-    border-top: 1px solid rgba(255, 224, 150, 0.85);
-    border-bottom: 2px solid #35a8ff;
-    color: #fff9ed;
-    font-weight: 900;
-    font-size: 14px;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .zf-myth-ribbon::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
-    transform: translateX(-130%);
-    animation: zfMythSweep 3.2s ease-in-out infinite;
-  }
-  @keyframes zfMythSweep {
-    0%, 60% { transform: translateX(-130%); }
-    100% { transform: translateX(140%); }
-  }
-
-  /* Sandık Modalı */
-  #zfModal {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483640;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    background: rgba(4, 6, 11, 0.88);
-    backdrop-filter: blur(5px);
-    padding: 16px;
-  }
-  #zfModal.open { display: flex; }
-  .zf-box {
-    width: min(640px, 100%);
-    max-height: 90vh;
-    overflow: auto;
-    background: linear-gradient(180deg, #1d1518, #0e0c11);
-    border: 1px solid rgba(255, 212, 115, 0.55);
-    border-radius: 14px;
-    padding: 18px;
-    color: #f8f2e4;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
-  }
-  .zf-flex { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .zf-btn {
-    border: 1px solid rgba(255, 215, 120, 0.65);
-    background: linear-gradient(180deg, #a82414, #59100a);
-    color: #fff6dc;
-    font-weight: 800;
-    padding: 9px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  .zf-btn.alt { background: #1f2736; border-color: rgba(255,255,255,0.22); }
-  .zf-stage {
-    margin-top: 14px;
-    padding: 14px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px dashed rgba(255, 215, 120, 0.42);
-    min-height: 86px;
-  }
-  .zf-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .zf-item {
+    height: 22px;
+    padding: 0 14px 0 13px;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
+    background: linear-gradient(95deg, #5e140d 0%, #c82e18 48%, #f05a24 80%, #248cff 100%);
+    clip-path: polygon(6% 0%, 100% 0%, 93% 100%, 0% 100%);
+    border-top: 1px solid rgba(255, 224, 150, 0.75);
+    border-bottom: 1.5px solid #48a9ff;
+    color: #fff8eb;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Eski / diğer sandıkların üstünü çiz ve "Süresi doldu" yaz */
+  .zf-expired-chest {
+    position: relative;
+    opacity: 0.52 !important;
+    filter: grayscale(0.75);
+    pointer-events: none !important;
+  }
+  .zf-expired-chest * {
+    text-decoration: line-through !important;
+  }
+  .zf-expired-tag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 5;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(15, 18, 25, 0.92);
+    border: 1px solid rgba(255, 120, 120, 0.7);
+    color: #ff9a9a;
+    font-size: 10px;
+    font-weight: 800;
+    text-decoration: none !important;
+  }
+
+  /* Ana ekrandaki Sandıklar bölümüne gömülen kibar kart */
+  #zfHomeCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(46, 22, 18, 0.92), rgba(18, 20, 29, 0.95));
+    border: 1px solid rgba(244, 201, 93, 0.48);
+    color: #f6efe2;
+  }
+  .zf-mini-btn {
+    border: 1px solid rgba(244, 201, 93, 0.55);
+    background: linear-gradient(180deg, #9f2516, #5a130b);
+    color: #fff5dc;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
     border-radius: 8px;
-    background: #192130;
-    border: 1px solid rgba(138, 208, 255, 0.45);
-    color: #eef6ff;
-    font-size: 12px;
     cursor: pointer;
+    white-space: nowrap;
   }
-  .zf-item.myth {
-    background: #301510;
-    border-color: #ffd875;
-    color: #ffe89e;
-    font-weight: 800;
+  .zf-mini-btn.ghost {
+    background: #1d2433;
+    border-color: rgba(255, 255, 255, 0.18);
   }
-  #zfFab {
-    position: fixed;
-    right: 14px;
-    bottom: 14px;
-    z-index: 2147483600;
-    padding: 9px 14px;
-    border-radius: 10px;
+  .zf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #182030;
+    border: 1px solid rgba(120, 198, 255, 0.4);
+    color: #eaf4ff;
+    font-size: 11.5px;
     cursor: pointer;
-    background: linear-gradient(180deg, #a82414, #59100a);
-    color: #fff6dc;
-    border: 1px solid #ffd875;
-    font-weight: 800;
-    font-size: 12px;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.55);
   }
 </style>
 
-<div id="zfModal" role="dialog" aria-modal="true" aria-label="Zülfikar Sandığı">
-  <div class="zf-box">
-    <div class="zf-flex">
-      <div>
-        <div style="font-size:18px;font-weight:900;color:#ffd97d;">ZÜLFİKAR SANDIĞI (MİTİK)</div>
-        <div style="font-size:12px;opacity:.82;">Diğer sandıklar kaldırıldı • Sadece Zülfikar Sandığı aktif</div>
-      </div>
-      <button type="button" class="zf-btn alt" id="zfClose">Kapat</button>
-    </div>
-
-    <div class="zf-stage" id="zfStage"></div>
-
-    <div class="zf-flex" style="margin-top:12px;">
-      <button type="button" class="zf-btn" id="zfOpen">Zülfikar Sandığı Aç</button>
-      <button type="button" class="zf-btn alt" id="zfSellAll">Tüm Nadir Eşyaları Sat</button>
-    </div>
-
-    <div style="margin-top:14px;font-size:12px;font-weight:800;color:#ffd97d;">Ünvanım</div>
-    <div class="zf-grid" id="zfTitleSlot"></div>
-
-    <div style="margin-top:14px;font-size:12px;font-weight:800;color:#8ad0ff;">Nadir Eşya Çantası (Satmak için tıkla)</div>
-    <div class="zf-grid" id="zfBag"></div>
-  </div>
-</div>
-
-<button type="button" id="zfFab">Zülfikar Sandığı</button>
-
-<script id="zfOnlyScript">
+<script id="zfCompactScript">
 (function () {
-  if (window.__zfOnlyInit) return;
-  window.__zfOnlyInit = true;
+  if (window.__zfCompactInit) return;
+  window.__zfCompactInit = true;
 
-  const KEY = 'fetih_2027_zulfikar_only_v1';
+  const KEY = 'fetih_2027_zulfikar_compact_v1';
   const ACC_PERM = 'fetih_2027_acc_permanent';
   const ACC_V2 = 'fetih_2027_acc_v2';
 
   const LOOT = [
-    { id: 'kabza', name: 'Altın Kabza Hançeri', price: 150000, weight: 35, myth: false },
-    { id: 'muhur', name: 'Hünkâr Ferman Mühürü', price: 450000, weight: 30, myth: false },
-    { id: 'kadeh', name: 'Zümrüt Saray Kadehi', price: 950000, weight: 22, myth: false },
-    { id: 'sorguc', name: 'Sultan Sorgucu', price: 1500000, weight: 13, myth: false },
-    { id: 'ebedi_zulfikar', name: 'Ebedi Zülfikar Cevheri', price: 1000000000, weight: 0.0001, myth: true }
+    { name: 'Altın Kabza Hançeri', price: 150000, weight: 35 },
+    { name: 'Hünkâr Ferman Mühürü', price: 450000, weight: 30 },
+    { name: 'Zümrüt Saray Kadehi', price: 950000, weight: 22 },
+    { name: 'Sultan Sorgucu', price: 1500000, weight: 13 },
+    { name: 'Ebedi Zülfikar Cevheri', price: 1000000000, weight: 0.0001 }
   ];
 
-  function load() {
-    try {
-      const r = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (r && typeof r === 'object') {
-        return {
-          hasTitle: Boolean(r.hasTitle),
-          bag: Array.isArray(r.bag) ? r.bag : [],
-          lastItem: r.lastItem || null
-        };
-      }
-    } catch {}
-    return { hasTitle: false, bag: [], lastItem: null };
-  }
+  let state = { hasTitle: false, bag: [], lastItem: null };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      state.hasTitle = Boolean(saved.hasTitle);
+      state.bag = Array.isArray(saved.bag) ? saved.bag : [];
+      state.lastItem = saved.lastItem || null;
+    }
+  } catch {}
 
-  let state = load();
-
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-  }
-
-  function fmt(n) {
-    return Number(n || 0).toLocaleString('tr-TR') + ' Akçe';
-  }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+  const fmt = (n) => Number(n || 0).toLocaleString('tr-TR') + ' Akçe';
 
   function addGold(amount) {
     const add = Math.max(0, Number(amount || 0));
@@ -3990,11 +3917,9 @@ currentUser.stamina=Math.max(0,prevStam-15);
       const p = JSON.parse(localStorage.getItem(ACC_PERM) || '{}') || {};
       p.gold = Number(p.gold || 0) + add;
       localStorage.setItem(ACC_PERM, JSON.stringify(p));
-
       const v2 = JSON.parse(localStorage.getItem(ACC_V2) || '{}') || {};
       v2.gold = p.gold;
       localStorage.setItem(ACC_V2, JSON.stringify(v2));
-
       if (window.currentUser && typeof window.currentUser === 'object') {
         window.currentUser.gold = p.gold;
         window.currentUser.akce = p.gold;
@@ -4005,149 +3930,130 @@ currentUser.stamina=Math.max(0,prevStam-15);
 
   function zulfikarBadgeHTML() {
     return `
-      <span class="zf-myth-badge" title="ZÜLFİKAR Mitik Ünvanı">
-        <span class="zf-myth-crown">
+      <span class="zf-pill" title="ZÜLFİKAR">
+        <span class="zf-pill-crown">
           <svg viewBox="0 0 64 44" aria-hidden="true">
             <defs>
-              <linearGradient id="zfGoldGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fff4b8"/>
-                <stop offset="50%" stop-color="#e4a419"/>
-                <stop offset="100%" stop-color="#784303"/>
+              <linearGradient id="zfMiniGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff2ad"/>
+                <stop offset="55%" stop-color="#e2a31b"/>
+                <stop offset="100%" stop-color="#7c4605"/>
               </linearGradient>
             </defs>
             <polygon points="6,36 2,12 18,24 32,4 46,24 62,12 58,36"
-              fill="url(#zfGoldGrad)" stroke="#381903" stroke-width="2.2"/>
-            <polygon points="32,16 40,26 32,36 24,26"
-              fill="#2998ff" stroke="#e4f5ff" stroke-width="1.4"/>
+              fill="url(#zfMiniGold)" stroke="#381903" stroke-width="2.4"/>
+            <polygon points="32,16 40,26 32,36 24,26" fill="#2998ff"/>
           </svg>
-          <span class="zf-myth-year">2026</span>
+          <span class="zf-pill-year">2026</span>
         </span>
-        <span class="zf-myth-ribbon">ZÜLFİKAR</span>
+        <span class="zf-pill-bar">ZÜLFİKAR</span>
       </span>
     `;
   }
 
-  function pickLoot() {
-    const total = LOOT.reduce((s, x) => s + Number(x.weight || 0), 0);
-    let r = Math.random() * total;
-    for (const item of LOOT) {
-      r -= Number(item.weight || 0);
-      if (r <= 0) return item;
-    }
-    return LOOT[LOOT.length - 1];
+  function findChestsSection() {
+    const headings = Array.from(document.querySelectorAll('h1,h2,h3,h4,div,section,span'));
+    const h = headings.find(el => {
+      if (el.closest('#zfHomeCard')) return false;
+      const t = (el.textContent || '').trim().toLowerCase();
+      return (t === 'sandıklar' || t.startsWith('sandıklar ')) && el.children.length === 0;
+    });
+    if (!h) return null;
+    return h.closest('section, .card, .panel, .box, div') || h.parentElement;
   }
 
-  function render() {
-    const stage = document.getElementById('zfStage');
-    const titleSlot = document.getElementById('zfTitleSlot');
-    const bagEl = document.getElementById('zfBag');
-
-    if (stage) {
-      if (!state.lastItem && !state.hasTitle) {
-        stage.innerHTML = `<div class="zf-flex">${zulfikarBadgeHTML()}<span style="font-size:13px;opacity:.85;">Sandığı açarak ZÜLFİKAR ünvanını ve nadir eşyaları kazan.</span></div>`;
-      } else {
-        const it = state.lastItem;
-        stage.innerHTML = `
-          <div class="zf-flex">
-            <div>${zulfikarBadgeHTML()}</div>
-            <div style="font-size:13px;font-weight:800;color:${it && it.myth ? '#ffd875' : '#8ad0ff'};">
-              ${it ? `Çıkan Nadir Eşya: ${it.name} (${fmt(it.price)})` : 'ZÜLFİKAR Ünvanı Aktif'}
-            </div>
-          </div>
-        `;
+  function markOrRemoveOldChests(container) {
+    if (!container) return;
+    const nodes = Array.from(container.children).filter(el => el.id !== 'zfHomeCard');
+    for (const el of nodes) {
+      const txt = (el.textContent || '').toLowerCase();
+      const isOld = txt.includes('mitik') || txt.includes('şato') || txt.includes('sato') || txt.includes('sandık');
+      if (!isOld) continue;
+      el.remove();
+      if (el.isConnected) {
+        el.classList.add('zf-expired-chest');
+        if (!el.querySelector('.zf-expired-tag')) {
+          const tag = document.createElement('span');
+          tag.className = 'zf-expired-tag';
+          tag.textContent = 'Süresi doldu';
+          el.appendChild(tag);
+        }
       }
     }
+  }
 
-    if (titleSlot) {
-      titleSlot.innerHTML = state.hasTitle
-        ? zulfikarBadgeHTML()
-        : '<span style="opacity:.65;font-size:12px;">Henüz kazanılmadı (sandığı aç).</span>';
+  function renderHomeCard() {
+    const host = findChestsSection();
+    if (!host) return;
+    markOrRemoveOldChests(host);
+
+    let card = document.getElementById('zfHomeCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'zfHomeCard';
+      card.innerHTML = `
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13.5px;color:#ffd97d;">Zülfikar Sandığı</strong>
+            <span id="zfHomeTitleSlot"></span>
+          </div>
+          <div id="zfHomeStatus" style="font-size:11.5px;opacity:.82;margin-top:4px;"></div>
+          <div id="zfHomeBag" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto;">
+          <button type="button" class="zf-mini-btn" id="zfHomeOpen">Sandığı Aç</button>
+          <button type="button" class="zf-mini-btn ghost" id="zfHomeSellAll">Tümünü Sat</button>
+        </div>
+      `;
+      host.appendChild(card);
+
+      card.querySelector('#zfHomeOpen').addEventListener('click', () => {
+        const total = LOOT.reduce((s, x) => s + x.weight, 0);
+        let r = Math.random() * total;
+        let drop = LOOT[LOOT.length - 1];
+        for (const it of LOOT) { r -= it.weight; if (r <= 0) { drop = it; break; } }
+        state.hasTitle = true;
+        state.lastItem = drop;
+        state.bag.unshift({ ...drop, uid: Date.now() + '_' + Math.random().toString(36).slice(2, 5) });
+        save();
+        renderHomeCard();
+      });
+
+      card.querySelector('#zfHomeSellAll').addEventListener('click', () => {
+        if (!state.bag.length) return;
+        const sum = state.bag.reduce((a, b) => a + Number(b.price || 0), 0);
+        state.bag = [];
+        addGold(sum);
+        save();
+        renderHomeCard();
+      });
+
+      card.querySelector('#zfHomeBag').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-idx]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-idx'));
+        const item = state.bag[idx];
+        if (!item) return;
+        state.bag.splice(idx, 1);
+        addGold(item.price);
+        save();
+        renderHomeCard();
+      });
     }
 
-    if (bagEl) {
-      bagEl.innerHTML = state.bag.length
-        ? state.bag.map((it, i) => `
-            <button type="button" class="zf-item ${it.myth ? 'myth' : ''}" data-sell="${i}">
-              <span>${it.name}</span>
-              <strong>${fmt(it.price)}</strong>
-            </button>
-          `).join('')
-        : '<span style="opacity:.65;font-size:12px;">Çanta boş.</span>';
-    }
+    card.querySelector('#zfHomeTitleSlot').innerHTML = state.hasTitle ? zulfikarBadgeHTML() : '';
+    card.querySelector('#zfHomeStatus').textContent = state.lastItem
+      ? `Son çıkan: ${state.lastItem.name} (${fmt(state.lastItem.price)})`
+      : 'Ünvan sandığı • Nadir eşyalar satılabilir';
 
-    document.querySelectorAll('[data-zf-equipped-slot], .player-title-slot').forEach(el => {
-      el.innerHTML = state.hasTitle ? zulfikarBadgeHTML() : '';
-    });
+    card.querySelector('#zfHomeBag').innerHTML = state.bag
+      .map((it, i) => `<button type="button" class="zf-chip" data-idx="${i}">${it.name} • ${fmt(it.price)}</button>`)
+      .join('');
   }
 
-  function openChest() {
-    state.hasTitle = true;
-    const drop = pickLoot();
-    const entry = { ...drop, uid: Date.now() + '_' + Math.random().toString(36).slice(2, 6) };
-    state.bag.unshift(entry);
-    state.lastItem = entry;
-    save();
-    render();
-  }
-
-  function sellItem(idx) {
-    const item = state.bag[idx];
-    if (!item) return;
-    state.bag.splice(idx, 1);
-    addGold(item.price);
-    save();
-    render();
-  }
-
-  function sellAll() {
-    if (!state.bag.length) return;
-    const total = state.bag.reduce((s, x) => s + Number(x.price || 0), 0);
-    state.bag = [];
-    addGold(total);
-    save();
-    render();
-  }
-
-  function stripOtherChests() {
-    document.querySelectorAll('[data-chest], .chest-card, .sandik-kart, .crate-item, .chest-item').forEach(el => {
-      if (el.closest('#zfModal')) return;
-      const t = (el.textContent || '').toLowerCase();
-      if (!t.includes('zülfikar')) el.remove();
-    });
-  }
-
-  const modal = document.getElementById('zfModal');
-  const openModal = () => { stripOtherChests(); render(); modal?.classList.add('open'); };
-  const closeModal = () => modal?.classList.remove('open');
-
-  document.getElementById('zfFab')?.addEventListener('click', openModal);
-  document.getElementById('zfClose')?.addEventListener('click', closeModal);
-  document.getElementById('zfOpen')?.addEventListener('click', openChest);
-  document.getElementById('zfSellAll')?.addEventListener('click', sellAll);
-
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) return closeModal();
-    const btn = e.target.closest('[data-sell]');
-    if (btn) sellItem(Number(btn.getAttribute('data-sell')));
-  });
-
-  // Mevcut Sandıklar tuşunu yakala
-  document.addEventListener('click', (e) => {
-    const trig = e.target.closest('button, a, [role="button"], .nav-btn, .menu-btn, .tab-btn');
-    if (!trig || trig.closest('#zfModal') || trig.id === 'zfFab') return;
-    const txt = (trig.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-    if (/\bsand[ıi]klar?\b/.test(txt) || /\bchest\b/.test(txt)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      openModal();
-    }
-  }, true);
-
-  const mo = new MutationObserver(() => stripOtherChests());
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-
-  stripOtherChests();
-  render();
+  renderHomeCard();
+  const mo = new MutationObserver(() => renderHomeCard());
+  mo.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </body>
