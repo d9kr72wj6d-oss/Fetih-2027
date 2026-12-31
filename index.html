@@ -2615,6 +2615,14 @@ currentUser.stamina=Math.max(0,prevStam-15);
 
     if (t.includes('sefere başla') || t.includes('seferi başlat')) {
       var d = aktifDegerleriOku();
+      if (d.stamina <= 0) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
+        msg('Dayanıklılığın 0! Sefere çıkmak için önce Marketten dinlen veya ürün al.');
+        if (typeof window.fetihMarketAc === 'function') window.fetihMarketAc();
+        return false;
+      }
       kayitYaz(d.akce, d.stamina, Date.now());
       gecikmeliMuhurle();
       return;
