@@ -3819,5 +3819,141 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setTimeout(() => mo.disconnect(), 10000);
 })();
 </script>
+  <style id="fetihTickerStyle">
+  #fetihKirmiziSerit {
+    position: sticky;
+    top: 0;
+    z-index: 9990;
+    width: 100%;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    background: linear-gradient(90deg, #6e0d16 0%, #a61422 50%, #6e0d16 100%);
+    border-bottom: 1px solid rgba(255, 215, 130, 0.35);
+    color: #fff7e6;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  #fetihKirmiziSerit .ticker-badge {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 215, 130, 0.45);
+    color: #ffd778;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+
+  #fetihKirmiziSerit .ticker-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  #fetihKirmiziSerit .ticker-track {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    will-change: transform;
+    animation: fetihMarquee 36s linear infinite;
+  }
+
+  #fetihKirmiziSerit:hover .ticker-track {
+    animation-play-state: paused;
+  }
+
+  #fetihKirmiziSerit .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 36px;
+  }
+
+  #fetihKirmiziSerit .ticker-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ffd778;
+    opacity: 0.9;
+  }
+
+  @keyframes fetihMarquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>
+
+<script id="fetihTickerScript">
+(function () {
+  if (window.__fetihTickerInit) return;
+  window.__fetihTickerInit = true;
+
+  const ITEMS = [
+    '31 Aralık 2026 — Yıl sonu fermanı aktif: Saray nüfusu ve akçe senkronu kontrol altında',
+    'Divan Bülteni — Yeni sefer öncesi ikmal ve dayanıklılık hatlarını gözden geçir',
+    'Yıldız Sarayı — Kat ve yapı yükseltmeleri nüfus çarpanına anlık yansıyor',
+    'Ankara / Gündem — Kış akşamı etüt ve okuma saatleri için masa düzeni hazır',
+    'Çok Oyunculu Not — Oda bağlantısı aktif; maç başlangıçlarında durum kontrolü açık',
+    'Atölye — Yeni kart, görev ve etkinlik metinleri tek listeden güncellenebilir'
+  ];
+
+  function mountTicker() {
+    let bar = document.getElementById('fetihKirmiziSerit');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'fetihKirmiziSerit';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', 'Güncel Duyuru Şeridi');
+      bar.innerHTML = `
+        <span class="ticker-badge">SON DAKİKA</span>
+        <div class="ticker-viewport">
+          <div class="ticker-track" id="fetihTickerTrack"></div>
+        </div>
+      `;
+      document.body.prepend(bar);
+    }
+
+    const track = bar.querySelector('#fetihTickerTrack');
+    if (!track) return;
+
+    const doubled = [...ITEMS, ...ITEMS];
+    track.innerHTML = doubled
+      .map(text => `<span class="ticker-item"><span class="ticker-dot"></span><span>${text}</span></span>`)
+      .join('');
+
+    // Üstteki yapışık başlık varsa şeridin hemen altına hizala
+    const hdr = document.getElementById('topBar');
+    if (hdr && getComputedStyle(hdr).position === 'sticky') {
+      hdr.style.top = bar.offsetHeight + 'px';
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountTicker, { once: true });
+  } else {
+    mountTicker();
+  }
+
+  window.FetihTicker = {
+    setItems(newItems) {
+      if (!Array.isArray(newItems) || !newItems.length) return;
+      ITEMS.length = 0;
+      ITEMS.push(...newItems);
+      mountTicker();
+    }
+  };
+})();
+</script>
 </body>
 </html>
