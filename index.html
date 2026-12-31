@@ -2785,5 +2785,192 @@ currentUser.stamina=Math.max(0,prevStam-15);
 })();
 </script>
 <!-- === FETİH 2027 DİVAN KUŞU BİTİŞ === -->
+<!-- === FETİH 2027 DİVAN KUŞU FERMANI (TEK SEFERLİK TEMİZ PAKET) === -->
+<div id="fetihFermanModal" onclick="if(event.target===this)fetihFermanKapat();"
+  style="display:none;position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:14px;font-family:sans-serif;contain:layout style;">
+  <div style="width:min(540px,96vw);max-height:86vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#120f0b;color:#f6ebd0;border:1.5px solid #d4af37;border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.8);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(212,175,55,.35);padding-bottom:11px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:42px;height:42px;border-radius:12px;background:#221b12;border:1px solid rgba(212,175,55,.6);display:flex;align-items:center;justify-content:center;font-size:22px;">🕊️</div>
+        <div>
+          <div style="font-size:17px;font-weight:800;color:#f5d77f;">Divan Kuşu — Ferman</div>
+          <div id="fetihFermanTarih" style="font-size:11.5px;color:#cfc4a5;">31 Aralık 2026 • Fetih 2027</div>
+        </div>
+      </div>
+      <button type="button" onclick="fetihFermanKapat();"
+        style="padding:6px 12px;border-radius:8px;border:1px solid #d4af37;background:#221b12;color:#f5d77f;font-weight:700;cursor:pointer;">Kapat ✕</button>
+    </div>
+
+    <div id="fetihFermanHitap"
+      style="margin-top:13px;padding:12px 14px;border-radius:12px;background:#1b1610;border-left:3px solid #d4af37;color:#f6ebd0;font-size:14px;line-height:1.55;">
+    </div>
+
+    <div id="fetihFermanHediyelik"
+      style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#241c11;border:1px solid rgba(212,175,55,.5);color:#ffd97d;font-size:13px;font-weight:700;">
+    </div>
+
+    <ul id="fetihFermanMaddeler" style="margin:12px 0 0 18px;padding:0;color:#e6dcc2;font-size:13px;line-height:1.7;"></ul>
+  </div>
+</div>
+
+<script>
+(function () {
+  if (window.__fetihFermanYuklendi) return;
+  window.__fetihFermanYuklendi = true;
+
+  var HEDIYE_KEY = 'fetih_2027_ferman_10k_v1';
+  var HEDIYE_MIKTAR = 10000;
+  var baslangicZaman = Date.now();
+  var fermanTetiklendi = false;
+
+  var FERMAN = {
+    tarih: '31 Aralık 2026 • Fetih 2027',
+    hitap: '<strong>Hünkarım,</strong> divan kuşu saraydan son fermanı getirdi. İmparatorluk düzeni yenilendi; hazinen ve sefer dengen artık mühürlü.',
+    maddeler: [
+      '<strong>İmparatorluk Marketi:</strong> 6 kategori, 54 ürün, tek seferde en fazla +10 dayanıklılık ve dinlenmede bekleme kilitleri.',
+      '<strong>Kayıt mühürü:</strong> Profil ve sefer geçişlerinde akçe ile dayanıklılık korunur.',
+      '<strong>Sefer yorgunluğu:</strong> Sefer dönüşünde geçen her 1 dakika için -2 dayanıklılık düşer.',
+      '<strong>0 dayanıklılık kilidi:</strong> Dayanıklılık 0 iken Sefere Başla engellenir ve Market açılır.'
+    ]
+  };
+
+  function degerleriOku() {
+    var akce = 0;
+    var stamina = 100;
+    if (typeof aktifDegerleriOku === 'function') {
+      var d = aktifDegerleriOku();
+      if (d) {
+        akce = Number(d.akce) || 0;
+        stamina = Number(d.stamina);
+        if (isNaN(stamina)) stamina = 100;
+      }
+    }
+    return { akce: akce, stamina: stamina };
+  }
+
+  function hediye10kIsle() {
+    if (localStorage.getItem(HEDIYE_KEY) === '1') {
+      return { verildi: false, onceAlindi: true };
+    }
+    var cur = degerleriOku();
+    var yeniAkce = cur.akce + HEDIYE_MIKTAR;
+
+    if (typeof kayitYaz === 'function') {
+      var eski = typeof kayitOku === 'function' ? kayitOku() : null;
+      kayitYaz(yeniAkce, cur.stamina, eski ? eski.seferBaslangic : null);
+    }
+    if (typeof dbSenkronla === 'function') {
+      dbSenkronla(yeniAkce, cur.stamina);
+    }
+    if (typeof ekraniGuncelle === 'function') {
+      ekraniGuncelle(yeniAkce, cur.stamina);
+    }
+    if (typeof gecikmeliMuhurle === 'function') {
+      gecikmeliMuhurle();
+    }
+
+    localStorage.setItem(HEDIYE_KEY, '1');
+    return { verildi: true, onceAlindi: false, yeniAkce: yeniAkce };
+  }
+
+  window.fetihFermanAc = function (hediyeVer) {
+    var durum = hediyeVer ? hediye10kIsle() : { verildi: false, onceAlindi: localStorage.getItem(HEDIYE_KEY) === '1' };
+
+    var tEl = document.getElementById('fetihFermanTarih');
+    var hEl = document.getElementById('fetihFermanHitap');
+    var lEl = document.getElementById('fetihFermanMaddeler');
+    var bEl = document.getElementById('fetihFermanHediyelik');
+
+    if (tEl) tEl.textContent = FERMAN.tarih;
+    if (hEl) hEl.innerHTML = FERMAN.hitap;
+    if (lEl) lEl.innerHTML = FERMAN.maddeler.map(function (m) { return '<li>' + m + '</li>'; }).join('');
+
+    if (bEl) {
+      if (durum.verildi) {
+        bEl.textContent = '🏛️ Hazine Armağanı: Hünkarımıza +10.000 Akçe eklendi!';
+      } else if (durum.onceAlindi) {
+        bEl.textContent = '✓ 10.000 Akçe güncelleme armağanı daha önce hazinenize işlendi.';
+      } else {
+        bEl.textContent = '🏛️ Güncelleme Armağanı: 10.000 Akçe';
+      }
+    }
+
+    var modal = document.getElementById('fetihFermanModal');
+    if (modal) modal.style.display = 'flex';
+  };
+
+  window.fetihFermanKapat = function () {
+    var modal = document.getElementById('fetihFermanModal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') window.fetihFermanKapat();
+  });
+
+  // Üç çizginin yanındaki kuş ikonuna tıklanınca fermanı aç
+  document.addEventListener('click', function (ev) {
+    var hedef = ev.target && ev.target.closest('button, a, [role="button"], span, div');
+    if (!hedef || hedef.closest('#fetihFermanModal')) return;
+    var meta = ((hedef.getAttribute('aria-label') || '') + ' ' + (hedef.getAttribute('title') || '') + ' ' + (hedef.id || '') + ' ' + (hedef.className || '')).toLowerCase();
+    var metin = (hedef.textContent || '').trim();
+    var kusMu = metin === '🕊️' || metin === '🐦' || meta.includes('divan') || meta.includes('kus') || meta.includes('kuş') || meta.includes('guvercin') || meta.includes('güvercin');
+    if (kusMu && hedef.getBoundingClientRect().height < 80) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      window.fetihFermanAc(false);
+    }
+  }, true);
+
+  function girisEkranindaMi() {
+    var pass = document.querySelectorAll('input[type="password"], input[autocomplete="current-password"]');
+    for (var i = 0; i < pass.length; i++) {
+      var r = pass[i].getBoundingClientRect();
+      var cs = getComputedStyle(pass[i]);
+      if (r.width > 30 && r.height > 16 && cs.display !== 'none' && cs.visibility !== 'hidden') {
+        return true;
+      }
+    }
+    var txt = ((document.body && document.body.innerText) || '').toLowerCase();
+    var loginKelime = /giriş yap|hesap oluştur|kayıt ol|şifre|parola/.test(txt);
+    var oyunIci = /divan sohbeti|sefer başlat|günlük 5 görev|dayanıklılık/.test(txt);
+    return loginKelime && !oyunIci;
+  }
+
+  function anaEkranaGecildiMi() {
+    if (girisEkranindaMi()) return false;
+    if (Date.now() - baslangicZaman < 1200) return false;
+    var txt = (document.body && document.body.innerText) || '';
+    var veriVar = /sv\.\s*\d+|nüfus|sefer|dayanıklılık\s*%?\s*\d+|akçe/i.test(txt);
+    var panelVar = !!document.querySelector('[id*="hub" i], [id*="divan" i], [class*="hub" i], [class*="profile" i]');
+    return veriVar || panelVar;
+  }
+
+  function kontrolEt() {
+    if (fermanTetiklendi) return;
+    if (!anaEkranaGecildiMi()) return;
+    fermanTetiklendi = true;
+    setTimeout(function () { window.fetihFermanAc(true); }, 350);
+  }
+
+  document.addEventListener('click', function () {
+    if (!fermanTetiklendi) {
+      setTimeout(kontrolEt, 400);
+      setTimeout(kontrolEt, 1300);
+    }
+  }, true);
+
+  document.addEventListener('submit', function () {
+    if (!fermanTetiklendi) setTimeout(kontrolEt, 900);
+  }, true);
+
+  window.addEventListener('hashchange', function () {
+    if (!fermanTetiklendi) setTimeout(kontrolEt, 400);
+  });
+
+  setTimeout(kontrolEt, 2200);
+})();
+</script>
+<!-- === FETİH 2027 DİVAN KUŞU FERMANI BİTİŞ === -->
 </body>
 </html>
