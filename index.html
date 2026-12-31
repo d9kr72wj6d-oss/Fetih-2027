@@ -3134,5 +3134,625 @@ currentUser.stamina=Math.max(0,prevStam-15);
 })();
 </script>
 <!-- === FETİH 2027 SEFER & DİVAN SOHBETİ YAMA BİTİŞ === -->
+<script id="fetihYildizSarayiV8">
+(function () {
+  var ACC_KEY = 'fetih_2027_acc_v2';
+  var KEY = 'fetih_2027_yildiz_sarayi_v8';
+  var SEED_KEY = 'fetih_2027_ys_gold_seeded_v8';
+  var MAX_LEVEL = 99;
+
+  var TEMALAR = {
+    altin:    { ad: 'Altın Varaka',  bedel: 0,    kubbe: '#f59e0b', duvar: '#2b160d', cini: '#fef08a', isik: 'rgba(254,240,138,.42)' },
+    zumrut:   { ad: 'Zümrüt Hazine', bedel: 1800, kubbe: '#10b981', duvar: '#08261e', cini: '#a7f3d0', isik: 'rgba(52,211,153,.36)' },
+    yakut:    { ad: 'Yakut Divan',   bedel: 2200, kubbe: '#ef4444', duvar: '#2a0b10', cini: '#fecdd3', isik: 'rgba(251,113,133,.36)' },
+    lacivert: { ad: 'Çini Lacivert', bedel: 2600, kubbe: '#3b82f6', duvar: '#0c1a36', cini: '#bfdbfe', isik: 'rgba(147,197,253,.36)' },
+    mor:      { ad: 'Erguvan Saray', bedel: 3400, kubbe: '#a855f7', duvar: '#220d36', cini: '#e9d5ff', isik: 'rgba(216,180,254,.36)' }
+  };
+
+  var DOKULAR = {
+    cini:   { ad: 'İznik Çini',     bedel: 0,    bg: 'repeating-linear-gradient(45deg,rgba(254,240,138,.10) 0 2px,transparent 2px 18px)' },
+    halim:  { ad: 'Hereke Halı',    bedel: 1400, bg: 'repeating-linear-gradient(90deg,rgba(239,68,68,.18) 0 4px,rgba(245,158,11,.15) 4px 16px)' },
+    mermer: { ad: 'Marmara Mermer', bedel: 1700, bg: 'radial-gradient(circle at 20% 30%,rgba(255,255,255,.12),transparent 45%)' },
+    sedef:  { ad: 'Sedef Kakma',    bedel: 2400, bg: 'repeating-linear-gradient(-45deg,rgba(167,243,208,.12) 0 2px,transparent 2px 22px)' }
+  };
+
+  var ISIK_MODLARI = {
+    kandil: { ad: 'Kandil Altını', bedel: 0,    sky: 'linear-gradient(180deg,#1c1124 0%,#2d160e 52%,#120a07 100%)' },
+    mehtap: { ad: 'Mehtap Gecesi', bedel: 1200, sky: 'linear-gradient(180deg,#081329 0%,#122547 52%,#090e1a 100%)' },
+    safak:  { ad: 'Şafak Kızılı',  bedel: 1500, sky: 'linear-gradient(180deg,#3b0d1b 0%,#5c1d16 52%,#180908 100%)' },
+    senlik: { ad: 'Şenlik Feneri', bedel: 2100, sky: 'linear-gradient(180deg,#2b1408 0%,#5c2d0c 52%,#190c06 100%)' }
+  };
+
+  var KAPILAR = {
+    bab:    { ad: 'Bâb-ı Hümâyûn', simge: '⚜️', bedel: 0 },
+    sedef:  { ad: 'Sedef Kemer',   simge: '❖',  bedel: 1900 },
+    zumrut: { ad: 'Zümrüt Revak',  simge: '✦',  bedel: 2800 }
+  };
+
+  var YAPILAR = [
+    { id: 'kosk',  ad: 'Hünkâr Köşkü',   bedel: 2400, nufus: 6 },
+    { id: 'kasir', ad: 'Mermer Kasır',   bedel: 4000, nufus: 10 },
+    { id: 'konak', ad: 'Lale Konağı',    bedel: 1800, nufus: 5 },
+    { id: 'kule',  ad: 'Muhafız Kulesi', bedel: 3000, nufus: 8 }
+  ];
+
+  var SUSLER = [
+    { id: 'cesme',  ad: 'Şadırvan Çeşme', bedel: 900,  etiket: '⛲', tur: 'cesme' },
+    { id: 'havuz',  ad: 'Lale Havuzu',    bedel: 1350, etiket: '🪷', tur: 'havuz' },
+    { id: 'kandil', ad: 'Altın Kandil',   bedel: 750,  etiket: '🏮', tur: 'kandil' },
+    { id: 'tug',    ad: 'Tuğ Sancağı',    bedel: 1100, etiket: '🚩', tur: 'tug' }
+  ];
+
+  var ROLLER = [
+    { rol: 'Sadrazam', renk: '#fef08a' },
+    { rol: 'Muhafız',  renk: '#fca5a5' },
+    { rol: 'Hattat',   renk: '#93c5fd' },
+    { rol: 'Saraylı',  renk: '#f9a8d4' },
+    { rol: 'Aşçıbaşı', renk: '#fdba74' },
+    { rol: 'Müneccim', renk: '#a7f3d0' }
+  ];
+
+  var SOZLER = [
+    { metin: 'Övgü: Adaletiniz güneş gibi hünkârım, saray ışıldıyor!', tur: '' },
+    { metin: 'Espri: Aşçıbaşı pilavı tane tane yaptı; kılıçla saydık.', tur: '' },
+    { metin: 'İstek: Avluya bir şadırvan çeşme yakışır hünkârım!', tur: 'cesme' },
+    { metin: 'İstek: Lale havuzu olsa akşam sefası ikiye katlanır.', tur: 'havuz' },
+    { metin: 'Övgü: Bu kubbelerin heybeti komşu diyarlarda destan!', tur: '' },
+    { metin: 'Espri: Müneccim "bugün şanslısınız" dedi, zar atmadık.', tur: '' },
+    { metin: 'İstek: Kandil direkleri çoğalsın, yolumuzu görelim.', tur: 'kandil' },
+    { metin: 'İstek: Divan önünde tuğ sancağı dalgalansın!', tur: 'tug' },
+    { metin: 'Övgü: Hünkârımızın cömertliği hazineyi bile utandırır.', tur: '' },
+    { metin: 'Espri: Kapıcıbaşı nöbette uyuklamadı... gözlerini dinlendirdi.', tur: '' }
+  ];
+
+  var HUNKAR_CEVAPLARI = [
+    'Aferin, divana not düşülsün.',
+    'İstediğiniz olsun, hazineden karşılansın.',
+    'Bu akşam sofrada yeriniz hazır.',
+    'Mizahınız keskin, nöbetiniz daim olsun.'
+  ];
+
+  var rafId = null, lastTs = 0, npcs = [], bubbleTimer = 0, activeWish = '', selectedNpcIndex = 0;
+
+  function readJson(k, fb) {
+    try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fb : v; }
+    catch (e) { return fb; }
+  }
+  function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function parseNum(v) {
+    if (typeof v === 'number' && isFinite(v)) return Math.max(0, Math.floor(v));
+    var n = parseInt(String(v || '').replace(/[^\d-]/g, ''), 10);
+    return isFinite(n) ? Math.max(0, n) : 0;
+  }
+
+  function findGoldBadges() {
+    var list = [];
+    var byId = document.getElementById('hubAkceBadge');
+    if (byId) list.push(byId);
+    document.querySelectorAll('#hubView span, #hubView div, header span, header div').forEach(function (el) {
+      if (el.children.length === 0 && /\bakçe\b/i.test(el.textContent || '') && list.indexOf(el) === -1) list.push(el);
+    });
+    return list;
+  }
+
+  function readStoredGold() {
+    var acc = readJson(ACC_KEY, null);
+    if (acc && typeof acc.gold === 'number' && isFinite(acc.gold)) return Math.max(0, Math.floor(acc.gold));
+    var badges = findGoldBadges();
+    for (var i = 0; i < badges.length; i++) {
+      var bn = parseNum(badges[i].textContent);
+      if (bn > 0) return bn;
+    }
+    if (!localStorage.getItem(SEED_KEY)) { localStorage.setItem(SEED_KEY, '1'); return 25000; }
+    return 0;
+  }
+
+  function writeAllGold(g) {
+    var val = Math.max(0, Math.floor(g));
+    var acc = readJson(ACC_KEY, {});
+    if (!acc || typeof acc !== 'object') acc = {};
+    acc.gold = val;
+    writeJson(ACC_KEY, acc);
+    if (window.currentUser && typeof window.currentUser === 'object') window.currentUser.gold = val;
+    findGoldBadges().forEach(function (el) { el.textContent = val.toLocaleString('tr-TR') + ' Akçe'; });
+  }
+
+  function getGold() { var g = readStoredGold(); writeAllGold(g); return g; }
+  function spendGold(cost) { var cur = getGold(); if (cur < cost) return false; writeAllGold(cur - cost); return true; }
+  function addGold(amt) { writeAllGold(getGold() + Math.max(0, Math.floor(amt))); }
+
+  function levelCost(lvl) { return Math.round(2500 * Math.pow(lvl, 1.38) + (lvl - 1) * 900); }
+  function levelMeta(lvl) {
+    var l = Math.max(1, Math.min(MAX_LEVEL, lvl || 1));
+    return {
+      seviye: l,
+      maxEv: Math.min(72, 18 + (l - 1) * 2),
+      tabanNufus: 10 + (l - 1) * 3,
+      yukseklik: Math.min(640, 480 + (l - 1) * 1.6)
+    };
+  }
+
+  function getState() {
+    var s = readJson(KEY, null);
+    if (!s || typeof s !== 'object') {
+      s = {
+        seviye: 1, tema: 'altin', doku: 'cini', isikMod: 'kandil', kapi: 'bab',
+        fener: true, yazit: 'Devlet-i Aliyye • Yıldız Sarayı',
+        dinner: { active: false, hour: '20:30' },
+        owned: { tema: ['altin'], doku: ['cini'], isik: ['kandil'], kapi: ['bab'], fener: false, yazit: false },
+        evler: [{ id: 'ev_1', tip: 'kosk', ad: 'Hünkâr Köşkü', kat: 1 }],
+        susler: [{ id: 's_1', tur: 'cesme', ad: 'Şadırvan Çeşme', etiket: '⛲' }]
+      };
+      writeJson(KEY, s);
+    }
+    if (!s.dinner) s.dinner = { active: false, hour: '20:30' };
+    if (!s.owned) s.owned = { tema: ['altin'], doku: ['cini'], isik: ['kandil'], kapi: ['bab'], fener: false, yazit: false };
+    if (!Array.isArray(s.evler)) s.evler = [];
+    if (!Array.isArray(s.susler)) s.susler = [];
+    return s;
+  }
+
+  function hunkarToast(baslik, alt) {
+    var t = document.getElementById('promoToast'), tt = document.getElementById('promoToastTitle'), ts = document.getElementById('promoToastSub');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'promoToast'; t.className = 'promo-toast';
+      t.innerHTML = '<div id="promoToastTitle" style="font-weight:900;color:#fef08a"></div><div id="promoToastSub" style="font-size:12.5px;margin-top:2px"></div>';
+      document.body.appendChild(t); tt = document.getElementById('promoToastTitle'); ts = document.getElementById('promoToastSub');
+    }
+    tt.textContent = baslik; ts.textContent = alt; t.classList.add('show');
+    clearTimeout(hunkarToast._tm); hunkarToast._tm = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  function calcNufus(s) {
+    var m = levelMeta(s.seviye), total = m.tabanNufus;
+    s.evler.forEach(function (ev) {
+      var def = YAPILAR.find(function (y) { return y.id === ev.tip; });
+      total += (def ? def.nufus : 5) + Math.max(0, (ev.kat || 1) - 1) * 2;
+    });
+    return total;
+  }
+
+  function syncNpcs(s) {
+    var target = Math.min(24, Math.max(6, Math.floor(calcNufus(s) / 3)));
+    while (npcs.length < target) {
+      var r = ROLLER[npcs.length % ROLLER.length];
+      var dir = Math.random() < 0.5 ? -1 : 1;
+      npcs.push({
+        ad: r.rol + ' #' + (npcs.length + 1), rol: r.rol, renk: r.renk,
+        x: 6 + Math.random() * 88, bottom: 2 + Math.random() * 9,
+        speed: (0.004 + Math.random() * 0.003) * dir,
+        bobPhase: Math.random() * Math.PI * 2, speech: '', speechUntil: 0, el: null, bubbleEl: null
+      });
+    }
+    if (npcs.length > target) npcs.length = target;
+  }
+
+  function injectCss() {
+    if (document.getElementById('yildizSarayiV8Css')) return;
+    var st = document.createElement('style'); st.id = 'yildizSarayiV8Css';
+    st.textContent = [
+      '@keyframes ys8Shine{0%{left:-85%}55%,100%{left:135%}}',
+      '.hub-btn.yildiz-lux{position:relative;overflow:hidden;opacity:1 !important;cursor:pointer !important;border:2px solid #fef08a !important;background:linear-gradient(125deg,#180e07 0%,#6b420b 38%,#fef08a 52%,#2b1709 70%,#0f0905 100%) !important;background-size:220% 220% !important;color:#fffbeb !important}',
+      '.hub-btn.yildiz-lux::after{content:"";position:absolute;top:0;left:-85%;width:45%;height:100%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,251,235,.6),transparent);animation:ys8Shine 3.4s ease-in-out infinite;pointer-events:none}',
+      '.ys8-modal{position:fixed;inset:0;z-index:1800;display:none;align-items:center;justify-content:center;padding:8px;background:rgba(4,3,3,.9);backdrop-filter:blur(6px)}',
+      '.ys8-modal.open{display:flex}',
+      '.ys8-shell{width:min(1320px,98vw);max-height:96vh;overflow:auto;border-radius:22px;padding:14px;border:2px solid #fef08a;background:linear-gradient(170deg,#180d09,#080505);display:flex;flex-direction:column;gap:10px}',
+      '.ys8-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid rgba(254,240,138,.35);padding-bottom:8px}',
+      '.ys8-title{font-family:var(--calligraphy,Georgia,serif);font-size:22px;font-weight:900;color:#fef08a}',
+      '.ys8-stage{position:relative;width:100%;min-height:470px;border-radius:18px;overflow:hidden;border:2px solid rgba(254,240,138,.85);display:flex;flex-direction:column;justify-content:flex-end}',
+      '.ys8-sky{position:absolute;inset:0;z-index:0}',
+      '.ys8-glow{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 18%,var(--ys-isik,rgba(254,240,138,.38)),transparent 62%);pointer-events:none}',
+      '.ys8-banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:40;padding:4px 16px;border-radius:999px;font-weight:900;font-size:12px;color:#fef08a;background:rgba(12,7,5,.9);border:1.5px solid #fef08a;white-space:nowrap}',
+      '.ys8-district{position:relative;z-index:3;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px 8px;align-items:end;padding:42px 14px 8px;max-height:285px;overflow-y:auto}',
+      '.ys8-house{display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:2px;border-radius:8px;background:rgba(0,0,0,.22);border-bottom:3px solid rgba(254,240,138,.55)}',
+      '.ys8-house-tag{font-size:8.5px;font-weight:900;color:#fef08a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:82px}',
+      '.ys8-props-row{position:relative;z-index:4;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:5px 14px;border-top:1px solid rgba(254,240,138,.35);min-height:34px}',
+      '.ys8-prop{font-size:18px;cursor:pointer}',
+      '.ys8-yard{position:relative;z-index:5;height:132px;border-top:2px solid rgba(254,240,138,.65);overflow:hidden}',
+      '.ys8-table{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:5px 16px;border-radius:999px;background:linear-gradient(90deg,#7c2d12,#fef08a,#7c2d12);color:#1a0a04;font-weight:900;font-size:10.5px;border:1.5px solid #fffbeb;z-index:6;white-space:nowrap;display:none}',
+      '.ys8-table.show{display:block}',
+      '.ys8-npc{position:absolute;transform:translate3d(-50%,0,0);cursor:pointer;display:flex;flex-direction:column;align-items:center;will-change:transform}',
+      '.ys8-bubble{position:relative;margin-bottom:3px;max-width:225px;padding:5px 9px;border-radius:10px;background:rgba(255,251,235,.98);color:#1c0b06;font-size:10.5px;font-weight:800;line-height:1.25;border:1.5px solid #f59e0b;text-align:center;pointer-events:none}',
+      '.ys8-dot{width:12px;height:12px;border-radius:999px;border:2px solid #fffbeb;box-shadow:0 0 8px currentColor}',
+      '.ys8-lbl{font-size:9px;font-weight:800;color:#fffbeb;background:rgba(0,0,0,.72);padding:1px 5px;border-radius:999px;margin-top:2px;white-space:nowrap}',
+      '.ys8-drawer{display:none;background:rgba(34,17,12,.96);border:1.5px solid #fef08a;border-radius:14px;padding:10px 12px;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}',
+      '.ys8-drawer.open{display:flex}',
+      '.ys8-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:8px}',
+      '.ys8-card{background:rgba(28,15,12,.94);border:1.5px solid rgba(254,240,138,.45);border-radius:13px;padding:9px 11px;display:flex;flex-direction:column;gap:6px}',
+      '.ys8-btn{border:1.5px solid #fef08a;border-radius:9px;padding:5px 9px;font-weight:900;font-size:10.5px;line-height:1.15;cursor:pointer;background:linear-gradient(135deg,#fffbeb,#f59e0b 55%,#92400e);color:#180903}',
+      '.ys8-btn.ghost{background:rgba(255,255,255,.06);color:#fef08a}',
+      '.ys8-btn.active{outline:2px solid #fffbeb;box-shadow:0 0 12px rgba(254,240,138,.5)}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function evSvg(tip, tema) {
+    var t = TEMALAR[tema] || TEMALAR.altin;
+    if (tip === 'kule') return '<svg viewBox="0 0 72 78" width="42" height="46"><rect x="20" y="22" width="32" height="50" rx="4" fill="' + t.duvar + '" stroke="' + t.cini + '" stroke-width="2"/><polygon points="16,24 36,4 56,24" fill="' + t.kubbe + '"/><rect x="31" y="48" width="10" height="24" rx="5" fill="#fef08a"/></svg>';
+    if (tip === 'kasir') return '<svg viewBox="0 0 96 76" width="54" height="42"><rect x="10" y="34" width="76" height="36" rx="5" fill="' + t.duvar + '" stroke="' + t.cini + '" stroke-width="2"/><path d="M24 34 Q48 4 72 34 Z" fill="' + t.kubbe + '"/><rect x="41" y="46" width="14" height="24" rx="3" fill="#fef08a"/></svg>';
+    if (tip === 'konak') return '<svg viewBox="0 0 84 72" width="48" height="40"><polygon points="8,36 42,10 76,36" fill="' + t.kubbe + '"/><rect x="16" y="36" width="52" height="30" rx="4" fill="' + t.duvar + '" stroke="' + t.cini + '" stroke-width="1.8"/></svg>';
+    return '<svg viewBox="0 0 92 78" width="52" height="44"><path d="M18 36 Q46 2 74 36 Z" fill="' + t.kubbe + '"/><rect x="14" y="36" width="64" height="36" rx="5" fill="' + t.duvar + '" stroke="' + t.cini + '" stroke-width="2"/></svg>';
+  }
+
+  function buyOption(st, group, key, cost, label) {
+    var arr = st.owned[group] || [];
+    if (arr.indexOf(key) === -1) {
+      if (!spendGold(cost)) { hunkarToast('HAZİNE YETERSİZ', label + ' için ' + cost + ' Akçe gerekli.'); return false; }
+      arr.push(key); st.owned[group] = arr;
+      hunkarToast('SATIN ALINDI', label + ' açıldı.');
+    }
+    return true;
+  }
+
+  function renderSaray() {
+    var modal = document.getElementById('yildizSarayiV8Modal');
+    if (!modal) return;
+    var s = getState(), meta = levelMeta(s.seviye);
+    var tema = TEMALAR[s.tema] || TEMALAR.altin, doku = DOKULAR[s.doku] || DOKULAR.cini;
+    var isik = ISIK_MODLARI[s.isikMod] || ISIK_MODLARI.kandil, kapi = KAPILAR[s.kapi] || KAPILAR.bab;
+    var gold = getGold(), nufus = calcNufus(s);
+    syncNpcs(s);
+
+    var stage = document.getElementById('ys8Stage');
+    stage.style.height = meta.yukseklik + 'px';
+    stage.style.setProperty('--ys-isik', s.fener ? tema.isik : 'rgba(15,23,42,.18)');
+
+    var districtHtml = s.evler.map(function (ev, i) {
+      return '<div class="ys8-house" data-ev="' + i + '" title="Tıkla: Kat artır • Shift+Tıkla: Kaldır">' +
+        evSvg(ev.tip, s.tema) + '<span class="ys8-house-tag">' + ev.ad + ' K' + (ev.kat || 1) + '</span></div>';
+    }).join('');
+
+    var propsHtml = s.susler.map(function (sp, i) {
+      return '<span class="ys8-prop" data-sus-idx="' + i + '" title="' + sp.ad + ' (Tıkla: Kaldır)">' + sp.etiket + '</span>';
+    }).join('');
+
+    stage.innerHTML =
+      '<div class="ys8-sky" style="background:' + isik.sky + '"></div>' +
+      '<div class="ys8-glow"></div>' +
+      '<div class="ys8-banner">' + kapi.simge + ' ' + s.yazit + ' • ' + kapi.ad + ' • Sv.' + meta.seviye + '/' + MAX_LEVEL + '</div>' +
+      '<div class="ys8-district">' + districtHtml + '</div>' +
+      '<div class="ys8-props-row">' + propsHtml + '</div>' +
+      '<div class="ys8-yard" style="background:' + doku.bg + ',linear-gradient(180deg,#2c1911,#140b07)">' +
+        '<div class="ys8-table ' + (s.dinner.active ? 'show' : '') + '">🍽️ Akşam Yemeği • Saat ' + s.dinner.hour + ' • Halk Sofrada</div>' +
+      '</div>';
+
+    var yard = stage.querySelector('.ys8-yard');
+    npcs.forEach(function (g, i) {
+      var el = document.createElement('div');
+      el.className = 'ys8-npc'; el.style.color = g.renk; el.style.left = g.x + '%'; el.style.bottom = g.bottom + '%'; el.style.zIndex = String(10 + i);
+      el.innerHTML = '<div class="ys8-bubble" style="display:none"></div><div class="ys8-dot"></div><div class="ys8-lbl">' + g.ad + '</div>';
+      el.onclick = function () {
+        selectedNpcIndex = i;
+        var pick = SOZLER[Math.floor(Math.random() * SOZLER.length)];
+        g.speech = pick.metin; g.speechUntil = performance.now() + 9000; activeWish = pick.tur;
+        document.getElementById('ys8ReplyTarget').textContent = 'Muhatap: ' + g.ad;
+      };
+      yard.appendChild(el); g.el = el; g.bubbleEl = el.querySelector('.ys8-bubble');
+    });
+
+    document.getElementById('ys8Stats').textContent =
+      gold.toLocaleString('tr-TR') + ' Akçe • Sv.' + meta.seviye + '/' + MAX_LEVEL + ' • Nüfus: ' + nufus + ' • Yapı: ' + s.evler.length + '/' + meta.maxEv;
+
+    var buyuBtn = document.getElementById('ys8BuyutBtn');
+    if (meta.seviye < MAX_LEVEL) {
+      var cost = levelCost(meta.seviye + 1);
+      buyuBtn.disabled = false;
+      buyuBtn.textContent = 'Büyüt → Sv.' + (meta.seviye + 1) + ' (' + cost.toLocaleString('tr-TR') + ')';
+      buyuBtn.onclick = function () {
+        if (!spendGold(cost)) { hunkarToast('HAZİNE YETERSİZ', cost + ' Akçe gerekli.'); return; }
+        var st = getState(); st.seviye++; writeJson(KEY, st);
+        hunkarToast('SARAY BÜYÜDÜ', 'Seviye ' + st.seviye + ' oldu.'); renderSaray();
+      };
+    } else { buyuBtn.disabled = true; buyuBtn.textContent = 'Azami (99)'; }
+
+    document.getElementById('ys8BuildList').innerHTML = YAPILAR.map(function (y) {
+      return '<button type="button" class="ys8-btn" data-build="' + y.id + '">' + y.ad + ' (' + y.bedel + ')</button>';
+    }).join('');
+    document.getElementById('ys8SusList').innerHTML = SUSLER.map(function (sp) {
+      return '<button type="button" class="ys8-btn ghost" data-sus="' + sp.id + '">' + sp.etiket + ' ' + sp.ad + ' (' + sp.bedel + ')</button>';
+    }).join('');
+    document.getElementById('ys8TemaList').innerHTML = Object.keys(TEMALAR).map(function (k) {
+      var o = (s.owned.tema || []).indexOf(k) !== -1;
+      return '<button type="button" class="ys8-btn ghost ' + (s.tema === k ? 'active' : '') + '" data-tema="' + k + '">' + TEMALAR[k].ad + (o ? ' ✓' : ' (' + TEMALAR[k].bedel + ')') + '</button>';
+    }).join('');
+    document.getElementById('ys8DokuList').innerHTML = Object.keys(DOKULAR).map(function (k) {
+      var o = (s.owned.doku || []).indexOf(k) !== -1;
+      return '<button type="button" class="ys8-btn ghost ' + (s.doku === k ? 'active' : '') + '" data-doku="' + k + '">' + DOKULAR[k].ad + (o ? ' ✓' : ' (' + DOKULAR[k].bedel + ')') + '</button>';
+    }).join('');
+    document.getElementById('ys8IsikList').innerHTML = Object.keys(ISIK_MODLARI).map(function (k) {
+      var o = (s.owned.isik || []).indexOf(k) !== -1;
+      return '<button type="button" class="ys8-btn ghost ' + (s.isikMod === k ? 'active' : '') + '" data-isik="' + k + '">' + ISIK_MODLARI[k].ad + (o ? ' ✓' : ' (' + ISIK_MODLARI[k].bedel + ')') + '</button>';
+    }).join('');
+    document.getElementById('ys8KapiList').innerHTML = Object.keys(KAPILAR).map(function (k) {
+      var o = (s.owned.kapi || []).indexOf(k) !== -1;
+      return '<button type="button" class="ys8-btn ghost ' + (s.kapi === k ? 'active' : '') + '" data-kapi="' + k + '">' + KAPILAR[k].simge + ' ' + KAPILAR[k].ad + (o ? ' ✓' : ' (' + KAPILAR[k].bedel + ')') + '</button>';
+    }).join('');
+
+    document.getElementById('ys8HourSelect').value = s.dinner.hour || '20:30';
+    document.getElementById('ys8Yazit').value = s.yazit || '';
+    document.getElementById('ys8YazitBtn').textContent = s.owned.yazit ? 'Yaz' : 'Yaz (600)';
+    document.getElementById('ys8Fener').textContent = s.owned.fener ? (s.fener ? 'Fener: Açık' : 'Fener: Kapalı') : 'Fener (500)';
+
+    stage.querySelectorAll('.ys8-house').forEach(function (el) {
+      el.onclick = function (e) {
+        var idx = Number(el.getAttribute('data-ev')), st = getState(), item = st.evler[idx];
+        if (!item) return;
+        if (e.shiftKey) { st.evler.splice(idx, 1); hunkarToast('YIKIM', item.ad + ' kaldırıldı.'); }
+        else { item.kat = (item.kat || 1) + 1; hunkarToast('KAT YÜKSELDİ', item.ad + ' K' + item.kat); }
+        writeJson(KEY, st); renderSaray();
+      };
+    });
+    stage.querySelectorAll('.ys8-prop').forEach(function (el) {
+      el.onclick = function () { var idx = Number(el.getAttribute('data-sus-idx')), st = getState(); st.susler.splice(idx, 1); writeJson(KEY, st); renderSaray(); };
+    });
+
+    document.querySelectorAll('[data-build]').forEach(function (btn) {
+      btn.onclick = function () {
+        var st = getState(), m = levelMeta(st.seviye);
+        if (st.evler.length >= m.maxEv) { hunkarToast('KAPASİTE DOLU', 'Sarayı büyütün.'); return; }
+        var y = YAPILAR.find(function (x) { return x.id === btn.getAttribute('data-build'); });
+        if (!y || !spendGold(y.bedel)) { hunkarToast('HAZİNE YETERSİZ', y.ad + ' için ' + y.bedel + ' Akçe gerekli.'); return; }
+        st.evler.push({ id: 'ev_' + Date.now(), tip: y.id, ad: y.ad, kat: 1 });
+        writeJson(KEY, st); hunkarToast('İNŞA', y.ad + ' zemine eklendi.'); renderSaray();
+      };
+    });
+    document.querySelectorAll('[data-sus]').forEach(function (btn) {
+      btn.onclick = function () {
+        var sp = SUSLER.find(function (x) { return x.id === btn.getAttribute('data-sus'); });
+        if (!sp || !spendGold(sp.bedel)) { hunkarToast('HAZİNE YETERSİZ', sp.ad + ' için ' + sp.bedel + ' Akçe gerekli.'); return; }
+        var st = getState(); st.susler.push({ id: 's_' + Date.now(), tur: sp.tur, ad: sp.ad, etiket: sp.etiket });
+        if (activeWish && activeWish === sp.tur) { activeWish = ''; addGold(650); hunkarToast('İSTEK KARŞILANDI', '+650 Akçe bahşiş.'); }
+        writeJson(KEY, st); renderSaray();
+      };
+    });
+    document.querySelectorAll('[data-tema]').forEach(function (btn) {
+      btn.onclick = function () { var k = btn.getAttribute('data-tema'), st = getState(); if (buyOption(st, 'tema', k, TEMALAR[k].bedel, TEMALAR[k].ad)) { st.tema = k; writeJson(KEY, st); renderSaray(); } };
+    });
+    document.querySelectorAll('[data-doku]').forEach(function (btn) {
+      btn.onclick = function () { var k = btn.getAttribute('data-doku'), st = getState(); if (buyOption(st, 'doku', k, DOKULAR[k].bedel, DOKULAR[k].ad)) { st.doku = k; writeJson(KEY, st); renderSaray(); } };
+    });
+    document.querySelectorAll('[data-isik]').forEach(function (btn) {
+      btn.onclick = function () { var k = btn.getAttribute('data-isik'), st = getState(); if (buyOption(st, 'isik', k, ISIK_MODLARI[k].bedel, ISIK_MODLARI[k].ad)) { st.isikMod = k; writeJson(KEY, st); renderSaray(); } };
+    });
+    document.querySelectorAll('[data-kapi]').forEach(function (btn) {
+      btn.onclick = function () { var k = btn.getAttribute('data-kapi'), st = getState(); if (buyOption(st, 'kapi', k, KAPILAR[k].bedel, KAPILAR[k].ad)) { st.kapi = k; writeJson(KEY, st); renderSaray(); } };
+    });
+  }
+
+  function tick(ts) {
+    var modal = document.getElementById('yildizSarayiV8Modal');
+    if (!modal || !modal.classList.contains('open')) { rafId = null; return; }
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(50, ts - lastTs); lastTs = ts;
+    var st = getState();
+
+    bubbleTimer += dt;
+    if (bubbleTimer > 5500 && npcs.length) {
+      bubbleTimer = 0;
+      if (npcs.filter(function (x) { return x.speech && ts < x.speechUntil; }).length < 2) {
+        var gPick = npcs[Math.floor(Math.random() * npcs.length)];
+        var sPick = SOZLER[Math.floor(Math.random() * SOZLER.length)];
+        gPick.speech = st.dinner.active ? ('Sofrada ' + st.dinner.hour + ' bekleniyor hünkârım!') : sPick.metin;
+        gPick.speechUntil = ts + 9000; activeWish = sPick.tur;
+      }
+    }
+
+    for (var i = 0; i < npcs.length; i++) {
+      var g = npcs[i];
+      if (st.dinner.active) {
+        var targetX = 14 + (i / Math.max(1, npcs.length - 1)) * 72;
+        g.x += (targetX - g.x) * 0.04; g.bottom += (4 - g.bottom) * 0.08;
+      } else {
+        var speaking = !!(g.speech && ts < g.speechUntil);
+        g.x += g.speed * dt * (speaking ? 0.12 : 1);
+        if (g.x > 93) { g.x = 93; g.speed = -Math.abs(g.speed); }
+        if (g.x < 7)  { g.x = 7;  g.speed = Math.abs(g.speed); }
+      }
+      var bob = Math.sin(ts * 0.0025 + g.bobPhase) * 1.0;
+      if (g.el) { g.el.style.left = g.x + '%'; g.el.style.bottom = g.bottom + '%'; g.el.style.transform = 'translate3d(-50%,' + bob.toFixed(1) + 'px,0)'; }
+      if (g.bubbleEl) {
+        var show = !!(g.speech && ts < g.speechUntil);
+        if (show) { if (g.bubbleEl.style.display !== 'block') g.bubbleEl.style.display = 'block'; if (g.bubbleEl.textContent !== g.speech) g.bubbleEl.textContent = g.speech; }
+        else if (g.bubbleEl.style.display !== 'none') g.bubbleEl.style.display = 'none';
+      }
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function openSaray() {
+    var modal = document.getElementById('yildizSarayiV8Modal');
+    if (!modal) return;
+    modal.classList.add('open'); renderSaray(); lastTs = 0;
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  function mount() {
+    injectCss();
+    var btn = document.querySelector('.hub-btn.yildiz-locked, #btnYildizSarayi');
+    if (!btn) document.querySelectorAll('#hubView .hub-column button').forEach(function (b) { if (/yıldız|yildiz/i.test(b.textContent || '')) btn = b; });
+    if (btn) {
+      btn.disabled = false; btn.removeAttribute('disabled'); btn.classList.remove('yildiz-locked'); btn.classList.add('yildiz-lux');
+      var sub = btn.querySelector('.hub-btn-sub'); if (sub) sub.textContent = '99 Seviye Saray • Ziyafet & Muhabbet';
+      var icon = btn.querySelector('span:last-child'); if (icon) icon.textContent = '✦';
+      btn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openSaray(); };
+    }
+    if (!document.getElementById('yildizSarayiV8Modal')) {
+      var m = document.createElement('div'); m.id = 'yildizSarayiV8Modal'; m.className = 'ys8-modal';
+      m.innerHTML =
+        '<div class="ys8-shell">' +
+          '<div class="ys8-top">' +
+            '<div class="ys8-title">✦ YILDIZ SARAYI ✦</div>' +
+            '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+              '<span class="badge" id="ys8Stats">0 Akçe</span>' +
+              '<button type="button" class="ys8-btn ghost" id="ys8DinnerToggle">🍽️ Davetiye</button>' +
+              '<button type="button" class="ys8-btn" id="ys8BuyutBtn">Büyüt</button>' +
+              '<button type="button" class="ys8-btn ghost" id="ys8Close">Kapat</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ys8-drawer" id="ys8DinnerDrawer">' +
+            '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+              '<strong style="color:#fef08a;font-size:11.5px">Akşam Yemeği:</strong>' +
+              '<select id="ys8HourSelect" style="padding:4px 7px;border-radius:8px;background:#0f0806;color:#fef08a;border:1px solid rgba(254,240,138,.5);font-size:11px">' +
+                '<option value="18:30">18:30</option><option value="19:30">19:30</option><option value="20:30">20:30</option><option value="21:30">21:30</option><option value="22:30">22:30</option>' +
+              '</select>' +
+              '<button type="button" class="ys8-btn" id="ys8InviteBtn">Davetiye Bas (1.200)</button>' +
+              '<button type="button" class="ys8-btn ghost" id="ys8ServeBtn">Sofrayı Aç (+900)</button>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+              '<span class="badge" id="ys8ReplyTarget" style="font-size:10px">Muhatap: Sadrazam #1</span>' +
+              '<select id="ys8ReplySelect" style="padding:4px 7px;border-radius:8px;background:#0f0806;color:#fef08a;border:1px solid rgba(254,240,138,.5);font-size:11px">' +
+                HUNKAR_CEVAPLARI.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') +
+              '</select>' +
+              '<button type="button" class="ys8-btn" id="ys8ReplyBtn">Cevap Ver</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ys8-stage" id="ys8Stage"></div>' +
+          '<div class="ys8-grid">' +
+            '<div class="ys8-card"><strong style="color:#fef08a;font-size:11.5px">Yapılar &amp; Süsler</strong><div id="ys8BuildList" style="display:flex;flex-wrap:wrap;gap:5px"></div><div id="ys8SusList" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>' +
+            '<div class="ys8-card"><strong style="color:#fef08a;font-size:11.5px">Akçeli Özelleştirme</strong><div id="ys8TemaList" style="display:flex;flex-wrap:wrap;gap:5px"></div><div id="ys8DokuList" style="display:flex;flex-wrap:wrap;gap:5px"></div><div id="ys8IsikList" style="display:flex;flex-wrap:wrap;gap:5px"></div><div id="ys8KapiList" style="display:flex;flex-wrap:wrap;gap:5px"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="ys8Yazit" placeholder="Saray kitabesi..." style="flex:1;min-width:140px;padding:5px 8px;border-radius:8px;border:1px solid rgba(254,240,138,.5);background:#0f0806;color:#fffbeb;font-size:11px"/><button type="button" class="ys8-btn" id="ys8YazitBtn">Yaz (600)</button><button type="button" class="ys8-btn ghost" id="ys8Fener">Fener</button></div></div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(m);
+
+      document.getElementById('ys8Close').onclick = function () { m.classList.remove('open'); };
+      m.onclick = function (e) { if (e.target === m) m.classList.remove('open'); };
+      document.getElementById('ys8DinnerToggle').onclick = function () {
+        document.getElementById('ys8DinnerDrawer').classList.toggle('open');
+      };
+      document.getElementById('ys8ReplyBtn').onclick = function () {
+        var npc = npcs[selectedNpcIndex] || npcs[0];
+        if (!npc) return;
+        npc.speech = 'Hünkârım: "' + document.getElementById('ys8ReplySelect').value + '"';
+        npc.speechUntil = performance.now() + 9500;
+        hunkarToast('HÜNKÂR KELÂMI', npc.ad + ' ile muhabbet edildi.');
+      };
+      document.getElementById('ys8InviteBtn').onclick = function () {
+        if (!spendGold(1200)) { hunkarToast('HAZİNE YETERSİZ', '1.200 Akçe gerekli.'); return; }
+        var st = getState(); st.dinner.active = true; st.dinner.hour = document.getElementById('ys8HourSelect').value;
+        writeJson(KEY, st); hunkarToast('DAVETİYE BASILDI', 'Saat ' + st.dinner.hour + ' için halk toplandı.'); renderSaray();
+      };
+      document.getElementById('ys8ServeBtn').onclick = function () {
+        var st = getState();
+        if (!st.dinner.active) { hunkarToast('SOFRA YOK', 'Önce davetiye basın.'); return; }
+        st.dinner.active = false; writeJson(KEY, st); addGold(900);
+        hunkarToast('AFİYET OLSUN HÜNKÂRIM', '+900 Akçe şükran.'); renderSaray();
+      };
+      document.getElementById('ys8YazitBtn').onclick = function () {
+        var st = getState();
+        if (!st.owned.yazit && !spendGold(600)) { hunkarToast('HAZİNE YETERSİZ', '600 Akçe gerekli.'); return; }
+        st.owned.yazit = true; st.yazit = (document.getElementById('ys8Yazit').value || '').trim() || 'Devlet-i Aliyye • Yıldız Sarayı';
+        writeJson(KEY, st); renderSaray();
+      };
+      document.getElementById('ys8Fener').onclick = function () {
+        var st = getState();
+        if (!st.owned.fener && !spendGold(500)) { hunkarToast('HAZİNE YETERSİZ', '500 Akçe gerekli.'); return; }
+        st.owned.fener = true; st.fener = !st.fener; writeJson(KEY, st); renderSaray();
+      };
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+  setTimeout(mount, 350);
+})();
+</script>
+<script id="fetihSarayNufusSenkron">
+(function () {
+  var NUFUS_KEY = 'fetih_2027_saray_nufus_v1';
+  var SARAY_KEY = 'fetih_2027_yildiz_sarayi_v8';
+
+  var YAPILAR_NUFUS = {
+    kosk: 60,
+    kasir: 110,
+    konak: 45,
+    kule: 85
+  };
+
+  function readJson(k, fb) {
+    try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fb : v; }
+    catch (e) { return fb; }
+  }
+
+  function hesaplaSarayNufusu() {
+    var s = readJson(SARAY_KEY, null);
+    if (!s || typeof s !== 'object') return 0;
+
+    var lvl = Math.max(1, Math.min(99, Number(s.seviye || 1)));
+    // Seviye ve yapı/kat sayısına göre yüksek nüfus desteği
+    var nufus = (lvl * 120) + Math.floor(Math.pow(lvl, 1.85) * 8);
+
+    var evler = Array.isArray(s.evler) ? s.evler : [];
+    for (var i = 0; i < evler.length; i++) {
+      var ev = evler[i] || {};
+      var taban = YAPILAR_NUFUS[ev.tip] || 50;
+      var kat = Math.max(1, Number(ev.kat || 1));
+      nufus += taban + (kat - 1) * 25;
+    }
+
+    var susler = Array.isArray(s.susler) ? s.susler : [];
+    nufus += susler.length * 12;
+
+    return Math.max(0, Math.floor(nufus));
+  }
+
+  function siralamayiGuncelle(nufus) {
+    var fmt = nufus.toLocaleString('tr-TR') + ' Nüfus';
+
+    // Oyuncuya ait sıralama satırlarını bul ve nüfusu eşitle
+    var satirlar = document.querySelectorAll(
+      '[data-player="true"], [data-me="true"], .leaderboard-row.me, .rank-row.is-me, .siralama-satir.ben, tr.ben'
+    );
+    satirlar.forEach(function (row) {
+      var hedef = row.querySelector('[data-nufus], .nufus, .pop, .population, .rank-pop');
+      if (hedef) {
+        hedef.textContent = fmt;
+        hedef.setAttribute('data-nufus', String(nufus));
+      }
+    });
+
+    // Metin içinde "(Sen)" veya "Sen" geçen sıralama kartlarındaki nüfus rozetlerini güncelle
+    document.querySelectorAll('tr, li, .rank-item, .leaderboard-item, .siralama-item').forEach(function (item) {
+      var txt = item.textContent || '';
+      if (!/\bsen\b|\(sen\)/i.test(txt)) return;
+      item.querySelectorAll('span, strong, small, div').forEach(function (el) {
+        if (el.children.length === 0 && /\bnüfus\b/i.test(el.textContent || '')) {
+          el.textContent = fmt;
+        }
+      });
+    });
+
+    // Saray üstündeki nüfus göstergesini de birebir aynı yap
+    var stats = document.getElementById('ys8Stats');
+    if (stats) {
+      stats.textContent = stats.textContent.replace(/Nüfus:\s*[\d.,]+/i, 'Nüfus: ' + nufus.toLocaleString('tr-TR'));
+    }
+  }
+
+  function senkronla() {
+    var nufus = hesaplaSarayNufusu();
+    try { localStorage.setItem(NUFUS_KEY, String(nufus)); } catch (e) {}
+    window.FetihSarayNufus = nufus;
+    siralamayiGuncelle(nufus);
+    window.dispatchEvent(new CustomEvent('fetih:sarayNufusDegisti', { detail: { nufus: nufus } }));
+    return nufus;
+  }
+
+  // Saray içindeki tıklamalardan sonra nüfusu anında çek
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest('#yildizSarayiV8Modal')) {
+      setTimeout(senkronla, 60);
+    }
+  });
+
+  window.FetihSenkronNufus = senkronla;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', senkronla);
+  } else {
+    senkronla();
+  }
+  setInterval(senkronla, 1500);
+})();
+</script>
 </body>
 </html>
