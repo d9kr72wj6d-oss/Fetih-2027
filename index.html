@@ -3818,6 +3818,71 @@ currentUser.stamina=Math.max(0,prevStam-15);
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   setTimeout(() => mo.disconnect(), 10000);
 })();
+
+(function patchFetih2027(){
+  var TARGETS = ['SAİD EMİR YARDIMCIOĞLU', 'EŞREF TEK'];
+  var PATCH_SP = 4250;
+  var PATCH_STARS = 4;
+
+  function isTargetAccount(obj){
+    if(!obj) return false;
+    var text = ((obj.ruler || '') + ' ' + (obj.key || '')).toLocaleUpperCase('tr-TR');
+    return TARGETS.some(function(name){ return text.indexOf(name) !== -1; });
+  }
+
+  function applyPatchToRecord(rec){
+    if(!rec || !isTargetAccount(rec)) return rec;
+    rec.sp = Math.max(Number(rec.sp || 0), PATCH_SP);
+    rec.seasonSp = Math.max(Number(rec.seasonSp || 0), PATCH_SP);
+    rec.dehaStars = PATCH_STARS;
+    rec._deha4Patched = true;
+    return rec;
+  }
+
+  if(typeof saveAccount === 'function' && !saveAccount._patchedByFetih){
+    var origSaveAccount = saveAccount;
+    saveAccount = function(u){
+      if(u && isTargetAccount(u)){
+        applyPatchToRecord(u);
+      }
+      var res = origSaveAccount.apply(this, arguments);
+      try{
+        if(typeof readDB === 'function' && typeof writeDB === 'function'){
+          var db = readDB();
+          var changed = false;
+          Object.keys(db || {}).forEach(function(k){
+            if(isTargetAccount(db[k])){
+              applyPatchToRecord(db[k]);
+              changed = true;
+            }
+          });
+          if(changed) writeDB(db);
+        }
+      }catch(e){}
+      return res;
+    };
+    saveAccount._patchedByFetih = true;
+  }
+
+  try{
+    if(typeof readDB === 'function' && typeof writeDB === 'function'){
+      var dbNow = readDB();
+      var touched = false;
+      Object.keys(dbNow || {}).forEach(function(k){
+        if(isTargetAccount(dbNow[k])){
+          applyPatchToRecord(dbNow[k]);
+          touched = true;
+        }
+      });
+      if(touched) writeDB(dbNow);
+    }
+    if(typeof currentUser !== 'undefined' && isTargetAccount(currentUser)){
+      applyPatchToRecord(currentUser);
+    }
+    if(typeof renderLeaderboard === 'function') renderLeaderboard();
+  }catch(e){}
+})();
+
 </script>
 </body>
 </html>
