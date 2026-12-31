@@ -3883,6 +3883,79 @@ currentUser.stamina=Math.max(0,prevStam-15);
   }catch(e){}
 })();
 
+(function patchOnlineEarlyEnd(){
+  var GRACE_MS = 6000;
+  var matchStartedAt = 0;
+  var matchFinished = false;
+  var lastRoomCode = '';
+
+  function currentRoomCode(){
+    try{
+      if(typeof onlineRoomCode !== 'undefined' && onlineRoomCode) return String(onlineRoomCode);
+      if(typeof onlineCurrentRoom !== 'undefined' && onlineCurrentRoom && onlineCurrentRoom.code) return String(onlineCurrentRoom.code);
+    }catch(e){}
+    return '';
+  }
+
+  function markMatchStart(){
+    matchStartedAt = Date.now();
+    matchFinished = false;
+    lastRoomCode = currentRoomCode();
+  }
+
+  // Online sefer başlatılırken süreyi sıfırla
+  ['startOnlineHostMatch', 'pushOnlineState'].forEach(function(fnName){
+    try{
+      var orig = window[fnName];
+      if(typeof orig === 'function' && !orig._earlyEndPatched){
+        window[fnName] = function(){
+          markMatchStart();
+          return orig.apply(this, arguments);
+        };
+        window[fnName]._earlyEndPatched = true;
+      }
+    }catch(e){}
+  });
+
+  // winOv açılışını ilk 6 saniyede ve çift tetikte engelle
+  try{
+    var winOv = document.getElementById('winOv');
+    if(winOv && winOv.classList && !winOv.classList._earlyEndPatched){
+      var origAdd = winOv.classList.add.bind(winOv.classList);
+      winOv.classList.add = function(){
+        var args = Array.prototype.slice.call(arguments);
+        var codeNow = currentRoomCode();
+        if(codeNow && codeNow !== lastRoomCode){
+          markMatchStart();
+        }
+        var isOnlineActive = !!codeNow;
+        var inGrace = isOnlineActive && matchStartedAt && (Date.now() - matchStartedAt < GRACE_MS);
+        if(args.indexOf('active') !== -1 && (inGrace || matchFinished)){
+          return;
+        }
+        if(args.indexOf('active') !== -1 && isOnlineActive){
+          matchFinished = true;
+        }
+        return origAdd.apply(this, args);
+      };
+      winOv.classList._earlyEndPatched = true;
+    }
+  }catch(e){}
+
+  // Oda değiştiğinde bayrağı tazele
+  setInterval(function(){
+    var codeNow = currentRoomCode();
+    if(codeNow && codeNow !== lastRoomCode){
+      markMatchStart();
+    }
+    if(!codeNow){
+      matchFinished = false;
+      matchStartedAt = 0;
+      lastRoomCode = '';
+    }
+  }, 500);
+})();
+
 </script>
 </body>
 </html>
