@@ -3754,110 +3754,71 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setInterval(senkronla, 1500);
 })();
 </script>
-  <style id="zfCleanStyle">
-  /* Kibar, zarif ZÜLFİKAR ünvanı */
-  .zf-title {
+  <style id="zfSandikFinalStyle">
+  /* Görseldeki taç + 2026 + eğik şerit birebir ZÜLFİKAR rozeti */
+  .zf-ref-title {
     display: inline-flex;
     align-items: center;
-    height: 26px;
+    height: 30px;
     vertical-align: middle;
     user-select: none;
-    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.45));
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
   }
-  .zf-title-crown {
+  .zf-ref-crown {
     position: relative;
     z-index: 3;
-    width: 32px;
-    height: 26px;
-    margin-right: -7px;
+    width: 40px;
+    height: 30px;
+    margin-right: -8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 32px;
+    flex: 0 0 40px;
   }
-  .zf-title-crown svg { width: 30px; height: 21px; display: block; }
-  .zf-title-year {
+  .zf-ref-crown svg {
+    width: 38px;
+    height: 26px;
+    display: block;
+  }
+  .zf-ref-year {
     position: absolute;
     bottom: -1px;
     left: 50%;
     transform: translateX(-50%);
     padding: 0 3px;
     border-radius: 2px;
-    background: #240b08;
-    border: 1px solid #f2c85b;
-    color: #ffeaa3;
-    font-size: 6px;
-    font-weight: 800;
+    background: linear-gradient(180deg, #4b120d, #190605);
+    border: 1px solid #ffd875;
+    color: #ffe89e;
+    font-size: 7px;
+    font-weight: 900;
     line-height: 1.15;
+    letter-spacing: 0.06em;
   }
-  .zf-title-bar {
+  .zf-ref-ribbon {
     position: relative;
     z-index: 2;
-    height: 20px;
-    padding: 0 13px 0 12px;
+    height: 24px;
+    padding: 0 18px 0 16px;
     display: inline-flex;
     align-items: center;
-    background: linear-gradient(95deg, #5d150e 0%, #c5301a 52%, #ef6229 82%, #2992ff 100%);
+    background:
+      linear-gradient(180deg, rgba(255, 228, 165, 0.28), transparent 48%),
+      linear-gradient(95deg, #54100a 0%, #c82b18 46%, #f05a24 78%, #2896ff 100%);
     clip-path: polygon(6% 0%, 100% 0%, 93% 100%, 0% 100%);
-    border-top: 1px solid rgba(255,226,155,0.75);
-    border-bottom: 1.5px solid #59b3ff;
-    color: #fff9ee;
-    font-size: 10px;
-    font-weight: 800;
+    border-top: 1px solid rgba(255, 224, 150, 0.85);
+    border-bottom: 2px solid #35a8ff;
+    color: #fff9ed;
+    font-size: 11px;
+    font-weight: 900;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
   }
 
-  /* Profil çerçeveleri (resim koyulan alan için) */
-  .zf-frame-wrap {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    border-radius: 999px;
-  }
-  .zf-frame-gold {
-    padding: 3px;
-    box-shadow: 0 0 0 2px #f2c85b, 0 0 12px rgba(242,200,91,0.55);
-  }
-  .zf-frame-frost {
-    padding: 3px;
-    box-shadow: 0 0 0 2px #7fd8ff, 0 0 14px rgba(127,216,255,0.65);
-  }
-  .zf-frame-emerald {
-    padding: 3px;
-    box-shadow: 0 0 0 2px #36d399, 0 0 12px rgba(54,211,153,0.55);
-  }
-  .zf-frame-zulfikar {
-    padding: 3px;
-    background: conic-gradient(#ffd466, #ff4d2d, #38a3ff, #ffd466);
-    box-shadow: 0 0 16px rgba(255,120,60,0.65);
-  }
-
-  /* Soru kâğıdı Yanma & Donma efektleri */
-  .zf-paper-burn {
-    animation: zfBurn 0.9s ease-out forwards;
-    box-shadow: 0 0 24px rgba(255,110,30,0.85), inset 0 0 18px rgba(255,180,60,0.55) !important;
-    border-color: #ff9d3b !important;
-  }
-  @keyframes zfBurn {
-    0% { filter: brightness(1.35) saturate(1.4); }
-    50% { filter: brightness(1.1) contrast(1.15); }
-    100% { filter: brightness(1); }
-  }
-  .zf-paper-freeze {
-    animation: zfFreeze 0.9s ease-out forwards;
-    box-shadow: 0 0 24px rgba(110,215,255,0.85), inset 0 0 22px rgba(175,240,255,0.65) !important;
-    border-color: #8be0ff !important;
-    background-image: linear-gradient(180deg, rgba(160,232,255,0.22), rgba(20,45,75,0.18)) !important;
-  }
-  @keyframes zfFreeze {
-    0% { filter: hue-rotate(15deg) saturate(1.35); }
-    100% { filter: none; }
-  }
-
-  /* Zülfikar Sandığı Modal */
-  #zfBoxModal {
+  /* Sandıklar modalı */
+  #zfFinalModal {
     position: fixed;
     inset: 0;
     z-index: 2147483647;
@@ -3867,209 +3828,127 @@ currentUser.stamina=Math.max(0,prevStam-15);
     background: rgba(5, 7, 12, 0.82);
     padding: 14px;
   }
-  #zfBoxModal.open { display: flex; }
-  .zf-box-card {
-    width: min(520px, 100%);
-    background: #14151d;
-    border: 1px solid rgba(242,200,91,0.55);
-    border-radius: 14px;
+  #zfFinalModal.open { display: flex; }
+  .zf-final-card {
+    width: min(460px, 100%);
+    background: #14151e;
+    border: 1px solid rgba(255, 216, 117, 0.55);
+    border-radius: 12px;
     padding: 16px;
     color: #f6efe2;
   }
-  .zf-box-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .zf-box-btn {
-    border: 1px solid rgba(242,200,91,0.6);
+  .zf-final-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .zf-final-btn {
+    border: 1px solid rgba(255, 216, 117, 0.65);
     background: linear-gradient(180deg, #a62818, #5d130b);
     color: #fff6e0;
-    font-weight: 700;
+    font-weight: 800;
     font-size: 12px;
-    padding: 8px 13px;
+    padding: 8px 14px;
     border-radius: 8px;
     cursor: pointer;
   }
-  .zf-box-btn.sec { background: #232938; border-color: rgba(255,255,255,0.2); }
-  .zf-box-out {
+  .zf-final-btn.sec {
+    background: #232938;
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .zf-final-box {
     margin-top: 12px;
-    padding: 12px;
+    padding: 14px;
     border-radius: 10px;
-    background: rgba(255,255,255,0.04);
-    border: 1px dashed rgba(242,200,91,0.35);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(255, 216, 117, 0.4);
     min-height: 68px;
-  }
-  .zf-frame-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  #zfQuickOpen {
-    position: fixed;
-    right: 12px;
-    bottom: 12px;
-    z-index: 2147483600;
-    padding: 7px 11px;
-    border-radius: 8px;
-    border: 1px solid rgba(242,200,91,0.6);
-    background: #5d130b;
-    color: #fff6e0;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 </style>
 
-<div id="zfBoxModal" role="dialog" aria-modal="true" aria-label="Zülfikar Sandığı">
-  <div class="zf-box-card">
-    <div class="zf-box-row">
-      <div>
-        <div style="font-size:15px;font-weight:800;color:#ffd875;">Zülfikar Sandığı</div>
-        <div style="font-size:11px;opacity:.75;">ZÜLFİKAR ünvanı + profil çerçeveleri</div>
-      </div>
-      <button type="button" class="zf-box-btn sec" id="zfBoxClose">Kapat</button>
+<div id="zfFinalModal" role="dialog" aria-modal="true" aria-label="Sandıklar">
+  <div class="zf-final-card">
+    <div class="zf-final-row">
+      <div style="font-size:15px;font-weight:800;color:#ffd875;">Zülfikar Sandığı</div>
+      <button type="button" class="zf-final-btn sec" id="zfFinalClose">Kapat</button>
     </div>
 
-    <div class="zf-box-out" id="zfBoxOut">
-      <div style="font-size:12px;opacity:.8;">Sandığı açmak için butona bas.</div>
+    <div class="zf-final-box" id="zfFinalResult">
+      <span style="font-size:12px;opacity:.75;">Sandığı açmak için butona bas.</span>
     </div>
 
-    <div class="zf-box-row" style="margin-top:10px;">
-      <button type="button" class="zf-box-btn" id="zfBoxOpen">Zülfikar Sandığı Aç</button>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="zf-box-btn sec" id="zfTestBurn">Test: Yanma</button>
-        <button type="button" class="zf-box-btn sec" id="zfTestFreeze">Test: Donma</button>
-      </div>
+    <div class="zf-final-row" style="margin-top:12px;">
+      <button type="button" class="zf-final-btn" id="zfFinalOpen">Sandığı Aç</button>
+      <span id="zfFinalEquipped"></span>
     </div>
-
-    <div style="margin-top:12px;font-size:11.5px;font-weight:700;color:#ffd875;">Çerçevelerim (Kuşanmak için tıkla)</div>
-    <div class="zf-frame-list" id="zfFrameList"></div>
   </div>
 </div>
 
-<button type="button" id="zfQuickOpen">Zülfikar Sandığı</button>
-
-<script id="zfCleanScript">
+<script id="zfSandikFinalScript">
 (function () {
-  if (window.__zfCleanInit) return;
-  window.__zfCleanInit = true;
+  if (window.__zfSandikFinalInit) return;
+  window.__zfSandikFinalInit = true;
 
-  const KEY = 'fetih_2027_zulfikar_clean_v1';
-  const FRAMES = [
-    { id: 'zf-frame-gold', name: 'Altın Taç Çerçeve' },
-    { id: 'zf-frame-frost', name: 'Buzul Çerçeve' },
-    { id: 'zf-frame-emerald', name: 'Zümrüt Çerçeve' },
-    { id: 'zf-frame-zulfikar', name: 'Zülfikar Çerçeve' }
-  ];
-
-  let state = { hasZulfikar: false, frames: [], equippedFrame: 'zf-frame-zulfikar', lastFrame: null };
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (raw && typeof raw === 'object') {
-      state.hasZulfikar = Boolean(raw.hasZulfikar);
-      state.frames = Array.isArray(raw.frames) ? raw.frames : [];
-      state.equippedFrame = raw.equippedFrame || 'zf-frame-zulfikar';
-      state.lastFrame = raw.lastFrame || null;
-    }
-  } catch {}
-
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+  const KEY = 'fetih_2027_zulfikar_title_v1';
+  let owned = false;
+  try { owned = Boolean(JSON.parse(localStorage.getItem(KEY) || 'false')); } catch {}
 
   function zulfikarTitleHTML() {
     return `
-      <span class="zf-title" title="ZÜLFİKAR">
-        <span class="zf-title-crown">
+      <span class="zf-ref-title" title="ZÜLFİKAR">
+        <span class="zf-ref-crown">
           <svg viewBox="0 0 64 44" aria-hidden="true">
             <defs>
-              <linearGradient id="zfG" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fff2ad"/>
-                <stop offset="55%" stop-color="#e2a31b"/>
-                <stop offset="100%" stop-color="#7c4605"/>
+              <linearGradient id="zfRefGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff3b0"/>
+                <stop offset="50%" stop-color="#e5a61c"/>
+                <stop offset="100%" stop-color="#7c4704"/>
               </linearGradient>
             </defs>
-            <polygon points="6,36 2,12 18,24 32,4 46,24 62,12 58,36" fill="url(#zfG)" stroke="#381903" stroke-width="2.4"/>
-            <polygon points="32,16 40,26 32,36 24,26" fill="#2998ff"/>
+            <polygon points="6,36 2,12 18,24 32,4 46,24 62,12 58,36"
+              fill="url(#zfRefGold)" stroke="#381903" stroke-width="2.2"/>
+            <polygon points="32,16 40,26 32,36 24,26"
+              fill="#2998ff" stroke="#e4f5ff" stroke-width="1.3"/>
           </svg>
-          <span class="zf-title-year">2026</span>
+          <span class="zf-ref-year">2026</span>
         </span>
-        <span class="zf-title-bar">ZÜLFİKAR</span>
+        <span class="zf-ref-ribbon">ZÜLFİKAR</span>
       </span>
     `;
   }
 
-  function applyFrameToAvatars() {
-    const targets = document.querySelectorAll('[data-avatar], .avatar, .profile-avatar, .user-avatar, img[alt*="profil" i], img[alt*="avatar" i]');
-    targets.forEach(el => {
-      FRAMES.forEach(f => el.classList.remove(f.id));
-      el.classList.add('zf-frame-wrap');
-      if (state.equippedFrame) el.classList.add(state.equippedFrame);
-    });
-    document.querySelectorAll('[data-zf-equipped-slot], .player-title-slot').forEach(el => {
-      el.innerHTML = state.hasZulfikar ? zulfikarTitleHTML() : '';
+  function syncSlots() {
+    const eq = document.getElementById('zfFinalEquipped');
+    if (eq) eq.innerHTML = owned ? zulfikarTitleHTML() : '';
+    document.querySelectorAll('[data-zf-equipped-slot], .player-title-slot').forEach((el) => {
+      el.innerHTML = owned ? zulfikarTitleHTML() : '';
     });
   }
 
-  function triggerPaperEffect(mode) {
-    if (!state.hasZulfikar) return;
-    const papers = document.querySelectorAll('.question-card, .soru-karti, .quiz-card, .question-box, [data-question-paper]');
-    const list = papers.length ? Array.from(papers) : [document.getElementById('zfBoxOut')].filter(Boolean);
-    const cls = mode === 'burn' ? 'zf-paper-burn' : 'zf-paper-freeze';
-    list.forEach(el => {
-      el.classList.remove('zf-paper-burn', 'zf-paper-freeze');
-      void el.offsetWidth;
-      el.classList.add(cls);
-      setTimeout(() => el.classList.remove(cls), 1100);
-    });
-  }
+  const modal = document.getElementById('zfFinalModal');
+  const openModal = () => { syncSlots(); modal?.classList.add('open'); };
+  const closeModal = () => modal?.classList.remove('open');
 
-  function renderModal() {
-    const out = document.getElementById('zfBoxOut');
-    const list = document.getElementById('zfFrameList');
-    if (out) {
-      const fObj = FRAMES.find(f => f.id === state.lastFrame);
-      out.innerHTML = state.hasZulfikar
-        ? `<div class="zf-box-row">${zulfikarTitleHTML()}<span style="font-size:12px;color:#8ad0ff;">Çerçeve: ${fObj ? fObj.name : 'Zülfikar Çerçeve'}</span></div>`
-        : `<div style="font-size:12px;opacity:.8;">Henüz açılmadı.</div>`;
-    }
-    if (list) {
-      list.innerHTML = state.frames.length
-        ? state.frames.map(id => {
-            const f = FRAMES.find(x => x.id === id);
-            if (!f) return '';
-            const active = state.equippedFrame === id ? ' (Aktif)' : '';
-            return `<button type="button" class="zf-box-btn sec" data-frame="${id}">${f.name}${active}</button>`;
-          }).join('')
-        : '<span style="font-size:11.5px;opacity:.65;">Henüz çerçeve düşmedi.</span>';
-    }
-    applyFrameToAvatars();
-  }
+  document.getElementById('zfFinalClose')?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
-  const modal = document.getElementById('zfBoxModal');
-  const openModal = () => { renderModal(); modal.classList.add('open'); };
-  const closeModal = () => modal.classList.remove('open');
-
-  document.getElementById('zfQuickOpen')?.addEventListener('click', openModal);
-  document.getElementById('zfBoxClose')?.addEventListener('click', closeModal);
-  modal?.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-
-  document.getElementById('zfBoxOpen')?.addEventListener('click', () => {
-    state.hasZulfikar = true;
-    const drop = FRAMES[Math.floor(Math.random() * FRAMES.length)];
-    if (!state.frames.includes(drop.id)) state.frames.push(drop.id);
-    state.equippedFrame = drop.id;
-    state.lastFrame = drop.id;
-    save();
-    renderModal();
+  document.getElementById('zfFinalOpen')?.addEventListener('click', () => {
+    owned = true;
+    try { localStorage.setItem(KEY, 'true'); } catch {}
+    const res = document.getElementById('zfFinalResult');
+    if (res) res.innerHTML = zulfikarTitleHTML();
+    syncSlots();
   });
 
-  document.getElementById('zfFrameList')?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-frame]');
-    if (!btn) return;
-    state.equippedFrame = btn.getAttribute('data-frame');
-    save();
-    renderModal();
-  });
-
-  document.getElementById('zfTestBurn')?.addEventListener('click', () => triggerPaperEffect('burn'));
-  document.getElementById('zfTestFreeze')?.addEventListener('click', () => triggerPaperEffect('freeze'));
-
-  // Mevcut "Sandıklar" tuşunu doğrudan aç
-  document.addEventListener('click', e => {
+  // Mevcut "Sandıklar" tuşunu yakala
+  document.addEventListener('click', (e) => {
     const btn = e.target.closest('button, a, [role="button"]');
-    if (!btn || btn.closest('#zfBoxModal') || btn.id === 'zfQuickOpen') return;
+    if (!btn || btn.closest('#zfFinalModal')) return;
     const t = (btn.textContent || '').trim().toLowerCase();
     if (t === 'sandıklar' || t.includes('sandıklar')) {
       e.preventDefault();
@@ -4078,15 +3957,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
     }
   }, true);
 
-  // Soru cevap olaylarına bağlan (doğru -> yanma, yanlış -> donma)
-  window.addEventListener('fetih:answerResult', e => {
-    if (e && e.detail && typeof e.detail.correct === 'boolean') {
-      triggerPaperEffect(e.detail.correct ? 'burn' : 'freeze');
-    }
-  });
-  window.FetihZulfikarEffects = { triggerPaperEffect, openModal };
-
-  applyFrameToAvatars();
+  syncSlots();
 })();
 </script>
 </body>
