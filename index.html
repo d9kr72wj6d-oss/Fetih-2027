@@ -3754,5 +3754,434 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setInterval(senkronla, 1500);
 })();
 </script>
+  <style id="zfWeeklyChestStyle">
+  /* Kibar, zarif ZÜLFİKAR ünvanı (görseldeki oranların küçültülmüş hali) */
+  .zf-title-kibar {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    vertical-align: middle;
+    user-select: none;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+  }
+  .zf-title-kibar .zf-crown {
+    position: relative;
+    z-index: 3;
+    width: 34px;
+    height: 26px;
+    margin-right: -7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 34px;
+  }
+  .zf-title-kibar .zf-crown svg {
+    width: 32px;
+    height: 22px;
+    display: block;
+  }
+  .zf-title-kibar .zf-yr {
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 3px;
+    border-radius: 2px;
+    background: #2b0c09;
+    border: 1px solid #f4c95d;
+    color: #ffe99e;
+    font-size: 6px;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+  .zf-title-kibar .zf-bar {
+    position: relative;
+    z-index: 2;
+    height: 20px;
+    padding: 0 15px 0 13px;
+    display: inline-flex;
+    align-items: center;
+    background:
+      linear-gradient(180deg, rgba(255, 228, 165, 0.25), transparent 50%),
+      linear-gradient(95deg, #56110a 0%, #c62c18 48%, #ef5d24 80%, #2794ff 100%);
+    clip-path: polygon(6% 0%, 100% 0%, 93% 100%, 0% 100%);
+    border-top: 1px solid rgba(255, 224, 150, 0.8);
+    border-bottom: 1.5px solid #45adff;
+    color: #fff9ed;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .zf-normal-title {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #1c2333;
+    border: 1px solid rgba(244, 201, 93, 0.35);
+    color: #efe5cc;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* Eski sandıkların üstünü çiz */
+  .zf-old-expired {
+    opacity: 0.45 !important;
+    filter: grayscale(0.8);
+    pointer-events: none !important;
+    position: relative;
+  }
+  .zf-old-expired * {
+    text-decoration: line-through !important;
+  }
+
+  /* Sandıklar modalı */
+  #zfWeekModal {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 7, 12, 0.82);
+    padding: 14px;
+  }
+  #zfWeekModal.open { display: flex; }
+  .zf-week-card {
+    width: min(560px, 100%);
+    max-height: 88vh;
+    overflow: auto;
+    background: #14161f;
+    border: 1px solid rgba(244, 201, 93, 0.5);
+    border-radius: 13px;
+    padding: 16px;
+    color: #f6efe2;
+  }
+  .zf-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .zf-btn {
+    border: 1px solid rgba(244, 201, 93, 0.6);
+    background: linear-gradient(180deg, #a62818, #5c130b);
+    color: #fff6e0;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .zf-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .zf-btn.sec {
+    background: #222938;
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .zf-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(244, 201, 93, 0.35);
+    min-height: 66px;
+  }
+  .zf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .zf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #1a2232;
+    border: 1px solid rgba(120, 198, 255, 0.42);
+    color: #ecf6ff;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .zf-chip.myth {
+    background: #2d1410;
+    border-color: #ffd875;
+    color: #ffe99e;
+    font-weight: 800;
+  }
+</style>
+
+<div id="zfWeekModal" role="dialog" aria-modal="true" aria-label="Sandıklar">
+  <div class="zf-week-card">
+    <div class="zf-row">
+      <div>
+        <div style="font-size:15px;font-weight:800;color:#ffd875;">Zülfikar Sandığı</div>
+        <div id="zfWeekTimer" style="font-size:11.5px;color:#9fd4ff;">Kalan süre hesaplanıyor...</div>
+      </div>
+      <button type="button" class="zf-btn sec" id="zfWeekClose">Kapat</button>
+    </div>
+
+    <div class="zf-box" id="zfWeekDrop">
+      <span style="font-size:12px;opacity:.75;">Sandığı açınca 1 ünvan ve 1 nadir eşya düşer.</span>
+    </div>
+
+    <div class="zf-row" style="margin-top:12px;">
+      <button type="button" class="zf-btn" id="zfWeekOpen">Sandığı Aç</button>
+      <button type="button" class="zf-btn sec" id="zfWeekSellAll">Hazineyi Akçe'ye Çevir</button>
+    </div>
+
+    <div style="margin-top:12px;font-size:11.5px;font-weight:800;color:#ffd875;">Ünvanlarım</div>
+    <div class="zf-chips" id="zfWeekTitles"></div>
+
+    <div style="margin-top:12px;font-size:11.5px;font-weight:800;color:#8ad0ff;">Nadir Eşyalar (Satmak için tıkla)</div>
+    <div class="zf-chips" id="zfWeekBag"></div>
+  </div>
+</div>
+
+<script id="zfWeeklyChestScript">
+(function () {
+  if (window.__zfWeeklyChestInit) return;
+  window.__zfWeeklyChestInit = true;
+
+  const KEY = 'fetih_2027_zulfikar_weekly_v1';
+  const ACC_KEY = 'fetih_2027_acc_permanent';
+  const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+  const TITLES = [
+    { id: 'zulfikar', label: 'ZÜLFİKAR', weight: 14 },
+    { id: 'akinci', label: 'Akıncı', weight: 32 },
+    { id: 'sancaktar', label: 'Sancaktar', weight: 28 },
+    { id: 'nizam', label: 'Nizam-ı Alem', weight: 26 }
+  ];
+
+  const ITEMS = [
+    { name: 'Altın Kabza Hançeri', price: 150000, weight: 35, myth: false },
+    { name: 'Hünkâr Ferman Mühürü', price: 450000, weight: 30, myth: false },
+    { name: 'Zümrüt Saray Kadehi', price: 950000, weight: 22, myth: false },
+    { name: 'Sultan Sorgucu', price: 1500000, weight: 12.9999, myth: false },
+    { name: 'Ebedi Zülfikar Mührü', price: 1000000000, weight: 0.0001, myth: true }
+  ];
+
+  function load() {
+    try {
+      const r = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (r && typeof r === 'object') {
+        return {
+          expiresAt: Number(r.expiresAt) || (Date.now() + WEEK_MS),
+          titles: Array.isArray(r.titles) ? r.titles : [],
+          equipped: r.equipped || null,
+          bag: Array.isArray(r.bag) ? r.bag : [],
+          last: r.last || null
+        };
+      }
+    } catch {}
+    const fresh = { expiresAt: Date.now() + WEEK_MS, titles: [], equipped: null, bag: [], last: null };
+    try { localStorage.setItem(KEY, JSON.stringify(fresh)); } catch {}
+    return fresh;
+  }
+
+  let state = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+  const fmt = (n) => Number(n || 0).toLocaleString('tr-TR') + ' Akçe';
+  const isExpired = () => Date.now() >= state.expiresAt;
+
+  function addGold(amount) {
+    const add = Math.max(0, Number(amount || 0));
+    if (!add) return;
+    try {
+      const acc = JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {};
+      acc.gold = Number(acc.gold || 0) + add;
+      localStorage.setItem(ACC_KEY, JSON.stringify(acc));
+      if (window.currentUser && typeof window.currentUser === 'object') {
+        window.currentUser.gold = acc.gold;
+      }
+      window.dispatchEvent(new CustomEvent('fetih:goldChanged', { detail: { gold: acc.gold } }));
+    } catch {}
+  }
+
+  function pickWeighted(list) {
+    const total = list.reduce((s, x) => s + Number(x.weight || 0), 0);
+    let r = Math.random() * total;
+    for (const it of list) {
+      r -= Number(it.weight || 0);
+      if (r <= 0) return it;
+    }
+    return list[list.length - 1];
+  }
+
+  function titleHTML(id) {
+    if (id === 'zulfikar') {
+      return `
+        <span class="zf-title-kibar" title="ZÜLFİKAR">
+          <span class="zf-crown">
+            <svg viewBox="0 0 64 44" aria-hidden="true">
+              <defs>
+                <linearGradient id="zfWeekGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff2ad"/>
+                  <stop offset="55%" stop-color="#e2a31b"/>
+                  <stop offset="100%" stop-color="#7c4605"/>
+                </linearGradient>
+              </defs>
+              <polygon points="6,36 2,12 18,24 32,4 46,24 62,12 58,36"
+                fill="url(#zfWeekGold)" stroke="#381903" stroke-width="2.4"/>
+              <polygon points="32,16 40,26 32,36 24,26" fill="#2998ff"/>
+            </svg>
+            <span class="zf-yr">2026</span>
+          </span>
+          <span class="zf-bar">ZÜLFİKAR</span>
+        </span>
+      `;
+    }
+    const found = TITLES.find(t => t.id === id);
+    return `<span class="zf-normal-title">${found ? found.label : 'Ünvan'}</span>`;
+  }
+
+  function formatRemaining() {
+    const left = Math.max(0, state.expiresAt - Date.now());
+    if (left === 0) return 'Süresi doldu';
+    const d = Math.floor(left / 86400000);
+    const h = Math.floor((left % 86400000) / 3600000);
+    const m = Math.floor((left % 3600000) / 60000);
+    return `Kalan süre: ${d}g ${h}s ${m}dk`;
+  }
+
+  function hideOtherChests() {
+    document.querySelectorAll('[data-chest], .chest-card, .sandik-kart, .crate-item, .chest-item').forEach((el) => {
+      if (el.closest('#zfWeekModal')) return;
+      const t = (el.textContent || '').toLowerCase();
+      if (t.includes('mitik') || t.includes('şato') || t.includes('sato')) {
+        el.remove();
+        if (el.isConnected) el.classList.add('zf-old-expired');
+      }
+    });
+  }
+
+  function render() {
+    const expired = isExpired();
+    const timerEl = document.getElementById('zfWeekTimer');
+    const openBtn = document.getElementById('zfWeekOpen');
+    const dropEl = document.getElementById('zfWeekDrop');
+    const titlesEl = document.getElementById('zfWeekTitles');
+    const bagEl = document.getElementById('zfWeekBag');
+
+    if (timerEl) timerEl.textContent = formatRemaining();
+    if (openBtn) {
+      openBtn.disabled = expired;
+      openBtn.textContent = expired ? 'Süresi doldu' : 'Sandığı Aç';
+    }
+
+    if (dropEl) {
+      if (expired && !state.last) {
+        dropEl.innerHTML = '<span style="color:#ff9c9c;font-weight:700;">Zülfikar Sandığı süresi doldu.</span>';
+      } else if (state.last) {
+        dropEl.innerHTML = `
+          <div class="zf-row">
+            <div>${titleHTML(state.last.titleId)}</div>
+            <div style="font-size:12px;color:#8ad0ff;font-weight:700;">
+              ${state.last.item.name} (${fmt(state.last.item.price)})
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    if (titlesEl) {
+      titlesEl.innerHTML = state.titles.length
+        ? state.titles.map(id => {
+            const active = state.equipped === id ? ' (Aktif)' : '';
+            return `<button type="button" class="zf-btn sec" data-eq="${id}" style="padding:4px 8px;font-size:11px;">${titleHTML(id)}${active}</button>`;
+          }).join('')
+        : '<span style="font-size:11.5px;opacity:.65;">Henüz ünvan yok.</span>';
+    }
+
+    if (bagEl) {
+      bagEl.innerHTML = state.bag.length
+        ? state.bag.map((it, i) => `
+            <button type="button" class="zf-chip ${it.myth ? 'myth' : ''}" data-sell="${i}">
+              <span>${it.name}</span>
+              <strong>${fmt(it.price)}</strong>
+            </button>
+          `).join('')
+        : '<span style="font-size:11.5px;opacity:.65;">Nadir eşya yok.</span>';
+    }
+
+    document.querySelectorAll('[data-zf-equipped-slot], .player-title-slot').forEach((el) => {
+      el.innerHTML = state.equipped ? titleHTML(state.equipped) : '';
+    });
+  }
+
+  const modal = document.getElementById('zfWeekModal');
+  const openModal = () => { hideOtherChests(); render(); modal?.classList.add('open'); };
+  const closeModal = () => modal?.classList.remove('open');
+
+  document.getElementById('zfWeekClose')?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  document.getElementById('zfWeekOpen')?.addEventListener('click', () => {
+    if (isExpired()) return render();
+    const title = pickWeighted(TITLES);
+    const item = pickWeighted(ITEMS);
+    if (!state.titles.includes(title.id)) state.titles.push(title.id);
+    if (title.id === 'zulfikar' || !state.equipped) state.equipped = title.id;
+    state.bag.unshift({ ...item, uid: Date.now() + '_' + Math.random().toString(36).slice(2, 5) });
+    state.last = { titleId: title.id, item };
+    save();
+    render();
+  });
+
+  document.getElementById('zfWeekSellAll')?.addEventListener('click', () => {
+    if (!state.bag.length) return;
+    const sum = state.bag.reduce((a, b) => a + Number(b.price || 0), 0);
+    state.bag = [];
+    addGold(sum);
+    save();
+    render();
+  });
+
+  modal?.addEventListener('click', (e) => {
+    const eq = e.target.closest('[data-eq]');
+    if (eq) {
+      state.equipped = eq.getAttribute('data-eq');
+      save();
+      render();
+      return;
+    }
+    const sell = e.target.closest('[data-sell]');
+    if (sell) {
+      const idx = Number(sell.getAttribute('data-sell'));
+      const item = state.bag[idx];
+      if (!item) return;
+      state.bag.splice(idx, 1);
+      addGold(item.price);
+      save();
+      render();
+    }
+  });
+
+  // Mevcut "Sandıklar" tuşunu yakala
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, a, [role="button"]');
+    if (!btn || btn.closest('#zfWeekModal')) return;
+    const t = (btn.textContent || '').trim().toLowerCase();
+    if (t === 'sandıklar' || t.includes('sandıklar')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openModal();
+    }
+  }, true);
+
+  hideOtherChests();
+  render();
+  setInterval(render, 30000);
+})();
+</script>
 </body>
 </html>
