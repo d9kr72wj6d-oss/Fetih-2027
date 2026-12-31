@@ -3755,120 +3755,153 @@ currentUser.stamina=Math.max(0,prevStam-15);
 })();
 </script>
   <style id="zulfikarSandikStyle">
-  /* Referans görseldeki taç + eğik şerit estetiği */
   .zf-title-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0;
     position: relative;
     user-select: none;
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+    vertical-align: middle;
+    filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.65));
   }
-  .zf-crown-wrap {
+  .zf-crown-box {
     position: relative;
     z-index: 3;
-    width: 58px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-    margin-right: -10px;
+    width: 56px;
+    height: 44px;
+    flex: 0 0 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: -12px;
   }
-  .zf-year-tag {
+  .zf-crown-box svg {
+    width: 54px;
+    height: 38px;
+    display: block;
+  }
+  .zf-year-badge {
     position: absolute;
-    bottom: -5px;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
     padding: 0 5px;
     border-radius: 3px;
-    background: linear-gradient(180deg, #4b120d, #1c0706);
+    background: linear-gradient(180deg, #52140d, #1b0705);
     border: 1px solid #ffd875;
-    color: #ffe89e;
+    color: #ffe99e;
     font-size: 9px;
     font-weight: 900;
     letter-spacing: 0.08em;
     line-height: 1.25;
+    white-space: nowrap;
   }
-  .zf-ribbon {
+  .zf-ribbon-wrap {
     position: relative;
     z-index: 2;
-    padding: 7px 22px 7px 20px;
-    background: linear-gradient(100deg, #5e110c 0%, #c82b18 45%, #ff6b2b 82%, #2998ff 100%);
-    clip-path: polygon(6% 0%, 100% 0%, 93% 100%, 0% 100%);
-    border-top: 1px solid rgba(255, 224, 150, 0.75);
-    border-bottom: 1px solid rgba(120, 215, 255, 0.8);
-    color: #fff8eb;
+    padding: 7px 24px 7px 22px;
+    background:
+      linear-gradient(180deg, rgba(255,225,160,0.28), transparent 45%),
+      linear-gradient(95deg, #4b0d09 0%, #c62816 42%, #ff5a1f 78%, #1e88ff 100%);
+    clip-path: polygon(5% 0%, 100% 0%, 94% 100%, 0% 100%);
+    border-top: 1px solid rgba(255, 224, 150, 0.85);
+    border-bottom: 2px solid #35a8ff;
+    color: #fff9ed;
     font-weight: 900;
     font-size: 14px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    white-space: nowrap;
     overflow: hidden;
   }
-  .zf-ribbon::after {
+  .zf-ribbon-wrap::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.45) 50%, transparent 80%);
-    transform: translateX(-120%);
-    animation: zfShine 3.6s ease-in-out infinite;
+    background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
+    transform: translateX(-130%);
+    animation: zfSweep 3.2s ease-in-out infinite;
   }
-  @keyframes zfShine {
-    0%, 65% { transform: translateX(-120%); }
+  @keyframes zfSweep {
+    0%, 60% { transform: translateX(-130%); }
     100% { transform: translateX(140%); }
   }
   .zf-title-normal {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
+    padding: 5px 11px;
     border-radius: 6px;
-    background: linear-gradient(135deg, #273043, #151a24);
-    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: linear-gradient(135deg, #283246, #141923);
+    border: 1px solid rgba(212, 175, 55, 0.5);
     color: #f3e7c6;
     font-weight: 700;
     font-size: 12px;
+    white-space: nowrap;
   }
 
-  /* Sandıklar modalı sadeleştirme */
   #zulfikarSandikPanel {
     position: fixed;
     inset: 0;
-    z-index: 99980;
+    z-index: 2147483600;
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(5, 7, 12, 0.82);
+    background: rgba(5, 7, 12, 0.86);
     backdrop-filter: blur(5px);
     padding: 16px;
   }
   #zulfikarSandikPanel.open { display: flex; }
   .zf-card {
-    width: min(560px, 100%);
-    background: linear-gradient(180deg, #1b1619, #100e13);
-    border: 1px solid rgba(255, 208, 110, 0.45);
+    width: min(620px, 100%);
+    max-height: 90vh;
+    overflow: auto;
+    background: linear-gradient(180deg, #1b1619, #0f0d12);
+    border: 1px solid rgba(255, 208, 110, 0.5);
     border-radius: 14px;
     padding: 18px;
     color: #f7f1e3;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
   }
   .zf-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .zf-btn {
-    border: 1px solid rgba(255, 215, 120, 0.55);
-    background: linear-gradient(180deg, #9f2214, #5c110b);
+    border: 1px solid rgba(255, 215, 120, 0.6);
+    background: linear-gradient(180deg, #a62414, #59100a);
     color: #fff6dc;
     font-weight: 800;
     padding: 9px 14px;
     border-radius: 8px;
     cursor: pointer;
   }
-  .zf-btn.secondary { background: #222938; border-color: rgba(255,255,255,0.2); }
+  .zf-btn.secondary {
+    background: #202736;
+    border-color: rgba(255, 255, 255, 0.22);
+  }
   .zf-loot-box {
     margin-top: 14px;
-    padding: 12px;
+    padding: 14px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.04);
-    border: 1px dashed rgba(255, 215, 120, 0.35);
-    min-height: 78px;
+    border: 1px dashed rgba(255, 215, 120, 0.4);
+    min-height: 84px;
   }
-  .zf-inv-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .zf-inv-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .zf-treasure-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #1a2130;
+    border: 1px solid rgba(138, 208, 255, 0.45);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .zf-treasure-chip.mythic {
+    background: #2d1410;
+    border-color: #ffd875;
+    color: #ffe89e;
+    font-weight: 800;
+  }
 </style>
 
 <div id="zulfikarSandikPanel" role="dialog" aria-modal="true" aria-label="Zülfikar Sandığı">
@@ -3876,24 +3909,24 @@ currentUser.stamina=Math.max(0,prevStam-15);
     <div class="zf-row">
       <div>
         <div style="font-size:18px;font-weight:900;color:#ffd97d;">ZÜLFİKAR SANDIĞI</div>
-        <div style="font-size:12px;opacity:.8;">Tek sandık aktif • Ünvan &amp; Saray Hazinesi Nadir Eşyaları</div>
+        <div style="font-size:12px;opacity:.82;">Sandıklar menüsünde yalnızca Zülfikar Sandığı aktif</div>
       </div>
       <button class="zf-btn secondary" id="zfCloseBtn" type="button">Kapat</button>
     </div>
 
     <div class="zf-loot-box" id="zfDropArea">
-      <div style="opacity:.75;font-size:13px;">Sandığı açmak için butona bas.</div>
+      <div style="opacity:.78;font-size:13px;">Sandığı açınca 1 ünvan ve 1 nadir hazine eşyası düşer.</div>
     </div>
 
     <div class="zf-row" style="margin-top:12px;">
       <button class="zf-btn" id="zfOpenBtn" type="button">Zülfikar Sandığı Aç</button>
-      <button class="zf-btn secondary" id="zfConvertAllBtn" type="button">Hazine Eşyalarını Akçe'ye Çevir</button>
+      <button class="zf-btn secondary" id="zfConvertAllBtn" type="button">Hazineyi Akçe'ye Çevir</button>
     </div>
 
-    <div style="margin-top:14px;font-size:12px;font-weight:800;color:#ffd97d;">Kazanılan Ünvanlar</div>
+    <div style="margin-top:14px;font-size:12px;font-weight:800;color:#ffd97d;">Kazanılan Ünvanlar (Kuşanmak için tıkla)</div>
     <div class="zf-inv-list" id="zfTitlesList"></div>
 
-    <div style="margin-top:12px;font-size:12px;font-weight:800;color:#8ad0ff;">Yıldız Sarayı Hazinesi (Nadir Eşyalar)</div>
+    <div style="margin-top:14px;font-size:12px;font-weight:800;color:#8ad0ff;">Yıldız Sarayı Hazinesi (Satmak için eşyaya tıkla)</div>
     <div class="zf-inv-list" id="zfTreasuryList"></div>
   </div>
 </div>
@@ -3903,21 +3936,24 @@ currentUser.stamina=Math.max(0,prevStam-15);
   if (window.__zulfikarSandikInit) return;
   window.__zulfikarSandikInit = true;
 
-  const STORAGE_KEY = 'fetih_2027_zulfikar_state_v1';
-  const ACC_KEY = 'fetih_2027_acc_permanent';
+  const STORAGE_KEY = 'fetih_2027_zulfikar_state_v2';
+  const ACC_PERM = 'fetih_2027_acc_permanent';
+  const ACC_V2 = 'fetih_2027_acc_v2';
 
   const TITLES = [
-    { id: 'zulfikar', name: 'ZÜLFİKAR', rarity: 'mythic', weight: 14 },
+    { id: 'zulfikar', name: 'ZÜLFİKAR', rarity: 'mythic', weight: 12 },
     { id: 'akinci', name: 'Akıncı', rarity: 'normal', weight: 32 },
-    { id: 'sancaktar', name: 'Sancaktar', rarity: 'normal', weight: 28 },
+    { id: 'sancaktar', name: 'Sancaktar', rarity: 'normal', weight: 30 },
     { id: 'nizam', name: 'Nizam-ı Alem', rarity: 'normal', weight: 26 }
   ];
 
+  // Nadir eşyalar en fazla 1.500.000 Akçe; tekil eser 1.000.000.000 Akçe (neredeyse imkânsız)
   const TREASURE_ITEMS = [
-    { id: 'altin_kabza', name: 'Altın Kabza Hançeri', value: 1200, weight: 35 },
-    { id: 'ferman_muhru', name: 'Hünkâr Ferman Mühürü', value: 2500, weight: 25 },
-    { id: 'zumrut_kadeh', name: 'Zümrüt Saray Kadehi', value: 4200, weight: 20 },
-    { id: 'zulfikar_cevheri', name: 'Zülfikar Cevheri', value: 8500, weight: 10 }
+    { id: 'altin_kabza', name: 'Altın Kabza Hançeri', value: 150000, weight: 34, mythic: false },
+    { id: 'ferman_muhru', name: 'Hünkâr Ferman Mühürü', value: 450000, weight: 28, mythic: false },
+    { id: 'zumrut_kadeh', name: 'Zümrüt Saray Kadehi', value: 950000, weight: 22, mythic: false },
+    { id: 'sultan_sorgucu', name: 'Sultan Söğüşü Sorgucu', value: 1500000, weight: 15.9999, mythic: false },
+    { id: 'ebedi_zulfikar_muhru', name: 'Ebedi Zülfikar Mührü', value: 1000000000, weight: 0.0001, mythic: true }
   ];
 
   function loadState() {
@@ -3927,23 +3963,24 @@ currentUser.stamina=Math.max(0,prevStam-15);
         return {
           titles: Array.isArray(raw.titles) ? raw.titles : [],
           equippedTitle: raw.equippedTitle || null,
-          treasury: Array.isArray(raw.treasury) ? raw.treasury : []
+          treasury: Array.isArray(raw.treasury) ? raw.treasury : [],
+          lastDrop: raw.lastDrop || null
         };
       }
     } catch {}
-    return { titles: [], equippedTitle: null, treasury: [] };
+    return { titles: [], equippedTitle: null, treasury: [], lastDrop: null };
   }
 
   let state = loadState();
 
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-    syncTreasuryToSaray();
+  function formatAkce(n) {
+    return Number(n || 0).toLocaleString('tr-TR') + ' Akçe';
   }
 
   function syncTreasuryToSaray() {
     try {
-      const uid = (localStorage.getItem('fetih_2027_active_uid_v1') || 'guest').replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
+      const uid = String(localStorage.getItem('fetih_2027_active_uid_v1') || 'guest')
+        .trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
       const k = 'fetih_u_' + uid + '_saray';
       const cur = JSON.parse(localStorage.getItem(k) || '{}') || {};
       cur.hazine = state.treasury;
@@ -3951,25 +3988,39 @@ currentUser.stamina=Math.max(0,prevStam-15);
     } catch {}
   }
 
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    syncTreasuryToSaray();
+  }
+
   function addGold(amount) {
     const add = Math.max(0, Number(amount || 0));
     if (!add) return;
     try {
-      const acc = JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {};
-      acc.gold = Number(acc.gold || 0) + add;
-      localStorage.setItem(ACC_KEY, JSON.stringify(acc));
+      const p = JSON.parse(localStorage.getItem(ACC_PERM) || '{}') || {};
+      p.gold = Number(p.gold || 0) + add;
+      localStorage.setItem(ACC_PERM, JSON.stringify(p));
+
+      const v2 = JSON.parse(localStorage.getItem(ACC_V2) || '{}') || {};
+      v2.gold = p.gold;
+      localStorage.setItem(ACC_V2, JSON.stringify(v2));
+
       if (window.currentUser && typeof window.currentUser === 'object') {
-        window.currentUser.gold = acc.gold;
+        window.currentUser.gold = p.gold;
+        window.currentUser.akce = p.gold;
       }
-      window.dispatchEvent(new CustomEvent('fetih:goldChanged', { detail: { gold: acc.gold } }));
+      if (typeof window.saveAccount === 'function') {
+        try { window.saveAccount(); } catch {}
+      }
+      window.dispatchEvent(new CustomEvent('fetih:goldChanged', { detail: { gold: p.gold } }));
     } catch {}
   }
 
   function pickWeighted(list) {
-    const total = list.reduce((s, x) => s + x.weight, 0);
+    const total = list.reduce((s, x) => s + Number(x.weight || 0), 0);
     let r = Math.random() * total;
     for (const item of list) {
-      r -= item.weight;
+      r -= Number(item.weight || 0);
       if (r <= 0) return item;
     }
     return list[list.length - 1];
@@ -3979,27 +4030,46 @@ currentUser.stamina=Math.max(0,prevStam-15);
     if (titleId === 'zulfikar') {
       return `
         <span class="zf-title-badge" title="ZÜLFİKAR Ünvanı">
-          <span class="zf-crown-wrap">
-            <svg viewBox="0 0 64 48" width="54" height="40" aria-hidden="true">
+          <span class="zf-crown-box">
+            <svg viewBox="0 0 64 44" aria-hidden="true">
               <defs>
-                <linearGradient id="zfGold" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#fff0a6"/>
-                  <stop offset="50%" stop-color="#e5a923"/>
-                  <stop offset="100%" stop-color="#875007"/>
+                <linearGradient id="zfCrownGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff3b0"/>
+                  <stop offset="50%" stop-color="#e5a61c"/>
+                  <stop offset="100%" stop-color="#7c4704"/>
                 </linearGradient>
               </defs>
-              <polygon points="6,38 2,14 18,26 32,6 46,26 62,14 58,38" fill="url(#zfGold)" stroke="#3b1d04" stroke-width="2"/>
-              <polygon points="32,18 39,28 32,38 25,28" fill="#2998ff" stroke="#d9f2ff" stroke-width="1.2"/>
+              <polygon points="6,36 2,12 18,24 32,4 46,24 62,12 58,36"
+                fill="url(#zfCrownGold)" stroke="#381903" stroke-width="2.2"/>
+              <polygon points="32,16 40,26 32,36 24,26"
+                fill="#2998ff" stroke="#e4f5ff" stroke-width="1.4"/>
             </svg>
-            <span class="zf-year-tag">2026</span>
+            <span class="zf-year-badge">2026</span>
           </span>
-          <span class="zf-ribbon">ZÜLFİKAR</span>
+          <span class="zf-ribbon-wrap">ZÜLFİKAR</span>
         </span>
       `;
     }
     const found = TITLES.find(t => t.id === titleId);
-    const label = found ? found.name : 'Ünvan Yok';
-    return `<span class="zf-title-normal">${label}</span>`;
+    return `<span class="zf-title-normal">${found ? found.name : 'Ünvan Yok'}</span>`;
+  }
+
+  function renderDropBox() {
+    const dropArea = document.getElementById('zfDropArea');
+    if (!dropArea) return;
+    if (!state.lastDrop) {
+      dropArea.innerHTML = '<div style="opacity:.78;font-size:13px;">Sandığı açınca 1 ünvan ve 1 nadir hazine eşyası düşer.</div>';
+      return;
+    }
+    const { titleId, item } = state.lastDrop;
+    dropArea.innerHTML = `
+      <div class="zf-row">
+        <div>${renderTitleBadge(titleId)}</div>
+        <div style="font-size:13px;color:${item.mythic ? '#ffd875' : '#8ad0ff'};font-weight:800;">
+          Hazineye Gitti: ${item.name} (${formatAkce(item.value)})
+        </div>
+      </div>
+    `;
   }
 
   function renderPanel() {
@@ -4010,22 +4080,28 @@ currentUser.stamina=Math.max(0,prevStam-15);
     tList.innerHTML = state.titles.length
       ? state.titles.map(id => {
           const active = state.equippedTitle === id ? ' (Aktif)' : '';
-          return `<button type="button" class="zf-btn secondary" data-equip="${id}" style="padding:4px 8px;font-size:11px;">${renderTitleBadge(id)}${active}</button>`;
+          return `
+            <button type="button" class="zf-btn secondary" data-equip="${id}" style="padding:5px 10px;font-size:11px;">
+              ${renderTitleBadge(id)}<span style="margin-left:6px;">${active}</span>
+            </button>
+          `;
         }).join('')
       : '<span style="opacity:.65;font-size:12px;">Henüz ünvan çıkmadı.</span>';
 
     hList.innerHTML = state.treasury.length
       ? state.treasury.map((it, idx) => `
-          <span class="zf-title-normal" data-sell="${idx}" style="cursor:pointer;" title="Tıkla ve Akçe'ye çevir">
-            ${it.name} (+${it.value} Akçe)
-          </span>
+          <button type="button" class="zf-treasure-chip ${it.mythic ? 'mythic' : ''}" data-sell="${idx}">
+            <span>${it.name}</span>
+            <strong>${formatAkce(it.value)}</strong>
+          </button>
         `).join('')
       : '<span style="opacity:.65;font-size:12px;">Hazine boş.</span>';
 
-    // Üst bar / profil rozetini güncelle
     document.querySelectorAll('[data-zf-equipped-slot], .player-title-slot').forEach(el => {
       el.innerHTML = state.equippedTitle ? renderTitleBadge(state.equippedTitle) : '';
     });
+
+    renderDropBox();
   }
 
   function openChest() {
@@ -4034,20 +4110,15 @@ currentUser.stamina=Math.max(0,prevStam-15);
 
     if (!state.titles.includes(titleDrop.id)) state.titles.push(titleDrop.id);
     if (titleDrop.id === 'zulfikar' || !state.equippedTitle) state.equippedTitle = titleDrop.id;
-    state.treasury.push({ ...itemDrop, uid: Date.now() + '_' + Math.random().toString(36).slice(2, 6) });
-    saveState();
 
-    const dropArea = document.getElementById('zfDropArea');
-    if (dropArea) {
-      dropArea.innerHTML = `
-        <div class="zf-row">
-          <div>${renderTitleBadge(titleDrop.id)}</div>
-          <div style="font-size:13px;color:#8ad0ff;font-weight:700;">
-            Hazineye Gitti: ${itemDrop.name} (${itemDrop.value} Akçe değerinde)
-          </div>
-        </div>
-      `;
-    }
+    const entry = {
+      ...itemDrop,
+      uid: Date.now() + '_' + Math.random().toString(36).slice(2, 7)
+    };
+    state.treasury.unshift(entry);
+    state.lastDrop = { titleId: titleDrop.id, item: entry };
+
+    saveState();
     renderPanel();
   }
 
@@ -4058,14 +4129,16 @@ currentUser.stamina=Math.max(0,prevStam-15);
     addGold(total);
     saveState();
     renderPanel();
+
     const dropArea = document.getElementById('zfDropArea');
     if (dropArea) {
-      dropArea.innerHTML = `<div style="color:#ffd97d;font-weight:800;">Hazine boşaltıldı: +${total} Akçe eklendi.</div>`;
+      dropArea.innerHTML = `<div style="color:#ffd97d;font-weight:900;">Hazine boşaltıldı: +${formatAkce(total)} eklendi.</div>`;
     }
   }
 
   function pruneOtherChests() {
-    document.querySelectorAll('[data-chest], .chest-card, .sandik-kart, .crate-item').forEach(el => {
+    document.querySelectorAll('[data-chest], .chest-card, .sandik-kart, .crate-item, .chest-item').forEach(el => {
+      if (el.closest('#zulfikarSandikPanel')) return;
       const txt = (el.textContent || '').toLowerCase();
       if (!txt.includes('zülfikar')) el.remove();
     });
@@ -4077,7 +4150,10 @@ currentUser.stamina=Math.max(0,prevStam-15);
   document.getElementById('zfCloseBtn')?.addEventListener('click', () => panel?.classList.remove('open'));
 
   panel?.addEventListener('click', (e) => {
-    if (e.target === panel) panel.classList.remove('open');
+    if (e.target === panel) {
+      panel.classList.remove('open');
+      return;
+    }
     const eqBtn = e.target.closest('[data-equip]');
     if (eqBtn) {
       state.equippedTitle = eqBtn.getAttribute('data-equip');
@@ -4085,9 +4161,9 @@ currentUser.stamina=Math.max(0,prevStam-15);
       renderPanel();
       return;
     }
-    const sellEl = e.target.closest('[data-sell]');
-    if (sellEl) {
-      const idx = Number(sellEl.getAttribute('data-sell'));
+    const sellBtn = e.target.closest('[data-sell]');
+    if (sellBtn) {
+      const idx = Number(sellBtn.getAttribute('data-sell'));
       const item = state.treasury[idx];
       if (item) {
         state.treasury.splice(idx, 1);
@@ -4098,7 +4174,6 @@ currentUser.stamina=Math.max(0,prevStam-15);
     }
   });
 
-  // Mevcut "Sandıklar" tuşunu Zülfikar Sandığı paneline bağla
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('button, a, [role="button"]');
     if (!btn || btn.closest('#zulfikarSandikPanel')) return;
@@ -4111,6 +4186,12 @@ currentUser.stamina=Math.max(0,prevStam-15);
       panel?.classList.add('open');
     }
   }, true);
+
+  window.FetihZulfikar = {
+    openChest,
+    convertAllTreasury,
+    getState: () => state
+  };
 
   pruneOtherChests();
   renderPanel();
