@@ -466,6 +466,144 @@ svg#riskSvg{width:100%;height:100%;display:block}
 .roll-item.hit-relic{border-color:#fef08a;background:linear-gradient(90deg,#0f172a,#1d4ed8,#7e22ce);color:#fffbeb;font-weight:900}
 </style>
 
+  .zulfikar-title-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 46px;
+    padding-right: 26px;
+    isolation: isolate;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .zulfikar-title-badge .zf-crown-wrap {
+    position: relative;
+    width: 62px;
+    height: 54px;
+    margin-right: -14px;
+    z-index: 4;
+    flex: 0 0 auto;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.85));
+  }
+
+  .zulfikar-title-badge .zf-ribbon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 28px 0 26px;
+    margin-left: 2px;
+    z-index: 2;
+    background:
+      linear-gradient(180deg, rgba(255, 224, 178, 0.28) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.35) 100%),
+      linear-gradient(92deg, #5e110a 0%, #c92f14 22%, #e65a1b 66%, #9b2410 100%);
+    clip-path: polygon(0 8%, 94% 0%, 100% 50%, 93% 100%, 2% 96%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 225, 165, 0.7),
+      inset 0 -3px 0 rgba(48, 7, 3, 0.85),
+      0 6px 16px rgba(180, 42, 12, 0.45);
+    overflow: hidden;
+  }
+
+  .zulfikar-title-badge .zf-ribbon::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -65%;
+    width: 45%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255, 248, 220, 0.45), transparent);
+    transform: rotate(22deg);
+    animation: zfShine 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .zulfikar-title-badge .zf-ice-edge {
+    position: absolute;
+    right: 6px;
+    bottom: 1px;
+    width: 78px;
+    height: 13px;
+    z-index: 3;
+    background: linear-gradient(90deg, #155899 0%, #44beff 52%, #d4f6ff 100%);
+    clip-path: polygon(16% 22%, 100% 0%, 89% 100%, 0% 100%);
+    filter: drop-shadow(0 2px 6px rgba(68, 190, 255, 0.75));
+    pointer-events: none;
+  }
+
+  .zulfikar-title-badge span {
+    position: relative;
+    z-index: 5;
+    font-family: "Bahnschrift", "Oswald", "Arial Narrow", system-ui, sans-serif;
+    font-size: 1.08rem;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.05em;
+    color: #fff8ea;
+    text-shadow:
+      0 2px 0 #380904,
+      0 0 10px rgba(255, 175, 70, 0.55),
+      2px 3px 4px rgba(0, 0, 0, 0.95);
+  }
+
+  @keyframes zfShine {
+    0%, 68% { left: -65%; }
+    100% { left: 135%; }
+  }
+
+  /* Ünvan kuşanılınca: Altın sarısı süslü profil çerçevesi */
+  body.zulfikar-equipped .avatar,
+  body.zulfikar-equipped .profile-avatar,
+  body.zulfikar-equipped #avatarPreview,
+  body.zulfikar-equipped [data-role="avatar"] {
+    border: 3px solid #ffd45c !important;
+    box-shadow:
+      0 0 0 2px #5c3706,
+      0 0 0 5px rgba(255, 205, 75, 0.65),
+      0 0 20px rgba(255, 185, 45, 0.85) !important;
+    outline: 2px dashed rgba(255, 238, 175, 0.85);
+    outline-offset: 2px;
+  }
+
+  /* Ünvan kuşanılınca: Süslü desenli soru kâğıdı teması */
+  body.zulfikar-equipped .question-card,
+  body.zulfikar-equipped .soru-karti,
+  body.zulfikar-equipped #questionCard,
+  body.zulfikar-equipped [data-role="question-card"] {
+    position: relative;
+    border: 2px solid rgba(255, 211, 92, 0.85) !important;
+    background-color: #18110c !important;
+    background-image:
+      radial-gradient(circle at 12px 12px, rgba(255, 206, 86, 0.16) 2px, transparent 2.5px),
+      radial-gradient(circle at 36px 36px, rgba(230, 90, 27, 0.14) 2px, transparent 2.5px),
+      linear-gradient(145deg, rgba(64, 24, 12, 0.85), rgba(18, 14, 12, 0.96)) !important;
+    background-size: 48px 48px, 48px 48px, 100% 100% !important;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 232, 160, 0.25),
+      0 12px 28px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  /* Doğru cevapta soru kâğıdına yanma efekti */
+  .zf-burn-anim {
+    animation: zfCardBurn 0.95s ease-out !important;
+  }
+
+  @keyframes zfCardBurn {
+    0% {
+      box-shadow: 0 0 0 0 rgba(255, 195, 50, 0.95), 0 0 28px rgba(255, 95, 15, 0.9);
+      filter: brightness(1.28);
+    }
+    45% {
+      box-shadow: 0 0 0 6px rgba(255, 120, 20, 0.55), 0 0 46px rgba(255, 60, 0, 0.95);
+      filter: saturate(1.45) brightness(1.15);
+    }
+    100% {
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      filter: none;
+    }
+  }
+
 <style id="zulfikarTitleStyle">
 
   .zulfikar-title-badge {
@@ -2182,10 +2320,13 @@ if(byId('hubStaminaBar'))byId('hubStaminaBar').style.width=stam+'%';;updateSeaso
 
   function resolveAnswer(ok,d,isClaim,op,ev){
     var p=players[turn],elapsed=(Date.now()-qStartTs)/1000;
-    var psDelta=applyAnswerRewards(p,ok,op,elapsed,ev);
-    if(ok){
+    var     var psDelta=applyAnswerRewards(p,ok,op,elapsed,ev);
+        if(ok){
+      if (window.ZulfikarTitle) { window.ZulfikarTitle.triggerBurn(); }
+      window.dispatchEvent(new CustomEvent('game:dogruCevap'));
       sfxShot();siegeLeft--;
-      if(siegeLeft>0){byId('banterBox').textContent='İlk sur yıkıldı! Kalan sur: '+siegeLeft+' ('+fmtSigned(psDelta)+' PS)';openQuestion(d,isClaim);return;}
+      if(siegeLeft>0)
+      {byId('banterBox').textContent='İlk sur yıkıldı! Kalan sur: '+siegeLeft+' ('+fmtSigned(psDelta)+' PS)';openQuestion(d,isClaim);return;}
       var prevOwner=d.owner;d.owner=turn;d.troops=Math.max(2,d.troops+2);p.pool+=1;p.conquests=(p.conquests||0)+1;
       var acc=p.accountRef||(onlineActive&&turn===onlineMyIdx?currentUser:null);
       if(acc){acc.conquests=(acc.conquests||0)+1;if(!isModAccount(acc))acc.gold=(acc.gold||0)+250;saveAccount(acc);}
@@ -3907,6 +4048,99 @@ if(byId('hubZulfikarBtn')){byId('hubZulfikarBtn').onclick=function(){if(window.Z
     modal?.addEventListener('click', (e) => { if (e.target === modal) kapatModal(); });
     window.ZulfikarSandik = { open: acModal, close: kapatModal };
   })();
+</script>
+
+<script>
+(function () {
+  const EQUIP_KEY = 'fetih_zulfikar_equipped_v1';
+
+  window.renderZulfikarBadge = function (idAttr) {
+    const idPart = idAttr ? ' id="' + idAttr + '"' : '';
+    return `
+      <div class="zulfikar-title-badge"${idPart}>
+        <div class="zf-crown-wrap" aria-hidden="true">
+          <svg viewBox="0 0 64 58" width="62" height="54">
+            <defs>
+              <linearGradient id="zfShield27" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3c2319"/>
+                <stop offset="100%" stop-color="#120907"/>
+              </linearGradient>
+              <linearGradient id="zfGold27" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff4b8"/>
+                <stop offset="48%" stop-color="#f5bc2c"/>
+                <stop offset="100%" stop-color="#874c04"/>
+              </linearGradient>
+              <linearGradient id="zfBlue27" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#b8f0ff"/>
+                <stop offset="55%" stop-color="#2288eb"/>
+                <stop offset="100%" stop-color="#0b3570"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 14 L52 14 L48 40 L32 53 L16 40 Z" fill="url(#zfShield27)" stroke="#7a4e22" stroke-width="2"/>
+            <path d="M15 26 L12 10 L23 19 L32 5 L41 19 L52 10 L49 26 Z" fill="url(#zfBlue27)" stroke="#d7f6ff" stroke-width="1.2"/>
+            <path d="M14 34 L11 15 L22 24 L32 10 L42 24 L53 15 L50 34 Z" fill="url(#zfGold27)" stroke="#4a2602" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="32,22 39,31 32,40 25,31" fill="url(#zfBlue27)" stroke="#fff4c4" stroke-width="1.4"/>
+            <rect x="13" y="40" width="38" height="11" rx="3" fill="#26140c" stroke="url(#zfGold27)" stroke-width="1.6"/>
+            <text x="32" y="48.4" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.8" fill="#ffe985">2027</text>
+          </svg>
+        </div>
+        <div class="zf-ribbon">
+          <span>Zülfikâr</span>
+        </div>
+        <div class="zf-ice-edge" aria-hidden="true"></div>
+      </div>
+    `;
+  };
+
+  function applyZulfikarState(equipped) {
+    document.body.classList.toggle('zulfikar-equipped', !!equipped);
+    try { localStorage.setItem(EQUIP_KEY, equipped ? '1' : '0'); } catch (_) {}
+
+    const targets = document.querySelectorAll('#playerTitleSlot, #hudTitleSlot, [data-role="player-title"]');
+    targets.forEach((el) => {
+      if (equipped) {
+        el.innerHTML = window.renderZulfikarBadge();
+      } else if (el.dataset.prevTitle !== undefined) {
+        el.innerHTML = el.dataset.prevTitle;
+      }
+    });
+  }
+
+  window.ZulfikarTitle = {
+    equip: function () { applyZulfikarState(true); },
+    unequip: function () { applyZulfikarState(false); },
+    isEquipped: function () { return document.body.classList.contains('zulfikar-equipped'); },
+    triggerBurn: function (cardEl) {
+      if (!this.isEquipped()) return;
+      const target = cardEl || document.querySelector('.question-card, .soru-karti, #questionCard, [data-role="question-card"]');
+      if (!target) return;
+      target.classList.remove('zf-burn-anim');
+      void target.offsetWidth;
+      target.classList.add('zf-burn-anim');
+    }
+  };
+
+  // Sandıktan Zülfikar çıkınca otomatik kuşan
+  window.addEventListener('zulfikar:sandikAcildi', function (e) {
+    const odul = e && e.detail;
+    if (odul && (odul.ad === 'Zülfikar' || odul.ad === 'Zülfikâr')) {
+      window.ZulfikarTitle.equip();
+    }
+  });
+
+  // Doğru cevap olayında yanma efekti (kendi doğru cevap event'in varsa adını eşleştir)
+  window.addEventListener('game:dogruCevap', function (e) {
+    window.ZulfikarTitle.triggerBurn(e && e.detail && e.detail.card);
+  });
+
+  // Sayfa açılışında kayıtlı durumu geri yükle
+  try {
+    if (localStorage.getItem(EQUIP_KEY) === '1') {
+      document.addEventListener('DOMContentLoaded', function () { applyZulfikarState(true); }, { once: true });
+      if (document.readyState !== 'loading') applyZulfikarState(true);
+    }
+  } catch (_) {}
+})();
 </script>
 
 </body>
