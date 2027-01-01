@@ -4493,5 +4493,48 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setInterval(function(){ requestAnimationFrame(syncTriggerPosition); }, 1000);
 })();
 </script>
+
+const SEASON_2_CONFIG = {
+  season: 2,
+  name: "İkinci Fetih: Kubbe ve Kılıç",
+  maxTier: 100,
+  baseXpPerTier: 250,
+
+  milestones: {
+    10: { title: { id: "t_sinir_gozcusu", label: "Sınır Gözcüsü", tier: "rare" }, item: "Keşif Pusulası", palace: "palace_yard_lantern" },
+    20: { title: { id: "t_kervan_naziri", label: "Kervan Nazırı", tier: "purple" }, item: "Mühürlü Kese", palace: "palace_divan_rug_navy" },
+    30: { title: { id: "t_katip_esrar", label: "Kâtip-i Esrar", tier: "epic" }, item: "Altın Divit", palace: "palace_library_shelves" },
+    40: { title: { id: "t_burc_muhafizi", label: "Burç Muhafızı", tier: "epic" }, item: "Demir Kalkan", palace: "palace_wall_banner" },
+    50: { title: { id: "t_bas_vezir", label: "Baş Vezir", tier: "elite" }, item: "Zülfikar Sandığı (Özel)", palace: "palace_throne_tughra" },
+    60: { title: { id: "t_derya_beylerbeyi", label: "Derya Beylerbeyi", tier: "elite" }, item: "Usturlap", palace: "palace_harbor_view" },
+    70: { title: { id: "t_destan_yazici", label: "Destan Yazıcı", tier: "fatih" }, item: "Kadim Ferman", palace: "palace_dome_stars" },
+    80: { title: { id: "t_cihan_hakimi", label: "Cihan Hâkimi", tier: "mythic-revan" }, item: "Mücevherli Hançer", palace: "palace_gold_pillars" },
+    90: { title: { id: "t_zaman_bekcisi", label: "Zaman Bekçisi", tier: "mythic-revan" }, item: "Ebedi Kum Saati", palace: "palace_vault_aura" },
+    100: { title: { id: "t_fetih_sultani", label: "Fetih 2027 Sultanı", tier: "destekkar" }, item: "İlahi Zülfikar Mührü", palace: "palace_sovereign_theme" }
+  }
+};
+
+function buildSeason2Tiers() {
+  const tiers = [];
+  for (let level = 1; level <= SEASON_2_CONFIG.maxTier; level++) {
+    const milestone = SEASON_2_CONFIG.milestones[level] || null;
+    const isChestTier = level % 10 === 5;
+    const isPalaceAccent = level % 5 === 0;
+
+    tiers.push({
+      level,
+      xpRequired: SEASON_2_CONFIG.baseXpPerTier + (level - 1) * 15,
+      akce: 100 + level * 25,
+      chest: milestone?.item === "Zülfikar Sandığı (Özel)" ? "zulfikar_ozel" : (isChestTier ? "zulfikar_standart" : null),
+      title: milestone ? milestone.title : (level % 25 === 0 ? { id: `t_s2_${level}`, label: `Sezon II · ${level}. Mertebe`, tier: "rare" } : null),
+      item: milestone ? milestone.item : (level % 4 === 0 ? `Sezon II Parşömeni #${level}` : null),
+      palaceSlot: milestone ? milestone.palace : (isPalaceAccent ? `palace_accent_${level}` : null)
+    });
+  }
+  return tiers;
+}
+
+const SEASON_2_TIERS = buildSeason2Tiers();
+
 </body>
 </html>
