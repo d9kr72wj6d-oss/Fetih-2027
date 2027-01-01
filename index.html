@@ -4165,6 +4165,71 @@ var wantsActive = args.indexOf('active') !== -1;
   });
 })();
 
+(function(){
+  var ROOM_BOOT_GRACE_MS = 12000;
+  var roomBootMap = {};
+
+  function getRoomKey(){
+    try{
+      if(window.onlineRoomCode) return String(window.onlineRoomCode);
+      if(window.onlineCurrentRoom && window.onlineCurrentRoom.code) return String(window.onlineCurrentRoom.code);
+    }catch(e){}
+    return '__default__';
+  }
+
+  function touchRoomBoot(forceReset){
+    var k = getRoomKey();
+    if(forceReset || !roomBootMap[k]){
+      roomBootMap[k] = Date.now();
+    }
+    return roomBootMap[k];
+  }
+
+  function hasAnyDistrictOwner(){
+    try{
+      if(!Array.isArray(window.districts) || !window.districts.length) return false;
+      return window.districts.some(function(d){
+        return d && d.owner !== null && d.owner !== undefined && d.owner !== -1;
+      });
+    }catch(e){
+      return false;
+    }
+  }
+
+  // Oda başlatılırken/katılırken faz ve başlangıç süresini hizala
+  ['startOnlineHostMatch','joinOnlineRoom'].forEach(function(fnName){
+    var orig = window[fnName];
+    if(typeof orig !== 'function' || orig._cleanOnlinePatched) return;
+    window[fnName] = function(){
+      var res = orig.apply(this, arguments);
+      touchRoomBoot(true);
+      try{
+        if(window.onlineActive && !hasAnyDistrictOwner()){
+          window.phase = 'pick';
+        }
+        if(typeof window.renderMap === 'function') window.renderMap();
+      }catch(e){}
+      return res;
+    };
+    window[fnName]._cleanOnlinePatched = true;
+  });
+
+  // Boş districts veya erken maç başlangıcında eleme/BOZGUN kilidini durdur
+  var origCheck = window.checkEliminationsAndVictory;
+  if(typeof origCheck === 'function' && !origCheck._cleanOnlinePatched){
+    window.checkEliminationsAndVictory = function(){
+      if(window.onlineActive){
+        var elapsed = Date.now() - touchRoomBoot(false);
+        if(window.phase === 'pick' || !hasAnyDistrictOwner() || elapsed < ROOM_BOOT_GRACE_MS){
+          return;
+        }
+      }
+      return origCheck.apply(this, arguments);
+    };
+    window.checkEliminationsAndVictory._cleanOnlinePatched = true;
+  }
+})();
+
 </script>
 </body>
 </html>
