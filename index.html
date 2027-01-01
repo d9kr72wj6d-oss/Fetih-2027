@@ -3821,6 +3821,27 @@ currentUser.stamina=Math.max(0,prevStam-15);
   100%{left:140%}
 }
 
+.profile-frame {
+  border-radius: 999px;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.frame-mythic-apex {
+  background: conic-gradient(#fef08a, #f59e0b, #ec4899, #8b5cf6, #fef08a);
+  box-shadow: 0 0 18px rgba(254, 240, 138, 0.55);
+}
+
+.title-mythic-apex {
+  background: linear-gradient(90deg, #fde047, #fb7185, #c084fc);
+  color: #140b24;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
 </style>
 
 <script id="snapFetihToTopScript">
@@ -3858,5 +3879,95 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setTimeout(() => mo.disconnect(), 10000);
 })();
 </script>
+
+<script>
+(function () {
+  if (window.SEASON_2_PASS) return;
+
+  const SEASON_2_TITLES = {
+    5:  { id: "s2_t_05", label: "Sınır Keşifçisi", rarity: "rare" },
+    10: { id: "s2_t_10", label: "Kervan Başbuğu", rarity: "rare" },
+    15: { id: "s2_t_15", label: "Mühürdar-ı Sâni", rarity: "purple" },
+    20: { id: "s2_t_20", label: "Akçe Nazırı", rarity: "purple" },
+    25: { id: "s2_t_25", label: "Hisar Bekçisi", rarity: "epic" },
+    30: { id: "s2_t_30", label: "Kâtip-i Esrar", rarity: "epic" },
+    35: { id: "s2_t_35", label: "Sancak Muhafızı", rarity: "epic" },
+    40: { id: "s2_t_40", label: "Derya Kaptanı", rarity: "epic" },
+    45: { id: "s2_t_45", label: "Nişancıbaşı", rarity: "elite" },
+    50: { id: "s2_t_50", label: "Divan-ı Hümayun Nazırı", rarity: "legendary" },
+    55: { id: "s2_t_55", label: "Akıncı Beyi", rarity: "elite" },
+    60: { id: "s2_t_60", label: "Darphane Emini", rarity: "elite" },
+    65: { id: "s2_t_65", label: "Rumeli Serdarı", rarity: "fatih" },
+    70: { id: "s2_t_70", label: "Kızıl Sancak Hâkimi", rarity: "legendary" },
+    75: { id: "s2_t_75", label: "Cihan Nizamcısı", rarity: "fatih" },
+    80: { id: "s2_t_80", label: "Gök Kubbe Muhafızı", rarity: "mythic" },
+    85: { id: "s2_t_85", label: "Hazine-i Hassa Başbuğu", rarity: "mythic" },
+    90: { id: "s2_t_90", label: "Ebedi Ferman Sahibi", rarity: "mythic" },
+    95: { id: "s2_t_95", label: "Kadim Tarih Yazıcısı", rarity: "mythic" },
+    100:{ id: "s2_t_100", label: "Fetih 2027'nin Ebedi Sultanı", rarity: "mythic-apex" }
+  };
+
+  const SEASON_2_FRAMES = [
+    "Çelik Kenar", "Bronz Sınır", "Bakır İşleme", "Gümüş Hat", "Turkuaz Nakış",
+    "Zümrüt Kontur", "Safir Çizgi", "Kehribar Çerçeve", "Mor Dokuma", "Kızıl Varaka",
+    "Altın Kemer", "Sedef İşleme", "Lâcivert Tuğra", "Alevli Sınır", "Yıldız Halesi",
+    "Hükümdar Çerçevesi", "Kadim Motif", "Gökkuşağı Mührü", "Kraliyet Halesi", "İlahi Tuğra Çerçevesi"
+  ];
+
+  const SEASON_2_RELICS = [
+    "Keşif Pusulası", "Mühürlü Kese", "Altın Divit", "Demir Kalkan", "İpek Sancak",
+    "Usturlap", "Kadim Ferman", "Mücevherli Hançer", "Ebedi Kum Saati", "Tuğralı Kadeh",
+    "Sır Sandukası", "Kızıl Miğfer", "Akçe Terazisi", "Bozkır Dürbünü", "Hümayun Kılıcı",
+    "Yıldız Haritası", "Fetih Sikkeleri", "Zümrüt Yüzük", "Divan Mührü", "Şahin Eldiveni",
+    "Cenk Davulu", "Kervan Senedi", "Altın Hokka", "Sınır Feneri", "Efsanevi Zırh",
+    "Gök Taşı", "Saltanat Asası", "Kudret Kemeri", "Zafer Çelengi", "Son Ferman"
+  ];
+
+  function buildSeason2PassUnique() {
+    const seenIds = new Set();
+    const tiers = [];
+    let frameIdx = 0;
+    let relicIdx = 0;
+
+    for (let tier = 1; tier <= 100; tier++) {
+      const title = SEASON_2_TITLES[tier] || null;
+      let frame = null;
+      let relic = null;
+      let akceBonus = 0;
+
+      if (!title && tier % 5 === 4 && frameIdx < SEASON_2_FRAMES.length) {
+        const label = SEASON_2_FRAMES[frameIdx++];
+        frame = { id: `s2_f_${tier}`, label };
+      } else if (!title && relicIdx < SEASON_2_RELICS.length) {
+        const label = SEASON_2_RELICS[relicIdx++];
+        relic = { id: `s2_r_${tier}`, label };
+      } else {
+        akceBonus = tier * 500;
+      }
+
+      const rewardId = title ? title.id : frame ? frame.id : relic ? relic.id : `s2_a_${tier}`;
+      if (seenIds.has(rewardId)) {
+        console.warn("Mükerrer ödül atlandı:", rewardId);
+        continue;
+      }
+      seenIds.add(rewardId);
+
+      tiers.push({
+        tier,
+        xpRequired: 300 + (tier - 1) * 35,
+        rewardType: title ? "title" : frame ? "frame" : relic ? "relic" : "akce",
+        title,
+        frame,
+        relic,
+        akceBonus
+      });
+    }
+    return tiers;
+  }
+
+  window.SEASON_2_PASS = buildSeason2PassUnique();
+})();
+</script>
+
 </body>
 </html>
