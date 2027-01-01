@@ -3956,18 +3956,66 @@ currentUser.stamina=Math.max(0,prevStam-15);
   }, 500);
 })();
 
-(function(){
-  var box = document.createElement('div');
-  box.style.cssText = 'position:fixed;bottom:8px;left:8px;right:8px;z-index:99999;background:#111;color:#ffd;padding:8px;font:12px monospace;border:1px solid #a85;max-height:120px;overflow:auto';
-  document.body.appendChild(box);
-  function yaz(msg){ box.innerHTML = '<div>' + msg + '</div>' + box.innerHTML; }
+(function fixInstantOnlineWin(){
+  var GUARD_MS = 12000;
+  var lastStart = 0;
+
+  function isOnlineContext(){
+    try{
+      if(window.onlineRoomCode) return true;
+      var k = document.getElementById('kulisView');
+      var o = document.getElementById('onlineView');
+      if((k && k.classList && k.classList.contains('active')) || (o && o.classList && o.classList.contains('active'))) return true;
+    }catch(e){}
+    return false;
+  }
+
+  function armGuard(){
+    lastStart = Date.now();
+  }
+
+  ['startOnlineHostMatch', 'joinOnlineRoom', 'pushOnlineState', 'startCampaign'].forEach(function(fn){
+    try{
+      var orig = window[fn];
+      if(typeof orig === 'function' && !orig._guardPatched){
+        window[fn] = function(){
+          if(fn !== 'startCampaign' || isOnlineContext()) armGuard();
+          return orig.apply(this, arguments);
+        };
+        window[fn]._guardPatched = true;
+      }
+    }catch(e){}
+  });
+
+  // İlk açılışta / kulisten geçişte korumayı başlat
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest && e.target.closest('button');
+    if(!btn) return;
+    var t = (btn.textContent || '').toLowerCase();
+    if(t.indexOf('oda') !== -1 || t.indexOf('başla') !== -1 || t.indexOf('katıl') !== -1 || t.indexOf('sefer') !== -1){
+      armGuard();
+    }
+  }, true);
+
   var winOv = document.getElementById('winOv');
-  if(winOv && winOv.classList){
-    var add = winOv.classList.add.bind(winOv.classList);
+  if(winOv && winOv.classList && !winOv.classList._guardPatched){
+    var origAdd = winOv.classList.add.bind(winOv.classList);
     winOv.classList.add = function(){
-      if([].indexOf.call(arguments,'active')!==-1) yaz('winOv açıldı! oda=' + (window.onlineRoomCode||''));
-      return add.apply(this, arguments);
+      var args = Array.prototype.slice.call(arguments);
+      var wantsActive = args.indexOf('active') !== -1;
+      var inGuard = lastStart && (Date.now() - lastStart < GUARD_MS);
+
+      // Rakip 0 toprakla anında bozguna düşüyorsa ve koruma süresindeyse engelle
+      if(wantsActive && inGuard){
+        var standingsText = (document.getElementById('winStandings')?.textContent || '');
+        var zeroSoilEarly = standingsText.indexOf('0 toprak') !== -1;
+        if(zeroSoilEarly || isOnlineContext()){
+          return;
+        }
+      }
+      return origAdd.apply(this, args);
     };
+    winOv.classList._guardPatched = true;
   }
 })();
 
