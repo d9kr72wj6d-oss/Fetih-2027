@@ -4513,6 +4513,50 @@ currentUser.stamina=Math.max(0,prevStam-15);
 
   // 2. Firebase'e beylik yazar
   window.beylikKaydet = async function (beylikObjesi) {
+
+// Sadece 1 kez çalışır; aynı beylikte tekrar dağıtım yapmaz
+window.beylikAkceDagit = async function (beylikAdi, toplamAkce, uyelerListesi) {
+  try {
+    const mevcut = await window.beylikOku(beylikAdi);
+    if (!mevcut) return { ok: false, sebep: "Beylik bulunamadı" };
+
+    // Kilit: Daha önce dağıtıldıysa durdur
+    if (mevcut.dagitimKilidi === true) {
+      return { ok: false, sebep: "Bu beylikte dağıtım zaten yapılmış" };
+    }
+
+    const kisiSayisi = Array.isArray(uyelerListesi) ? uyelerListesi.length : 0;
+    if (kisiSayisi === 0) return { ok: false, sebep: "Üye listesi boş" };
+
+    const kisiBasi = Math.floor(Number(toplamAkce) / kisiSayisi);
+    const yeniUyeler = { ...(mevcut.uyeler || {}) };
+
+    for (const uye of uyelerListesi) {
+      const onceki = Number(yeniUyeler[uye]?.akce || 0);
+      yeniUyeler[uye] = {
+        ...(yeniUyeler[uye] || {}),
+        akce: onceki + kisiBasi
+      };
+    }
+
+    const guncel = {
+      ...mevcut,
+      uyeler: yeniUyeler,
+      dagitimKilidi: true,
+      sonDagitim: {
+        toplam: Number(toplamAkce),
+        kisiBasi,
+        tarih: Date.now()
+      }
+    };
+
+    return await window.beylikKaydet(guncel);
+  } catch (e) {
+    console.error("Dağıtım hatası:", e);
+    return { ok: false, sebep: e.message };
+  }
+};
+
     try {
       const kod = kodYap(beylikObjesi && (beylikObjesi.id || beylikObjesi.ad));
       if (!kod) return { ok: false, sebep: "Beylik adı boş" };
