@@ -1035,18 +1035,141 @@ svg#riskSvg{width:100%;height:100%;display:block}
     <p class="muted">İsim ve şifre zorunludur. Aynı kullanıcı adı ve şifreyle telefon ve bilgisayarda aynı hesaptan devam edersin.</p>
     <input id="linkNameInp" placeholder="Padişah adı (zorunlu)" />
     <input id="linkPassInp" type="password" placeholder="Hesap şifresi (zorunlu)" />
+    <label style="display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;cursor:pointer;">
+      <input id="linkRememberChk" type="checkbox" checked style="width:auto;margin:0;" />
+      Beni hatırla (sonraki açılışlarda otomatik giriş yap)
+    </label>
+    <div id="linkErrTxt" class="err-txt"></div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn" id="linkConfirmBtn" type="button">Giriş / Kayıt</button>
+      <button class="btn ghost" id="linkCancelBtn" type="button">İptal</button>
+    </div>
+  </div>
+</div>
 
-var RANKS=[
-  {idx:0,reqSp:0,tier:'green',icon:'chev1',name:'Nefer',isDeha:false,penalizeWrong:false,quote:"İlk sancak yere düşmez; niyet halis, kılıç keskin olsun."},
-  {idx:1,reqSp:100,tier:'green',icon:'chev2',name:'Kalfa',isDeha:false,penalizeWrong:false,quote:"Atın nalı kıvılcım, her sayı bir adımda yerini bulur."},
-  {idx:2,reqSp:250,tier:'green',icon:'sancak',name:'Sancak Beyi',isDeha:false,penalizeWrong:false,quote:"Vilayete nizam veren, oranı da kuralları da bilir."},
-  {idx:3,reqSp:450,tier:'purple',icon:'beylerbeyi',name:'Mizan Beyi',isDeha:false,penalizeWrong:false,quote:"Sınır boylarında ateş sönmez; terazi şaşarsa sefer aksar."},
-  {idx:4,reqSp:600,tier:'purple',icon:'calc',name:'Hesap Ustası',isDeha:false,penalizeWrong:false,quote:"Artık her işlem bir kuşatma; divan sayılarla konuşur."},
-  {idx:5,reqSp:900,tier:'purple',icon:'dome',name:'Kubbealtı Hesapçısı',isDeha:false,penalizeWrong:false,quote:"Akıl ile kurulan divan, kılıçla alınan surdan kalıcıdır."},
-  {idx:6,reqSp:1250,tier:'epic_red',icon:'seal',name:'Mühürdar-ı Erkân',isDeha:false,penalizeWrong:true,quote:"Mühür göğüste taşınır; denklemi şaşanın -2 PS düşer."},
-  {idx:7,reqSp:1650,tier:'epic_red',icon:'crescent',name:'Sultanü’l-Kıyas',isDeha:false,penalizeWrong:true,quote:"Kıyasın ve seferin destansı hâkimi; tek hata -2 PS yazar."},
-  {idx:8,reqSp:2000,tier:'deha',icon:'none',name:'DÂHÎ',isDeha:true,penalizeWrong:true,quote:"Altın ve ateşin birleştiği zirve: her +500 PS ile yıldızla taçlanır."}
-];
+<div id="empireOv" class="overlay">
+  <div class="modal">
+    <h2 style="color:var(--gold2);">Lütfen Devlet İsmini Gir</h2>
+    <p class="muted" id="empireModalMsg">Devlet ismin hâlâ "Yeni Devlet" görünüyor. Devam etmek için lütfen kendine özel bir devlet ismi belirle.</p>
+    <input id="empireNameInp" placeholder="Örn: Altın Kartal İmparatorluğu" maxlength="36" />
+    <div id="empireErrTxt" class="err-txt"></div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn" id="empireSaveBtn" type="button">Devlet İsmini Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div id="reportOv" class="overlay">
+  <div class="modal">
+    <h2 id="reportTitle" style="color:var(--gold2);">Sefer Sonuç Raporu</h2>
+    <p id="reportSubtitle" class="muted"></p>
+    <div id="reportGrid" class="report-grid"></div>
+    <div id="reportStandings" class="roll-list"></div>
+    <div class="sync-notice">✓ Elde ettiğiniz her şey (PS, SP, rütbe, seviye, fetih, akçe ve ünvanlar) bağlı hesaplarınıza kaydedildi.</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" id="reportRematchBtn" type="button">Yeni Sefer</button>
+      <button class="btn ghost" id="reportHubBtn" type="button">Ana Ekrana Dön</button>
+    </div>
+  </div>
+</div>
+
+<div id="turnCurtain" class="turn-curtain">
+  <div class="turn-plain">
+    <div id="turnCurtainState" style="font-family:var(--calligraphy);font-size:clamp(22px,4.5vw,32px);font-weight:900;color:#fef08a;letter-spacing:1.2px;"></div>
+    <h2 id="turnCurtainTitle" style="font-family:var(--calligraphy);font-size:clamp(30px,6vw,44px);font-weight:900;color:#fffbeb;"></h2>
+    <div id="turnCurtainBadge"></div>
+    <p class="turn-touch-hint">Devam etmek için dokun</p>
+  </div>
+</div>
+
+<div id="fullMailOv" class="fullscreen-mail"><div class="fullscreen-parchment"><div style="display:flex;justify-content:space-between;align-items:center;"><h2 id="fullMailTitle"></h2><button class="btn sm" id="closeFullMailBtn" type="button">Kapat</button></div><div id="fullMailMeta" style="font-size:13px;font-weight:800;color:#78350f;"></div><div id="fullMailBody" style="font-size:17px;line-height:1.7;"></div></div></div>
+<div id="crateOv" class="overlay"><div class="modal"><h2 id="crateModalTitle" style="color:var(--gold2);">Sandık Sonuçları</h2><div id="crateRolls" class="roll-list"></div><button class="btn sm" id="crateCloseBtn" type="button">Kapat</button></div></div>
+<div id="qOv" class="overlay"><div class="modal"><div style="display:flex;justify-content:space-between;"><span id="qInfo" class="muted"></span><span id="qTime" style="color:var(--gold2);font-weight:900;"></span></div><div class="q-tag" id="qModTag"></div><h2 id="qText"></h2><div id="qChoices" class="choices"></div></div></div>
+<div id="winOv" class="overlay"><div class="modal"><h2 id="winTitle" style="color:var(--gold2);">Sefer Sonu</h2><p id="winDesc" class="muted"></p><div id="winStandings" class="roll-list"></div><div class="sync-notice">✓ Elde ettiğiniz her şey bağlı hesaplarınıza işlendi.</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button class="btn" id="winReportBtn" type="button">Sonuç Raporunu Gör</button><button class="btn ghost" id="rematchBtn" type="button">Yeni Tur</button><button class="btn ghost" id="winHubBtn" type="button">Ana Ekran</button></div></div></div>
+
+<script>
+(function(){
+  var DEFAULT_CLOUD_URL='https://fetih-2027-default-rtdb.firebaseio.com';
+  var MOD_KEY='furkhan';
+  var MOD_DISPLAY_NAME='SultaN FURKHAN';
+  var MOD_PASS='435435';
+  var MOD_GOLD=9999999999999999;
+  var MAX_LEVEL=500;
+  var LEVEL_SP_STEP=20;
+  var ANSWER_PS=5;
+  var COMBO_PS_THRESHOLD=10;
+  var COMBO_ANSWER_PS=10;
+  var WRONG_PENALTY_PS=2;
+  var CAMPAIGN_FINISH_SP=50;
+  var ROOM_TTL_MS=2*60*60*1000;
+  var SEASON_1_END_TS=Date.parse('2027-01-10T23:59:59+03:00');
+  var SEASON_CYCLE_MS=14*24*60*60*1000;
+  var MANUAL_RESET_COOLDOWN_MS=14*24*60*60*1000;
+  var MANUAL_RESET_META_KEY='fetih_2027_manual_lb_reset_meta_v1';
+  var CRATE_CYCLE_MS=2*24*60*60*1000;
+  var CRATE_CYCLE_KEY='fetih_2027_crate_cycle_v1';
+  var WEEKLY_RESET_KEY='fetih_2027_weekly_lb_reset_v1';
+
+  var LEGACY_LEVEL_FLOORS={'hacı bayram imparatorluğu':200,'haci bayram imparatorlugu':200,'hacı bayram':200,'selami':168};
+  var REMOVED_TITLE_IDS={crate_blade_mythic:true,crate_blade_epic:true,crate_blade_rare:true,founder_supporter:true,ach_destekkar:true,founder_destekkar:true};
+
+  var CLOUD_URL_KEY='fetih_2027_cloud_url_permanent';
+  var GLOBAL_LB_PATH='/global_lb_permanent';
+  var GLOBAL_MAILBOX_PATH='/global_mailbox_permanent';
+  var GLOBAL_CHAT_PATH='/global_chat_daily';
+  var ONLINE_ROOMS_PATH='/online_rooms_v1';
+  var DB_KEY='fetih_2027_global_lb_permanent';
+  var ACC_VAULT_KEY='fetih_2027_accounts_permanent';
+  var MAIL_PREFIX='fetih_2027_mail_v2_';
+  var CHAT_KEY='fetih_2027_chat_daily_v1';
+  var ACC_KEY='fetih_2027_acc_permanent';
+  var SESSION_KEY='fetih_2027_remember_session_v1';
+  var FEED_KEY='fetih_2027_global_feed_permanent';
+  var QUEST_KEY='fetih_2027_daily_quests_v1';
+  var DAILY_TOP3_KEY='fetih_2027_daily_21_top3_reward_v1';
+  var FRIENDS_KEY='fetih_2027_friends_v1_';
+  var SEASON_META_KEY='fetih_2027_season_cycle_v1';
+
+  var CRATE_COST=10000, CASTLE_SINGLE_COST=1000, CASTLE_TEN_COST=10000;
+  var ANKARA_REGIONS=['Çankaya','Keçiören','Yenimahalle','Mamak','Etimesgut','Sincan','Altındağ','Pursaklar','Polatlı','Gölbaşı','Beypazarı','Nallıhan','Haymana','Kızılcahamam','Akyurt','Elmadağ','Çubuk','Kahramankazan','Ayaş','Bala','Şereflikoçhisar','Kalmış','Güdül','Evren'];
+  var ISTANBUL_REGIONS=['Fatih','Beşiktaş','Beyoğlu','Sarıyer','Şişli','Bakırköy','Zeytinburnu','Eyüpsultan','Avcılar','Beylikdüzü','Esenyurt','K.Çekmece','Üsküdar','Kadıköy','Beykoz','Ümraniye','Ataşehir','Maltepe','Kartal','Pendik','Tuzla','Adalar','Sancaktepe','Şile'];
+  var REGIONS=ANKARA_REGIONS;
+  var selectedMap='ankara';
+  var selectedEntryType='solo'; // 'online' | 'solo' | 'family'
+
+  var CONTRAST_COLORS=['#ef4444','#2563eb','#eab308','#a855f7','#ec4899','#06b6d4','#f97316','#10b981'];
+
+  var COMBO_JOKES={
+    2:['İkili Kombo!','Aferin, ısınma turu bitti!'],
+    3:['Üçlü Kombo!','Mükemmel! Surlar titriyor!'],
+    4:['Dörtlü Kombo!','Çok zekisin, divan ayağa kalktı!'],
+    5:['Beşli Kombo!','Hesap makinesi üzüldü!'],
+    6:['Altılı Kombo!','Hesap makinesi ağladı!'],
+    7:['Yedili Kombo!','Kalem patladı, mürekkep uçtu!'],
+    8:['Sekizli Kombo!','Vezir gözlüğünü sildi!'],
+    9:['Dokuzlu Kombo!','Kâtip istifa dilekçesi yazdı!'],
+    10:['Onlu Kombo!','Her soruda +10 PS yağmur gibi!']
+  };
+  var COMBO_OVER_JOKES=['İnsan mısın divan bilgisayarı mı?!','Çarpım tablosu senden özür diledi!','Galaksi çapında akıl fırtınası!','Padişah mührünü senin eline bıraktı!'];
+
+  var PATCH_NOTES=[
+    'Güncelleme: Yıldız Sarayı inşaatı sürüyor; Sefer menüsü yenilendi!',
+    'Hatırlatma: Komşu hamleler ok işaretiyle, fethedilen yerler bayrakla gösterilir.',
+    'Divan Notu: Sıralama fetihe göre hesaplanır; 21:00 ödülleri hazır.',
+    'Sefer İpucu: 10+ kombo her doğru soruda +10 PS kazandırır!'
+  ];
+
+  var RANKS=[
+    {idx:0,reqSp:0,tier:'green',icon:'chev1',name:'Nefer',isDeha:false,penalizeWrong:false,quote:'“İlk sancak yere düşmez; niyet halis, kılıç keskin olsun.”'},
+    {idx:1,reqSp:100,tier:'green',icon:'chev2',name:'Çavuş',isDeha:false,penalizeWrong:false,quote:'“Atın nalı kıvılcım, divanın sözü ferman olur.”'},
+    {idx:2,reqSp:250,tier:'green',icon:'sancak',name:'Sancakbeyi',isDeha:false,penalizeWrong:false,quote:'“Bir vilayete nizam veren, cihana söz geçirir.”'},
+    {idx:3,reqSp:450,tier:'purple',icon:'beylerbeyi',name:'Beylerbeyi',isDeha:false,penalizeWrong:false,quote:'“Sınır boylarında ateş sönmez; kalkanımız sadakat.”'},
+    {idx:4,reqSp:600,tier:'purple',icon:'calc',name:'Hesap Ustası',isDeha:false,penalizeWrong:false,quote:'“Artık her işlem bir kuşatma; divan sayılarla konuşur.”'},
+    {idx:5,reqSp:900,tier:'purple',icon:'dome',name:'Kubbealtı Veziri',isDeha:false,penalizeWrong:false,quote:'“Akıl ile kurulan divan, kılıçla alınan surdan kalıcıdır.”'},
+    {idx:6,reqSp:1250,tier:'epic_red',icon:'seal',name:'Sadrazam',isDeha:false,penalizeWrong:true,quote:'“Mühür göğüste taşınır; bu rütbeden sonra yanlış -2 PS düşürür.”'},
+    {idx:7,reqSp:1650,tier:'epic_red',icon:'crescent',name:'Sultanü’l-Berreyn',isDeha:false,penalizeWrong:true,quote:'“Karaların destansı hâkimi; tek hata -2 PS yazar.”'},
+    {idx:8,reqSp:2000,tier:'deha',icon:'none',name:'DEHÂ',isDeha:true,penalizeWrong:true,quote:'“Altın ve ateşin birleştiği zirve: her +500 PS ile yıldızla taçlanır.”'}
+  ];
 
   var COUNTRIES=[
     {code:'TR',name:'Türkiye',c1:'#e30a17',c2:'#ffffff'},{code:'AZ',name:'Azerbaycan',c1:'#00b5e2',c2:'#ef3340'},
