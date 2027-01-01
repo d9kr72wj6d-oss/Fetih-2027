@@ -3858,5 +3858,367 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setTimeout(() => mo.disconnect(), 10000);
 })();
 </script>
+  <script>
+(function () {
+  const DB_BASE = "https://fetih-2027-default-rtdb.firebaseio.com/fetih2027";
+  const GUNLUK_ODUL = 1000000;
+
+  let siralamaTimer = null;
+  let beylikTimer = null;
+
+  function trTarihAnahtari(d = new Date()) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Istanbul",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(d);
+    const y = parts.find((p) => p.type === "year")?.value || "2027";
+    const m = parts.find((p) => p.type === "month")?.value || "01";
+    const day = parts.find((p) => p.type === "day")?.value || "01";
+    return `${y}-${m}-${day}`;
+  }
+
+  function anahtarYap(metin) {
+    return String(metin || "")
+      .trim()
+      .toLowerCase()
+      .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
+      .replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
+      .replace(/[^a-z0-9_-]/g, "_");
+  }
+
+  async function fbGet(yol) {
+    const res = await fetch(`${DB_BASE}/${yol}.json`, { cache: "no-store" });
+    if (!res.ok) throw new Error("GET " + yol + " -> " + res.status);
+    return await res.json();
+  }
+
+  async function fbPut(yol, veri) {
+    const res = await fetch(`${DB_BASE}/${yol}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(veri)
+    });
+    if (!res.ok) throw new Error("PUT " + yol + " -> " + res.status);
+    return veri;
+  }
+
+  // =========================================================
+  // 1. CİHAZLAR ARASI TAM SENKRON SIRALAMA
+  // =========================================================
+  function oyunculariSirala(ham) {
+    if (!ham || typeof ham !== "object") return [];
+    return Object.values(ham)
+      .filter((o) => o && o.id)
+      .sort((a, b) => {
+        const pFark = Number(b.puan || 0) - Number(a.puan || 0);
+        if (pFark !== 0) return pFark;
+        const aFark = Number(b.akce || 0) - Number(a.akce || 0);
+        if (aFark !== 0) return aFark;
+        return String(a.isim || "").localeCompare(String(b.isim || ""), "tr");
+      });
+  }
+
+  window.siralamaKaydet = async function (oyuncu) {
+    try {
+      const id = anahtarYap(oyuncu?.id || oyuncu?.isim);
+      if (!id) return { ok: false, sebep: "Oyuncu ID boş" };
+
+      const onceki = (await fbGet(`siralama/${id}`)) || {};
+      const kayit = {
+        id,
+        isim: String(oyuncu.isim || onceki.isim || id).trim(),
+        unvan: oyuncu.unvan ?? onceki.unvan ?? "Yeniçeri",
+        beylikId: oyuncu.beylikId !== undefined ? anahtarYap(oyuncu.beylikId) : (onceki.beylikId || ""),
+        puan: Number(oyuncu.puan ?? onceki.puan ?? 0),
+        akce: Number(oyuncu.akce ?? onceki.akce ?? 0),
+        guncelleme: Date.now()
+      };
+
+      await fbPut(`siralama/${id}`, kayit);
+      return { ok: true, kayit };
+    } catch (e) {
+      console.error("Sıralama kayıt hatası:", e);
+      return { ok: false, sebep: e.message };
+    }
+  };
+
+  window.siralamaGetir = async function () {
+    try {
+      const ham = await fbGet("siralama");
+      const liste = oyunculariSirala(ham);
+      localStorage.setItem("fetih_siralama_cache", JSON.stringify(liste));
+      return liste;
+    } catch (e) {
+      console.error("Sıralama okuma hatası:", e);
+      try {
+        return JSON.parse(localStorage.getItem("fetih_siralama_cache") || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+  };
+
+  window.siralamaCiz = function (hedefId, liste) {
+    const el = document.getElementById(hedefId);
+    if (!el) return;
+    if (!liste || !liste.length) {
+      el.innerHTML = `<div class="bos">Sıralama verisi bekleniyor...</div>`;
+      return;
+    }
+    el.innerHTML = liste
+      .map((o, i) => `
+        <div class="sira-satir" data-oid="${o.id}">
+          <span class="sira-no">#${i + 1}</span>
+          <span class="sira-isim">${o.isim}</span>
+          <span class="sira-unvan">${o.unvan || ""}</span>
+          <span class="sira-beylik">${o.beylikId || "-"}</span>
+          <span class="sira-puan">${Number(o.puan || 0).toLocaleString("tr-TR")} Puan</span>
+        </div>
+      `)
+      .join("");
+  };
+
+  // =========================================================
+  // 2. KLAN MANTIĞI BEYLİK SİSTEMİ
+  // =========================================================
+  function beylikleriSirala(ham) {
+    if (!ham || typeof ham !== "object") return [];
+    return Object.values(ham)
+      .filter((b) => b && b.id)
+      .map((b) => {
+        const uyeler = b.uyeler && typeof b.uyeler === "object" ? b.uyeler : {};
+        const uyeDizisi = Object.values(uyeler);
+        const toplamKatki = uyeDizisi.reduce((t, u) => t + Number(u.katki || 0), 0);
+        return {
+          ...b,
+          uyeler,
+          uyeSayisi: uyeDizisi.length,
+          toplamKatki: Number(b.puan || 0) + toplamKatki
+        };
+      })
+      .sort((a, b) => {
+        if (b.toplamKatki !== a.toplamKatki) return b.toplamKatki - a.toplamKatki;
+        if (Number(b.seviye || 1) !== Number(a.seviye || 1)) return Number(b.seviye || 1) - Number(a.seviye || 1);
+        return String(a.ad || "").localeCompare(String(b.ad || ""), "tr");
+      });
+  }
+
+  window.beylikOlustur = async function ({ ad, liderId, liderIsim, slogan = "" }) {
+    try {
+      const id = anahtarYap(ad);
+      const lid = anahtarYap(liderId || liderIsim);
+      if (!id || !lid) return { ok: false, sebep: "Beylik adı veya lider eksik" };
+
+      const mevcut = await fbGet(`beylikler/${id}`);
+      if (mevcut) return { ok: false, sebep: "Bu isimde bir beylik zaten var" };
+
+      const beylik = {
+        id,
+        ad: String(ad).trim(),
+        slogan: String(slogan).trim(),
+        liderId: lid,
+        seviye: 1,
+        puan: 0,
+        kasaAkce: 0,
+        duyuru: "Yeni beylik kuruldu!",
+        uyeler: {
+          [lid]: {
+            id: lid,
+            isim: String(liderIsim || lid).trim(),
+            rol: "Lider",
+            katki: 0,
+            aldigiAkce: 0
+          }
+        },
+        olusturma: Date.now(),
+        guncelleme: Date.now()
+      };
+
+      await fbPut(`beylikler/${id}`, beylik);
+      await window.siralamaKaydet({ id: lid, isim: liderIsim || lid, beylikId: id });
+      return { ok: true, beylik };
+    } catch (e) {
+      console.error("Beylik oluşturma hatası:", e);
+      return { ok: false, sebep: e.message };
+    }
+  };
+
+  window.beyligeKatil = async function (beylikId, oyuncuId, oyuncuIsim) {
+    try {
+      const bid = anahtarYap(beylikId);
+      const oid = anahtarYap(oyuncuId || oyuncuIsim);
+      const beylik = await fbGet(`beylikler/${bid}`);
+      if (!beylik) return { ok: false, sebep: "Beylik bulunamadı" };
+
+      const uyeler = { ...(beylik.uyeler || {}) };
+      if (!uyeler[oid]) {
+        uyeler[oid] = {
+          id: oid,
+          isim: String(oyuncuIsim || oid).trim(),
+          rol: "Üye",
+          katki: 0,
+          aldigiAkce: 0
+        };
+      }
+
+      beylik.uyeler = uyeler;
+      beylik.guncelleme = Date.now();
+      await fbPut(`beylikler/${bid}`, beylik);
+      await window.siralamaKaydet({ id: oid, isim: oyuncuIsim || oid, beylikId: bid });
+      return { ok: true, beylik };
+    } catch (e) {
+      console.error("Katılım hatası:", e);
+      return { ok: false, sebep: e.message };
+    }
+  };
+
+  window.beylikKatkiEkle = async function (beylikId, oyuncuId, miktar) {
+    try {
+      const bid = anahtarYap(beylikId);
+      const oid = anahtarYap(oyuncuId);
+      const beylik = await fbGet(`beylikler/${bid}`);
+      if (!beylik || !beylik.uyeler?.[oid]) return { ok: false, sebep: "Üye bulunamadı" };
+
+      beylik.uyeler[oid].katki = Number(beylik.uyeler[oid].katki || 0) + Number(miktar || 0);
+      beylik.puan = Number(beylik.puan || 0) + Number(miktar || 0);
+      beylik.guncelleme = Date.now();
+      await fbPut(`beylikler/${bid}`, beylik);
+      return { ok: true, beylik };
+    } catch (e) {
+      return { ok: false, sebep: e.message };
+    }
+  };
+
+  window.beylikleriGetir = async function () {
+    try {
+      const ham = await fbGet("beylikler");
+      const liste = beylikleriSirala(ham);
+      localStorage.setItem("fetih_beylik_cache", JSON.stringify(liste));
+      return liste;
+    } catch (e) {
+      try {
+        return JSON.parse(localStorage.getItem("fetih_beylik_cache") || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+  };
+
+  // =========================================================
+  // 3. GÜNLÜK 1.000.000 AKÇE EŞİT DAĞITIM (1. BEYLİK)
+  // =========================================================
+  window.gunlukBirinciDagitimCalistir = async function (tarihOverride = null) {
+    try {
+      const gun = tarihOverride || trTarihAnahtari();
+      const mevcutKayit = await fbGet(`gunlukDagitim/${gun}`);
+      if (mevcutKayit && mevcutKayit.tamamlandi) {
+        return { ok: false, sebep: `${gun} için dağıtım zaten yapılmış`, kayit: mevcutKayit };
+      }
+
+      const liste = await window.beylikleriGetir();
+      if (!liste.length) return { ok: false, sebep: "Hiç beylik yok" };
+
+      const birinci = liste[0];
+      const uyeIdler = Object.keys(birinci.uyeler || {});
+      if (!uyeIdler.length) return { ok: false, sebep: "Birinci beylikte üye yok" };
+
+      const kisiSayisi = uyeIdler.length;
+      const kisiBasi = Math.floor(GUNLUK_ODUL / kisiSayisi);
+      const kalan = GUNLUK_ODUL - kisiBasi * kisiSayisi;
+
+      const guncelBeylik = await fbGet(`beylikler/${birinci.id}`);
+      const uyeler = { ...(guncelBeylik.uyeler || {}) };
+
+      uyeIdler.forEach((uid, idx) => {
+        const ekstra = idx === 0 ? kalan : 0; // örn. 4 kişide 250.000, kalan 0
+        const pay = kisiBasi + ekstra;
+        uyeler[uid] = {
+          ...uyeler[uid],
+          aldigiAkce: Number(uyeler[uid].aldigiAkce || 0) + pay
+        };
+      });
+
+      guncelBeylik.uyeler = uyeler;
+      guncelBeylik.guncelleme = Date.now();
+      await fbPut(`beylikler/${birinci.id}`, guncelBeylik);
+
+      // Her üyenin sıralamadaki akçesini de güncelle
+      for (const uid of uyeIdler) {
+        const oyuncu = (await fbGet(`siralama/${uid}`)) || { id: uid, isim: uyeler[uid].isim || uid };
+        const ekstra = uid === uyeIdler[0] ? kalan : 0;
+        oyuncu.akce = Number(oyuncu.akce || 0) + kisiBasi + ekstra;
+        oyuncu.guncelleme = Date.now();
+        await fbPut(`siralama/${uid}`, oyuncu);
+      }
+
+      const logKaydi = {
+        tarih: gun,
+        tamamlandi: true,
+        birinciBeylikId: birinci.id,
+        birinciBeylikAd: birinci.ad,
+        toplamAkce: GUNLUK_ODUL,
+        kisiSayisi,
+        kisiBasi,
+        kalanLidere: kalan,
+        zaman: Date.now()
+      };
+
+      await fbPut(`gunlukDagitim/${gun}`, logKaydi);
+      return { ok: true, kayit: logKaydi };
+    } catch (e) {
+      console.error("Günlük dağıtım hatası:", e);
+      return { ok: false, sebep: e.message };
+    }
+  };
+
+  // =========================================================
+  // 4. ORTAK EKRAN ÇİZİM & CANLI SENKRON
+  // =========================================================
+  window.beylikleriCiz = function (hedefId, liste) {
+    const el = document.getElementById(hedefId);
+    if (!el) return;
+    if (!liste || !liste.length) {
+      el.innerHTML = `<div class="bos">Henüz beylik kurulmamış.</div>`;
+      return;
+    }
+    el.innerHTML = liste
+      .map((b, i) => `
+        <div class="beylik-kart ${i === 0 ? "birinci" : ""}" data-bid="${b.id}">
+          <div class="beylik-ust">
+            <strong>#${i + 1} ${b.ad}</strong>
+            <span>${b.uyeSayisi} Üye</span>
+          </div>
+          <div class="beylik-alt">
+            <span>Katkı: ${Number(b.toplamKatki || 0).toLocaleString("tr-TR")}</span>
+            <span>${i === 0 ? "Günlük 1.000.000 Akçe Adayı" : "Klan"}</span>
+          </div>
+        </div>
+      `)
+      .join("");
+  };
+
+  window.canliSistemiBaslat = function ({ siralamaId, beylikId, aralikMs = 3500 } = {}) {
+    if (siralamaTimer) clearInterval(siralamaTimer);
+    if (beylikTimer) clearInterval(beylikTimer);
+
+    const yenile = async () => {
+      const [siralar, beylikler] = await Promise.all([
+        window.siralamaGetir(),
+        window.beylikleriGetir()
+      ]);
+      if (siralamaId) window.siralamaCiz(siralamaId, siralar);
+      if (beylikId) window.beylikleriCiz(beylikId, beylikler);
+      window.dispatchEvent(
+        new CustomEvent("fetih:senkron", { detail: { siralar, beylikler } })
+      );
+    };
+
+    yenile();
+    siralamaTimer = setInterval(yenile, aralikMs);
+  };
+})();
+</script>
 </body>
 </html>
