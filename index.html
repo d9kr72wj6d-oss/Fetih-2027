@@ -2012,7 +2012,7 @@ if(byId('hubStaminaBar'))byId('hubStaminaBar').style.width=stam+'%';;updateSeaso
       for(var d=0;d<districts.length;d++)if(districts[d].owner===i)owned++;
       // Sahipsiz toprak kalmadıysa ve toprağı 0 ise doğrudan elenir;
       // sahipsiz toprak varken de havuzu 0 ve toprağı 0 ise elenir.
-      if(owned===0&&(!hasUnclaimedNeutral()||(pl.pool||0)<=0)){
+      if(owned===0&&(!hasUnclaimedNeutral()||(onlineActive&&phase!=='pick'&&typeof districts!=='undefined'&&districts.length>0&&(pl.pool||0)<=0))&&!(onlineActive&&phase==='pick')){
         pl.eliminated=true;
         pl.alive=false;
         newlyEliminated.push(pl);
