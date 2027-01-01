@@ -3969,5 +3969,69 @@ currentUser.stamina=Math.max(0,prevStam-15);
 })();
 </script>
 
+<script>
+(function () {
+  if (!Array.isArray(window.SEASON_2_PASS)) return;
+
+  function sezon2PaneliniCiz() {
+    if (document.getElementById("s2Panel")) return;
+
+    const panel = document.createElement("section");
+    panel.id = "s2Panel";
+    panel.style.cssText = [
+      "margin:24px auto",
+      "max-width:960px",
+      "padding:16px",
+      "border-radius:14px",
+      "background:rgba(15,23,42,0.94)",
+      "color:#f8fafc",
+      "border:1px solid rgba(254,240,138,0.45)",
+      "font-family:system-ui,sans-serif"
+    ].join(";");
+
+    const onecikanlar = window.SEASON_2_PASS.filter((t) =>
+      [5, 10, 20, 30, 50, 70, 80, 90, 95, 100].includes(t.tier)
+    );
+
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <strong style="font-size:18px;color:#fef08a;">Fetih 2027 — 2. Sezon (100 Kademe)</strong>
+          <div style="font-size:12px;opacity:.8;">Mükerrersiz ödüller · 100. Kademe: Fetih 2027'nin Ebedi Sultanı</div>
+        </div>
+        <button id="s2KapatBtn" type="button" style="padding:6px 12px;border-radius:8px;border:0;cursor:pointer;">Gizle</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;">
+        ${onecikanlar.map((k) => {
+          const odul = k.title ? `Ünvan: ${k.title.label}` : k.frame ? `Çerçeve: ${k.frame.label}` : `Eşya: ${k.relic?.label || k.akceBonus + " Akçe"}`;
+          const zirve = k.tier === 100 ? "title-mythic-apex" : "";
+          return `
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);">
+              <div style="font-size:12px;opacity:.75;">Kademe ${k.tier}</div>
+              <div class="${zirve}" style="margin-top:4px;font-size:13px;">${odul}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    const hedef =
+      document.querySelector("#seasonView, #sezonView, [data-view='season'], [data-season]") ||
+      document.body;
+    hedef.appendChild(panel);
+
+    document.getElementById("s2KapatBtn")?.addEventListener("click", () => {
+      panel.style.display = "none";
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", sezon2PaneliniCiz);
+  } else {
+    sezon2PaneliniCiz();
+  }
+})();
+</script>
+
 </body>
 </html>
