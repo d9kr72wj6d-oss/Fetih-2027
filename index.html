@@ -3956,6 +3956,21 @@ currentUser.stamina=Math.max(0,prevStam-15);
   }, 500);
 })();
 
+(function(){
+  var box = document.createElement('div');
+  box.style.cssText = 'position:fixed;bottom:8px;left:8px;right:8px;z-index:99999;background:#111;color:#ffd;padding:8px;font:12px monospace;border:1px solid #a85;max-height:120px;overflow:auto';
+  document.body.appendChild(box);
+  function yaz(msg){ box.innerHTML = '<div>' + msg + '</div>' + box.innerHTML; }
+  var winOv = document.getElementById('winOv');
+  if(winOv && winOv.classList){
+    var add = winOv.classList.add.bind(winOv.classList);
+    winOv.classList.add = function(){
+      if([].indexOf.call(arguments,'active')!==-1) yaz('winOv açıldı! oda=' + (window.onlineRoomCode||''));
+      return add.apply(this, arguments);
+    };
+  }
+})();
+
 </script>
 </body>
 </html>
