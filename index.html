@@ -4087,6 +4087,80 @@ var wantsActive = args.indexOf('active') !== -1;
   }, 300);
 })();
 
+(function seedStartingTerritories(){
+  function getRoom(){
+    if(typeof onlineCurrentRoom !== 'undefined' && onlineCurrentRoom) return onlineCurrentRoom;
+    return window.onlineCurrentRoom || null;
+  }
+
+  function findTiles(room){
+    if(!room) return null;
+    var keys = ['tiles', 'territories', 'hexes', 'map', 'lands'];
+    for(var i=0;i<keys.length;i++){
+      if(Array.isArray(room[keys[i]]) && room[keys[i]].length) return room[keys[i]];
+    }
+    return null;
+  }
+
+  function ensureStarterLands(){
+    var room = getRoom();
+    if(!room || !Array.isArray(room.players) || room.players.length < 2) return;
+    var tiles = findTiles(room);
+    if(!tiles) return;
+
+    // Oyuncuların mevcut topraklarını say
+    var counts = room.players.map(function(){ return 0; });
+    tiles.forEach(function(t, idx){
+      if(!t) return;
+      var owner = t.owner != null ? t.owner : (t.ownerId != null ? t.ownerId : t.faction);
+      var pIdx = room.players.findIndex(function(p, i){
+        return p && (p.id === owner || p.key === owner || p.name === owner || i === owner);
+      });
+      if(pIdx !== -1) counts[pIdx]++;
+    });
+
+    // 0 toprağı olan oyuncuya sahipsiz bir karoyu bağla
+    var freeIdx = 0;
+    for(var i=0;i<room.players.length;i++){
+      if(counts[i] > 0) continue;
+      while(freeIdx < tiles.length){
+        var t = tiles[freeIdx++];
+        var hasOwner = t && (t.owner || t.ownerId || t.faction || t.side);
+        if(t && !hasOwner){
+          var p = room.players[i];
+          var idVal = p.id || p.key || p.name || i;
+          if('owner' in t) t.owner = idVal;
+          else t.ownerId = idVal;
+          if('troops' in t && (!t.troops || t.troops < 1)) t.troops = 1;
+          if('garnizon' in t && (!t.garnizon || t.garnizon < 1)) t.garnizon = 1;
+          counts[i] = 1;
+          break;
+        }
+      }
+    }
+
+    // Oyuncu özet alanları varsa eşitle
+    room.players.forEach(function(p, i){
+      if(!p) return;
+      if('lands' in p) p.lands = counts[i];
+      if('territories' in p) p.territories = counts[i];
+      if('landCount' in p) p.landCount = counts[i];
+    });
+  }
+
+  ['startOnlineHostMatch', 'joinOnlineRoom', 'pushOnlineState'].forEach(function(fnName){
+    var orig = window[fnName];
+    if(typeof orig === 'function' && !orig._seedPatched){
+      window[fnName] = function(){
+        var res = orig.apply(this, arguments);
+        try{ ensureStarterLands(); }catch(e){}
+        return res;
+      };
+      window[fnName]._seedPatched = true;
+    }
+  });
+})();
+
 </script>
 </body>
 </html>
