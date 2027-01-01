@@ -3858,56 +3858,5 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setTimeout(() => mo.disconnect(), 10000);
 })();
 </script>
-
-<script>
-(function () {
-  // 1. Divan kuşu / ferman uyarısını ve sandık alanlarını DOM'dan temizle
-  function divanVeSandikTemizle() {
-    const silinecekSeciciler = [
-      "[data-ferman]",
-      "[data-sandik]",
-      ".ferman-uyari",
-      ".kus-uyari",
-      ".sandik-kutu",
-      ".sandik-grid",
-      ".zulfikar-sandik",
-      "#sandikPanel",
-      "#sandikModal",
-      "#fermanUyari"
-    ];
-
-    document.querySelectorAll(silinecekSeciciler.join(",")).forEach((el) => el.remove());
-
-    // Metin içinde kuş/güvercin uyarısı veya sandık başlığı taşıyan kartları temizle
-    document.querySelectorAll("div, section, button, aside").forEach((el) => {
-      if (el.children.length > 6) return; // Ana kapsayıcıları yanlışlıkla silme
-      const t = (el.textContent || "").toLowerCase();
-      const kusUyarisi = t.includes("divan kuşu") || t.includes("güvercin") || t.includes("ferman uyar");
-      const sandikKutusu = (t.includes("sandık") || t.includes("sandik")) && !t.includes("beylik");
-      if (kusUyarisi || sandikKutusu) {
-        el.remove();
-      }
-    });
-  }
-
-  // 2. Eski sandık / ferman fonksiyonları çağrılırsa oyunu çökertmesin
-  window.fetihFerman = function () { return null; };
-  window.sandikAc = function () { return null; };
-  window.sandiklariCiz = function () { return null; };
-
-  // 3. Sezon 2 verisinde sandık varsa sıfırla (varsa)
-  if (Array.isArray(window.SEASON_2_TIERS)) {
-    window.SEASON_2_TIERS = window.SEASON_2_TIERS.map((tier) => ({
-      ...tier,
-      chest: null
-    }));
-  }
-
-  document.addEventListener("DOMContentLoaded", divanVeSandikTemizle);
-  window.addEventListener("load", divanVeSandikTemizle);
-  setTimeout(divanVeSandikTemizle, 400);
-})();
-</script>
-
 </body>
 </html>
