@@ -1503,7 +1503,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     var base=getOnlineBase();if(!base)return;
     onlineLastRev=(Number(onlineLastRev)||1)+1;
     var payload={code:onlineRoomCode,map:selectedMap,mode:selectedMode,status:'playing',rev:onlineLastRev,updated:Date.now(),turn:turn,phase:phase,alliances:alliances,players:players.map(function(pl){return {ruler:pl.ruler,empire:pl.empire,flag:pl.flag,color:pl.color,pool:pl.pool,barracks:pl.barracks||0,sp:pl.sp,conquests:pl.conquests,combo:pl.combo,activeTitle:pl.activeTitle,castleActive:pl.castleActive,ship:pl.ship,alive:pl.alive!==false&&!pl.eliminated,eliminated:!!pl.eliminated,isAI:false};}),districts:districts};
-    fetch(base+'/'+encodeURIComponent(onlineRoomCode)+'.json',{method:'PUT',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(){});
+    if(!Array.isArray(districts)||districts.length===0)return; fetch(base+'/'+encodeURIComponent(onlineRoomCode)+'.json',{method:'PUT',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(){});
   }
 
   function startOnlineHostMatch(){
@@ -1562,7 +1562,11 @@ svg#riskSvg{width:100%;height:100%;display:block}
                 var guard=0;
                 while(guard<players.length&&(players[turn].eliminated||!players[turn].alive)){turn=(turn+1)%players.length;guard++;}
               }
-              phase=room.phase||phase;
+              var nextPhase = (room && (room.phase === 'pick' || room.phase === 'play' || room.phase === 'ended')) ? room.phase : phase;
+if (nextPhase === 'pick' && Array.isArray(districts) && districts.some(function(d){ return d && d.owner !== null && d.owner !== undefined; }) && room.phase !== 'pick') {
+  nextPhase = 'play';
+}
+phase = nextPhase;
               alliances=room.alliances||alliances;
               if(byId('gameView').classList.contains('active')){renderMap();focusTurnCamera();}
               checkEliminationsAndVictory();
