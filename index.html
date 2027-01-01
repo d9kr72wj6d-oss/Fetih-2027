@@ -3858,5 +3858,483 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setTimeout(() => mo.disconnect(), 10000);
 })();
 </script>
+<script>
+(function(){
+  var CLANS_KEY = 'fetih_2027_clans_v2';
+  var ME_KEY = 'fetih_2027_clan_me_v2';
+  var DAILY_KEY = 'fetih_2027_clan_daily_v2';
+  var DAILY_PRIZE_GOLD = 1000000;
+
+  function todayKey(){
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function loadJson(key, fallback){
+    try {
+      var raw = JSON.parse(localStorage.getItem(key) || 'null');
+      return raw !== null ? raw : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function saveJson(key, val){
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  function getMe(){
+    var u = window.currentUser;
+    if (u && (u.ruler || u.name)) {
+      var id = String(u.key || u.ruler || u.name);
+      return { id: id, name: String(u.ruler || u.name) };
+    }
+    var saved = loadJson(ME_KEY, null);
+    if (saved && saved.id && saved.name) return saved;
+    var fresh = { id: 'p_' + Math.random().toString(36).slice(2, 8), name: 'Padişah' };
+    saveJson(ME_KEY, fresh);
+    return fresh;
+  }
+
+  function seedClans(){
+    var list = loadJson(CLANS_KEY, null);
+    if (Array.isArray(list) && list.length) return list;
+    list = [
+      {
+        id: 'c_osman',
+        name: 'Altın Sancak',
+        tag: 'ALT',
+        motto: 'Adaletle fetih, birlikle zafer.',
+        leaderId: 'u_sultan',
+        createdAt: Date.now() - 86400000 * 5,
+        treasury: 0,
+        pendingClaims: {},
+        members: [
+          { id: 'u_sultan', name: 'Sultan', role: 'Sancaktar', kp: 640, quests: 18, lastSeen: Date.now() - 600000 },
+          { id: 'u_akinci', name: 'Akıncı', role: 'Komutan', kp: 410, quests: 12, lastSeen: Date.now() - 1800000 },
+          { id: 'u_sipahi', name: 'Sipahi', role: 'Nefer', kp: 250, quests: 8, lastSeen: Date.now() - 3600000 }
+        ]
+      },
+      {
+        id: 'c_fatih',
+        name: 'Kızıl Elma',
+        tag: 'KZL',
+        motto: 'Sınır tanımayan akıncılar.',
+        leaderId: 'u_dervis',
+        createdAt: Date.now() - 86400000 * 3,
+        treasury: 0,
+        pendingClaims: {},
+        members: [
+          { id: 'u_dervis', name: 'Derviş', role: 'Sancaktar', kp: 520, quests: 15, lastSeen: Date.now() - 900000 },
+          { id: 'u_yeniceri', name: 'Yeniçeri', role: 'Nefer', kp: 390, quests: 11, lastSeen: Date.now() - 2400000 }
+        ]
+      }
+    ];
+    saveJson(CLANS_KEY, list);
+    return list;
+  }
+
+  function clanKp(c){
+    return (c.members || []).reduce(function(sum, m){ return sum + (Number(m.kp) || 0); }, 0);
+  }
+
+  function getSortedClans(list){
+    var daily = loadJson(DAILY_KEY, {});
+    var today = todayKey();
+    var champId = (daily[today] && daily[today].clanId) || '';
+    return list.slice().sort(function(a, b){
+      var ka = clanKp(a) * (a.id === champId ? 1.25 : 1);
+      var kb = clanKp(b) * (b.id === champId ? 1.25 : 1);
+      return kb - ka;
+    });
+  }
+
+  function creditCurrentUserGold(amount){
+    var u = window.currentUser;
+    if (u && !u.isMod) {
+      u.gold = (Number(u.gold) || 0) + amount;
+      if (typeof window.saveAccount === 'function') window.saveAccount(u);
+      if (typeof window.updateHub === 'function') window.updateHub();
+      return true;
+    }
+    return false;
+  }
+
+  function runDailyAutoPayout(silent){
+    var list = seedClans();
+    if (!list.length) return null;
+    var today = todayKey();
+    var daily = loadJson(DAILY_KEY, {});
+    if (daily[today]) return daily[today];
+
+    var sorted = getSortedClans(list);
+    var winner = sorted[0];
+    var members = winner.members || [];
+    var count = Math.max(1, members.length);
+    var share = Math.floor(DAILY_PRIZE_GOLD / count);
+    var remainder = DAILY_PRIZE_GOLD - (share * count);
+
+    winner.pendingClaims = winner.pendingClaims || {};
+    members.forEach(function(m){
+      winner.pendingClaims[m.id] = (winner.pendingClaims[m.id] || 0) + share;
+    });
+    winner.treasury = (winner.treasury || 0) + remainder;
+
+    var me = getMe();
+    var autoCredited = 0;
+    if (winner.pendingClaims[me.id]) {
+      var amt = winner.pendingClaims[me.id];
+      if (creditCurrentUserGold(amt)) {
+        delete winner.pendingClaims[me.id];
+        autoCredited = amt;
+      }
+    }
+
+    var record = {
+      date: today,
+      clanId: winner.id,
+      clanName: winner.name,
+      clanTag: winner.tag,
+      totalGold: DAILY_PRIZE_GOLD,
+      sharePerMember: share,
+      memberCount: count,
+      legendaryTitle: 'Efsanevi Sancak Beratı • Cihan Ocağı',
+      buffText: '+25% KP Çarpanı',
+      autoCreditedToMe: autoCredited,
+      ts: Date.now()
+    };
+    daily[today] = record;
+    saveJson(DAILY_KEY, daily);
+    saveJson(CLANS_KEY, list);
+
+    if (!silent && typeof window.showToast === 'function') {
+      window.showToast('Cihan Ocağı: [' + winner.tag + '] ' + winner.name + ' • Kişi başı ' + share.toLocaleString('tr-TR') + ' Akçe!');
+    }
+    return record;
+  }
+
+  function claimMyPendingGold(){
+    var me = getMe();
+    var list = seedClans();
+    var claimed = 0;
+    list.forEach(function(c){
+      if (c.pendingClaims && c.pendingClaims[me.id]) {
+        claimed += Number(c.pendingClaims[me.id]) || 0;
+        delete c.pendingClaims[me.id];
+      }
+    });
+    if (claimed > 0) {
+      saveJson(CLANS_KEY, list);
+      creditCurrentUserGold(claimed);
+      if (typeof window.showToast === 'function') {
+        window.showToast(claimed.toLocaleString('tr-TR') + ' Akçe payın cüzdanına aktarıldı!');
+      }
+    }
+    return claimed;
+  }
+
+  function ensureStyles(){
+    if (document.getElementById('clanDivanStyleV2')) return;
+    var st = document.createElement('style');
+    st.id = 'clanDivanStyleV2';
+    st.textContent =
+      '#clanOpenBtnV2{position:fixed;right:12px;bottom:56px;z-index:99998;padding:9px 14px;border-radius:10px;border:1px solid #e2b84b;background:linear-gradient(135deg,#241b12,#14100d);color:#ffe28a;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);}' +
+      '#clanDivanOverlay{display:none;position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#241b12 0%,#0c0a09 65%);color:#f6f1e7;overflow:auto;padding:24px;}' +
+      '#clanDivanOverlay.open{display:block;}' +
+      '.cd-wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}' +
+      '.cd-hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid rgba(226,184,75,.35);padding-bottom:14px;}' +
+      '.cd-legend{background:linear-gradient(90deg,rgba(226,184,75,.18),rgba(168,85,247,.16),rgba(226,184,75,.18));border:1px solid #e2b84b;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 0 28px rgba(226,184,75,.14);}' +
+      '.cd-tabs{display:flex;gap:8px;flex-wrap:wrap;}' +
+      '.cd-tab{padding:9px 14px;border-radius:9px;border:1px solid rgba(226,184,75,.35);background:#17120e;color:#d8ccb8;font-weight:700;cursor:pointer;}' +
+      '.cd-tab.active{background:#e2b84b;color:#18120a;border-color:#ffe28a;}' +
+      '.cd-panel{background:rgba(20,16,13,.92);border:1px solid rgba(226,184,75,.25);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;}' +
+      '.cd-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;}' +
+      '.cd-btn{padding:8px 13px;border-radius:9px;border:1px solid #e2b84b;background:#2a2013;color:#ffe28a;font-weight:700;cursor:pointer;}' +
+      '.cd-btn.ghost{background:transparent;color:#dfd4c2;border-color:rgba(255,255,255,.2);}' +
+      '.cd-btn.danger{background:#351515;border-color:#e06c6c;color:#ffb4b4;}' +
+      '.cd-inp{padding:9px 11px;border-radius:9px;border:1px solid rgba(226,184,75,.35);background:#0f0c0a;color:#fff;}' +
+      '.cd-tbl{width:100%;border-collapse:collapse;}' +
+      '.cd-tbl th,.cd-tbl td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;font-size:14px;}' +
+      '.cd-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px;}' +
+      '.cd-bar>i{display:block;height:100%;background:linear-gradient(90deg,#e2b84b,#fff0b3);}';
+    document.head.appendChild(st);
+  }
+
+  var activeTab = 'mine';
+
+  function findMyClan(list){
+    var me = getMe();
+    for (var i = 0; i < list.length; i++) {
+      var has = (list[i].members || []).some(function(m){ return m.id === me.id; });
+      if (has) return list[i];
+    }
+    return null;
+  }
+
+  function renderAll(){
+    var daily = runDailyAutoPayout(true);
+    var list = seedClans();
+    var sorted = getSortedClans(list);
+    var me = getMe();
+    var myClan = findMyClan(list);
+
+    var banner = document.getElementById('cdLegendBanner');
+    if (banner && daily) {
+      var myPending = 0;
+      list.forEach(function(c){
+        if (c.pendingClaims && c.pendingClaims[me.id]) myPending += Number(c.pendingClaims[me.id]) || 0;
+      });
+      banner.innerHTML =
+        '<div>' +
+          '<div style="font-size:12px;letter-spacing:.08em;color:#ffe28a;text-transform:uppercase;">✦ ' + daily.legendaryTitle + ' (' + daily.date + ') ✦</div>' +
+          '<div style="font-size:19px;font-weight:800;color:#fff;">👑 [' + daily.clanTag + '] ' + daily.clanName + '</div>' +
+          '<div style="font-size:13px;color:#e7dcc7;">Havuz: <strong>' + Number(daily.totalGold).toLocaleString('tr-TR') + ' Akçe</strong> • Üye başı eşit pay: <strong>' + Number(daily.sharePerMember).toLocaleString('tr-TR') + ' Akçe</strong> (' + daily.memberCount + ' üye) • ' + daily.buffText + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+          (myPending > 0 ? '<button class="cd-btn" id="cdClaimBtn" type="button">Bekleyen Payı Al (+' + myPending.toLocaleString('tr-TR') + ' Akçe)</button>' : '<span style="font-size:12px;color:#b8f2c8;">✓ Günlük dağıtım aktif</span>') +
+        '</div>';
+      var claimBtn = document.getElementById('cdClaimBtn');
+      if (claimBtn) {
+        claimBtn.onclick = function(){ claimMyPendingGold(); renderAll(); };
+      }
+    }
+
+    document.querySelectorAll('.cd-tab').forEach(function(t){
+      t.classList.toggle('active', t.getAttribute('data-tab') === activeTab);
+    });
+
+    var body = document.getElementById('cdBody');
+    if (!body) return;
+
+    if (activeTab === 'mine') {
+      if (!myClan) {
+        body.innerHTML =
+          '<div class="cd-panel">' +
+            '<strong style="color:#ffe28a;font-size:16px;">Henüz bir beyliğe üye değilsin</strong>' +
+            '<p style="margin:0;color:#c9beaa;">Beylik Listesi sekmesinden bir beyliğe katılabilir veya Beylik Kur sekmesinden kendi sancağını açabilirsin.</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button class="cd-btn" data-go="list" type="button">Beylik Listesine Git</button>' +
+              '<button class="cd-btn ghost" data-go="create" type="button">Yeni Beylik Kur</button>' +
+            '</div>' +
+          '</div>';
+      } else {
+        var totalKp = Math.max(1, clanKp(myClan));
+        var isChamp = daily && daily.clanId === myClan.id;
+        var membersSorted = (myClan.members || []).slice().sort(function(a, b){ return (b.kp || 0) - (a.kp || 0); });
+        body.innerHTML =
+          '<div class="cd-panel">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">' +
+              '<div>' +
+                '<div style="font-size:21px;font-weight:800;color:#ffe28a;">[' + myClan.tag + '] ' + myClan.name + (isChamp ? ' 👑 CİHAN OCAĞI' : '') + '</div>' +
+                '<div style="color:#c9beaa;font-size:13px;">' + (myClan.motto || '') + '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                '<button class="cd-btn" id="cdBoostBtn" type="button">+25 KP Katkı Testi</button>' +
+                '<button class="cd-btn danger" id="cdLeaveBtn" type="button">Beylikten Ayrıl</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cd-grid2">' +
+              '<div class="cd-panel" style="padding:12px;"><span>Toplam Beylik KP</span><strong style="font-size:20px;color:#ffe28a;">' + clanKp(myClan).toLocaleString('tr-TR') + '</strong></div>' +
+              '<div class="cd-panel" style="padding:12px;"><span>Üye Sayısı</span><strong style="font-size:20px;">' + membersSorted.length + '</strong></div>' +
+              '<div class="cd-panel" style="padding:12px;"><span>Beylik Kasası (Küsurat)</span><strong style="font-size:20px;">' + Number(myClan.treasury || 0).toLocaleString('tr-TR') + ' Akçe</strong></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cd-panel">' +
+            '<strong style="color:#ffe28a;">Sancak Sırası &amp; Katkı Tablosu</strong>' +
+            '<table class="cd-tbl"><thead><tr><th>#</th><th>Üye</th><th>Rol</th><th>Katkı KP</th><th>Pay %</th><th>Sefer</th></tr></thead><tbody>' +
+            membersSorted.map(function(m, i){
+              var pct = Math.round(((Number(m.kp) || 0) / totalKp) * 100);
+              var isMe = m.id === me.id;
+              return '<tr>' +
+                '<td>' + (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)) + '</td>' +
+                '<td><strong>' + m.name + '</strong>' + (isMe ? ' <span style="color:#ffe28a;">(Sen)</span>' : '') + '</td>' +
+                '<td>' + (m.role || 'Nefer') + '</td>' +
+                '<td><strong>' + Number(m.kp || 0).toLocaleString('tr-TR') + ' KP</strong></td>' +
+                '<td style="min-width:120px;">' + pct + '%<div class="cd-bar"><i style="width:' + pct + '%;"></i></div></td>' +
+                '<td>' + (m.quests || 0) + '</td>' +
+              '</tr>';
+            }).join('') +
+            '</tbody></table>' +
+          '</div>';
+
+        document.getElementById('cdBoostBtn').onclick = function(){
+          window.addClanContribution(25, 1);
+          renderAll();
+        };
+        document.getElementById('cdLeaveBtn').onclick = function(){
+          var updated = loadClans().map(function(c){
+            c.members = (c.members || []).filter(function(m){ return m.id !== me.id; });
+            return c;
+          }).filter(function(c){ return (c.members || []).length > 0; });
+          saveJson(CLANS_KEY, updated);
+          renderAll();
+        };
+      }
+    } else if (activeTab === 'create') {
+      body.innerHTML =
+        '<div class="cd-panel" style="max-width:560px;">' +
+          '<strong style="color:#ffe28a;font-size:17px;">Yeni Beylik Kur</strong>' +
+          '<input class="cd-inp" id="cdName" placeholder="Beylik adı (ör. Fatih Sancağı)" maxlength="28" />' +
+          '<input class="cd-inp" id="cdTag" placeholder="Etiket (ör. FTH)" maxlength="5" style="text-transform:uppercase;" />' +
+          '<input class="cd-inp" id="cdMotto" placeholder="Beylik sloganı (isteğe bağlı)" maxlength="80" />' +
+          '<button class="cd-btn" id="cdCreateSubmit" type="button">Sancağı Dik (Beylik Kur)</button>' +
+        '</div>';
+      document.getElementById('cdCreateSubmit').onclick = function(){
+        var name = (document.getElementById('cdName').value || '').trim();
+        var tag = (document.getElementById('cdTag').value || 'BYL').trim().toUpperCase();
+        var motto = (document.getElementById('cdMotto').value || 'Birlikte fethe.').trim();
+        if (!name) return;
+        var updated = loadClans().map(function(c){
+          c.members = (c.members || []).filter(function(m){ return m.id !== me.id; });
+          return c;
+        });
+        updated.push({
+          id: 'c_' + Date.now().toString(36),
+          name: name,
+          tag: tag,
+          motto: motto,
+          leaderId: me.id,
+          createdAt: Date.now(),
+          treasury: 0,
+          pendingClaims: {},
+          members: [{ id: me.id, name: me.name, role: 'Sancaktar', kp: 100, quests: 1, lastSeen: Date.now() }]
+        });
+        saveJson(CLANS_KEY, updated);
+        activeTab = 'mine';
+        renderAll();
+      };
+    } else if (activeTab === 'list') {
+      body.innerHTML =
+        '<div class="cd-panel">' +
+          '<strong style="color:#ffe28a;">Tüm Beylikler (' + list.length + ')</strong>' +
+          '<div class="cd-grid2">' +
+          list.map(function(c){
+            var isMember = (c.members || []).some(function(m){ return m.id === me.id; });
+            return '<div class="cd-panel" style="padding:12px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                '<strong>[' + c.tag + '] ' + c.name + '</strong>' +
+                '<span style="color:#ffe28a;font-weight:700;">' + clanKp(c).toLocaleString('tr-TR') + ' KP</span>' +
+              '</div>' +
+              '<small style="color:#c9beaa;">' + (c.motto || '') + '</small>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">' +
+                '<small>' + (c.members || []).length + ' üye</small>' +
+                '<button class="cd-btn" data-join="' + c.id + '" type="button">' + (isMember ? 'Beyliğin' : 'Katıl') + '</button>' +
+              '</div>' +
+            '</div>';
+          }).join('') +
+          '</div>' +
+        '</div>';
+      body.querySelectorAll('[data-join]').forEach(function(btn){
+        btn.onclick = function(){
+          var cid = btn.getAttribute('data-join');
+          var updated = loadClans().map(function(c){
+            c.members = (c.members || []).filter(function(m){ return m.id !== me.id; });
+            if (c.id === cid) {
+              c.members.push({ id: me.id, name: me.name, role: 'Nefer', kp: 0, quests: 0, lastSeen: Date.now() });
+            }
+            return c;
+          });
+          saveJson(CLANS_KEY, updated);
+          activeTab = 'mine';
+          renderAll();
+        };
+      });
+    } else {
+      body.innerHTML =
+        '<div class="cd-panel">' +
+          '<strong style="color:#ffe28a;">Genel Beylik Sıralaması (Günlük Cihan Ocağı: 1.000.000 Akçe Eşit Pay)</strong>' +
+          '<table class="cd-tbl"><thead><tr><th>#</th><th>Beylik</th><th>Üye</th><th>Toplam KP</th><th>Tahmini Kişi Başı Pay</th></tr></thead><tbody>' +
+          sorted.map(function(c, i){
+            var mCnt = Math.max(1, (c.members || []).length);
+            var est = i === 0 ? Math.floor(DAILY_PRIZE_GOLD / mCnt) : 0;
+            return '<tr>' +
+              '<td>' + (i === 0 ? '👑 1' : '#' + (i + 1)) + '</td>' +
+              '<td><strong>[' + c.tag + '] ' + c.name + '</strong>' + (i === 0 ? ' <span style="color:#ffe28a;">• Efsanevi Sancak Beratı</span>' : '') + '</td>' +
+              '<td>' + mCnt + '</td>' +
+              '<td><strong>' + clanKp(c).toLocaleString('tr-TR') + ' KP</strong></td>' +
+              '<td>' + (i === 0 ? '<strong>' + est.toLocaleString('tr-TR') + ' Akçe</strong>' : '—') + '</td>' +
+            '</tr>';
+          }).join('') +
+          '</tbody></table>' +
+        '</div>';
+    }
+
+    body.querySelectorAll('[data-go]').forEach(function(b){
+      b.onclick = function(){ activeTab = b.getAttribute('data-go'); renderAll(); };
+    });
+  }
+
+  window.addClanContribution = function(kpDelta, questsDelta){
+    var kp = Math.max(0, Number(kpDelta || 0));
+    var q = Math.max(0, Number(questsDelta || 0));
+    if (!kp && !q) return;
+    var me = getMe();
+    var list = seedClans();
+    var changed = false;
+    list.forEach(function(c){
+      (c.members || []).forEach(function(m){
+        if (m.id === me.id) {
+          m.kp = (Number(m.kp) || 0) + kp;
+          m.quests = (Number(m.quests) || 0) + q;
+          m.lastSeen = Date.now();
+          changed = true;
+        }
+      });
+    });
+    if (changed) saveJson(CLANS_KEY, list);
+  };
+
+  function mount(){
+    ensureStyles();
+    seedClans();
+    runDailyAutoPayout(true);
+
+    if (!document.getElementById('clanDivanOverlay')) {
+      var ov = document.createElement('div');
+      ov.id = 'clanDivanOverlay';
+      ov.innerHTML =
+        '<div class="cd-wrap">' +
+          '<div class="cd-hdr">' +
+            '<div><h2 style="margin:0;color:#ffe28a;">BEYLİK • Cihan Ocağı</h2><small style="color:#c9beaa;">Sancak Sırası • Üye katkısı • Günlük 1.000.000 Akçe eşit dağıtım</small></div>' +
+            '<button class="cd-btn ghost" id="cdCloseBtn" type="button">Kapat ✕</button>' +
+          '</div>' +
+          '<div class="cd-legend" id="cdLegendBanner"></div>' +
+          '<div class="cd-tabs">' +
+            '<button class="cd-tab active" data-tab="mine" type="button">Sancak Sırası</button>' +
+            '<button class="cd-tab" data-tab="rank" type="button">Beylik Sıralaması</button>' +
+            '<button class="cd-tab" data-tab="list" type="button">Beylik Listesi</button>' +
+            '<button class="cd-tab" data-tab="create" type="button">Beylik Kur</button>' +
+          '</div>' +
+          '<div id="cdBody"></div>' +
+        '</div>';
+      document.body.appendChild(ov);
+
+      document.getElementById('cdCloseBtn').onclick = function(){ ov.classList.remove('open'); };
+      ov.querySelectorAll('.cd-tab').forEach(function(tab){
+        tab.onclick = function(){ activeTab = tab.getAttribute('data-tab'); renderAll(); };
+      });
+    }
+
+    if (!document.getElementById('clanOpenBtnV2')) {
+      var btn = document.createElement('button');
+      btn.id = 'clanOpenBtnV2';
+      btn.type = 'button';
+      btn.textContent = '👑 BEYLİK';
+      btn.onclick = function(){
+        renderAll();
+        document.getElementById('clanDivanOverlay').classList.add('open');
+      };
+      document.body.appendChild(btn);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount);
+  } else {
+    mount();
+  }
+})();
+</script>
 </body>
 </html>
