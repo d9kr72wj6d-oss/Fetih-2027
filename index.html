@@ -4493,5 +4493,90 @@ currentUser.stamina=Math.max(0,prevStam-15);
   setInterval(function(){ requestAnimationFrame(syncTriggerPosition); }, 1000);
 })();
 </script>
+
+<script>
+(function () {
+  const DB_URL = "https://fetih-2027-default-rtdb.firebaseio.com";
+  const PATH = "fetih2027/beylikler";
+  let aktifTimer = null;
+  let aktifKod = null;
+
+  // 1. Beylik adını güvenli URL anahtarına çevirir (Türkçe karakter/boşluk patlamasın)
+  function kodYap(ad) {
+    return String(ad || "")
+      .trim()
+      .toLowerCase()
+      .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
+      .replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
+      .replace(/[^a-z0-9_-]/g, "_");
+  }
+
+  // 2. Firebase'e beylik yazar
+  window.beylikKaydet = async function (beylikObjesi) {
+    try {
+      const kod = kodYap(beylikObjesi && (beylikObjesi.id || beylikObjesi.ad));
+      if (!kod) return { ok: false, sebep: "Beylik adı boş" };
+
+      const veri = {
+        id: kod,
+        ad: beylikObjesi.ad || kod,
+        lider: beylikObjesi.lider || "Bilinmiyor",
+        seviye: Number(beylikObjesi.seviye || 1),
+        akce: Number(beylikObjesi.akce || 0),
+        uyeler: beylikObjesi.uyeler || {},
+        guncelleme: Date.now()
+      };
+
+      const cevap = await fetch(`${DB_URL}/${PATH}/${kod}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(veri)
+      });
+
+      if (!cevap.ok) return { ok: false, sebep: "HTTP " + cevap.status };
+      localStorage.setItem("fetih_son_beylik", kod);
+      return { ok: true, veri };
+    } catch (e) {
+      console.error("Beylik yazma hatası:", e);
+      return { ok: false, sebep: e.message };
+    }
+  };
+
+  // 3. Firebase'den beylik okur
+  window.beylikOku = async function (beylikAdi) {
+    try {
+      const kod = kodYap(beylikAdi);
+      if (!kod) return null;
+      const cevap = await fetch(`${DB_URL}/${PATH}/${kod}.json`);
+      if (!cevap.ok) return null;
+      return await cevap.json();
+    } catch (e) {
+      console.error("Beylik okuma hatası:", e);
+      return null;
+    }
+  };
+
+  // 4. Her 3 saniyede bir kontrol eder (EventSource kopma hatası yapmaz)
+  window.beylikCanliBaslat = function (beylikAdi, ekranaBasFn) {
+    const kod = kodYap(beylikAdi);
+    if (!kod) return;
+
+    aktifKod = kod;
+    localStorage.setItem("fetih_son_beylik", kod);
+    if (aktifTimer) clearInterval(aktifTimer);
+
+    async function cek() {
+      const veri = await window.beylikOku(aktifKod);
+      if (veri && typeof ekranaBasFn === "function") {
+        ekranaBasFn(veri);
+      }
+    }
+
+    cek();
+    aktifTimer = setInterval(cek, 3000);
+  };
+})();
+</script>
+
 </body>
 </html>
