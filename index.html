@@ -3956,53 +3956,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
   }, 500);
 })();
 
-(function fixInstantOnlineWin(){
-  var GUARD_MS = 12000;
-  var lastStart = 0;
-
-  function isOnlineContext(){
-    try{
-      if(window.onlineRoomCode) return true;
-      var k = document.getElementById('kulisView');
-      var o = document.getElementById('onlineView');
-      if((k && k.classList && k.classList.contains('active')) || (o && o.classList && o.classList.contains('active'))) return true;
-    }catch(e){}
-    return false;
-  }
-
-  function armGuard(){
-    lastStart = Date.now();
-  }
-
-  ['startOnlineHostMatch', 'joinOnlineRoom', 'pushOnlineState', 'startCampaign'].forEach(function(fn){
-    try{
-      var orig = window[fn];
-      if(typeof orig === 'function' && !orig._guardPatched){
-        window[fn] = function(){
-          if(fn !== 'startCampaign' || isOnlineContext()) armGuard();
-          return orig.apply(this, arguments);
-        };
-        window[fn]._guardPatched = true;
-      }
-    }catch(e){}
-  });
-
-  // İlk açılışta / kulisten geçişte korumayı başlat
-  document.addEventListener('click', function(e){
-    var btn = e.target && e.target.closest && e.target.closest('button');
-    if(!btn) return;
-    var t = (btn.textContent || '').toLowerCase();
-    if(t.indexOf('oda') !== -1 || t.indexOf('başla') !== -1 || t.indexOf('katıl') !== -1 || t.indexOf('sefer') !== -1){
-      armGuard();
-    }
-  }, true);
-
-  var winOv = document.getElementById('winOv');
-  if(winOv && winOv.classList && !winOv.classList._guardPatched){
-    var origAdd = winOv.classList.add.bind(winOv.classList);
-    winOv.classList.add = function(){
-      var args = Array.prototype.slice.call(arguments);
-      var wantsActive = args.indexOf('active') !== -1;
+var wantsActive = args.indexOf('active') !== -1;
       var inGuard = lastStart && (Date.now() - lastStart < GUARD_MS);
 
       // Rakip 0 toprakla anında bozguna düşüyorsa ve koruma süresindeyse engelle
@@ -4017,6 +3971,120 @@ currentUser.stamina=Math.max(0,prevStam-15);
     };
     winOv.classList._guardPatched = true;
   }
+})();
+
+(function fixHexFill(){
+  var css = [
+    '#mapStage .hex, #mapStage [class*="hex"], .hex-tile, .hex-cell {',
+    '  background: rgba(24, 15, 10, 0.92) !important;',
+    '  background-color: #180f0a !important;',
+    '  color: #f6e7c1 !important;',
+    '}',
+    '#mapStage .hex.selected, #mapStage .hex.active, #mapStage .hex.capital {',
+    '  background: rgba(92, 58, 22, 0.95) !important;',
+    '  border-color: #f2c96b !important;',
+    '}'
+  ].join('\n');
+  var el = document.getElementById('fix-hex-fill-style');
+  if(!el){
+    el = document.createElement('style');
+    el.id = 'fix-hex-fill-style';
+    (document.head || document.documentElement).appendChild(el);
+  }
+  el.textContent = css;
+})();
+
+(function fixZeroLandInstantDefeat(){
+  var GUARD_MS = 45000;
+  var bootAt = Date.now();
+  var lastRoomCode = '';
+  var roomStartedAt = 0;
+
+  function getCode(){
+    try{
+      if(typeof onlineRoomCode !== 'undefined' && onlineRoomCode) return String(onlineRoomCode);
+      if(window.onlineRoomCode) return String(window.onlineRoomCode);
+      if(typeof onlineCurrentRoom !== 'undefined' && onlineCurrentRoom && onlineCurrentRoom.code) return String(onlineCurrentRoom.code);
+    }catch(e){}
+    return '';
+  }
+
+  function hasAnyTerritory(){
+    try{
+      var r = (typeof onlineCurrentRoom !== 'undefined' && onlineCurrentRoom) ? onlineCurrentRoom : window.onlineCurrentRoom;
+      if(!r) return true; // oda objesi yoksa bloklamayalım
+      if(r.phase === 'capital' || r.phase === 'setup' || r.stage === 'capital') return false;
+      var tiles = r.tiles || r.territories || r.map || r.hexes;
+      if(Array.isArray(tiles)){
+        var owned = 0;
+        for(var i=0;i<tiles.length;i++){
+          var t = tiles[i];
+          if(t && (t.owner || t.ownerId || t.faction || t.side)) owned++;
+        }
+        return owned > 0;
+      }
+      if(Array.isArray(r.players) && r.players.length){
+        var sum = 0;
+        for(var j=0;j<r.players.length;j++){
+          var p = r.players[j] || {};
+          sum += Number(p.lands || p.territories || p.landCount || p.count || 0);
+        }
+        return sum > 0;
+      }
+    }catch(e){}
+    return true;
+  }
+
+  function isPrematureDefeat(){
+    var code = getCode();
+    if(code && code !== lastRoomCode){
+      lastRoomCode = code;
+      roomStartedAt = Date.now();
+    }
+    var refTime = roomStartedAt || bootAt;
+    var inWindow = (Date.now() - refTime) < GUARD_MS;
+    if(!inWindow) return false;
+
+    var winEl = document.getElementById('winOv');
+    var standEl = document.getElementById('winStandings');
+    var txt = ((winEl && winEl.textContent) || '') + ' ' + ((standEl && standEl.textContent) || '');
+    var looksZeroLand = (txt.indexOf('0 toprak') !== -1) || (txt.indexOf('BOZGUN') !== -1);
+    return looksZeroLand && !hasAnyTerritory();
+  }
+
+  function hideWinOv(){
+    var winEl = document.getElementById('winOv');
+    if(!winEl) return;
+    try{ winEl.classList.remove('active'); }catch(e){}
+    try{ winEl.style.display = 'none'; }catch(e){}
+  }
+
+  // winOv açılmaya çalışıldığında erken 0-toprak bozgununu geri çevir
+  var observer = new MutationObserver(function(){
+    var winEl = document.getElementById('winOv');
+    if(!winEl) return;
+    var isShown = winEl.classList.contains('active') || (winEl.style && winEl.style.display && winEl.style.display !== 'none');
+    if(isShown && isPrematureDefeat()){
+      hideWinOv();
+    }
+  });
+
+  if(document.body){
+    observer.observe(document.body, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['class', 'style']
+    });
+  }
+
+  setInterval(function(){
+    var winEl = document.getElementById('winOv');
+    if(!winEl) return;
+    var isShown = winEl.classList.contains('active') || (winEl.style && winEl.style.display && winEl.style.display !== 'none');
+    if(isShown && isPrematureDefeat()){
+      hideWinOv();
+    }
+  }, 300);
 })();
 
 </script>
