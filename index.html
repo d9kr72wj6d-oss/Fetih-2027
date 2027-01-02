@@ -576,6 +576,13 @@ svg#riskSvg{width:100%;height:100%;display:block}
 #ys8Stage{box-shadow:inset 0 0 0 3px #d4af37,inset 0 0 0 7px #3b0a0a,inset 0 0 60px rgba(0,0,0,.6)}
 .f27-gok{position:absolute;inset:0;pointer-events:none;overflow:hidden}.f27-gok i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fde68a;animation:f27yil 2s ease-in-out infinite alternate}@keyframes f27yil{to{opacity:.15}}.f27-gok b{position:absolute;left:12px;top:48px;font-size:34px;filter:drop-shadow(0 0 12px #fde68a)}
 .f27-kart{position:absolute;right:8px;top:52px;z-index:19;display:flex;flex-direction:column;gap:4px;align-items:flex-end;background:rgba(25,10,8,.9);border:1px solid #d4af37;border-radius:12px;padding:6px 9px;color:#fef3c7;font-size:18px;max-width:130px}.f27-kart span{display:flex;flex-direction:column;text-align:right}.f27-kart small{font-size:9px;color:#fbbf24}.f27-kart strong{font-size:12px}
+.dahi-toren{position:fixed;inset:0;z-index:100004;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#4c1d95,#12051f 60%,#000);animation:dGir .6s ease-out}
+.dahi-isin{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(253,224,71,.22) 0 6deg,transparent 6deg 18deg);animation:dDon 14s linear infinite}
+.dahi-toren i{position:absolute;left:50%;top:50%;font-style:normal;color:#fde047;font-size:22px;text-shadow:0 0 10px #f59e0b;opacity:0;animation:dPat 2.4s ease-out infinite}
+.dahi-orta{position:relative;text-align:center;color:#fef9c3;padding:16px;animation:dBuyu 1.2s cubic-bezier(.2,1.6,.4,1) both}.dahi-tac{font-size:72px;filter:drop-shadow(0 0 20px #fde047)}.dahi-orta small{letter-spacing:6px}
+.dahi-orta h1{font-size:72px;margin:6px 0;letter-spacing:6px;font-family:Georgia,serif;background:linear-gradient(100deg,#b8860b,#fff6b0,#f0abfc,#fff,#ffd700,#b8860b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px #fbbf24);animation:s2ak 2s linear infinite}
+.dahi-alt{color:#f5d0fe;font-style:italic}
+@keyframes dGir{from{opacity:0}}@keyframes dDon{to{transform:rotate(360deg)}}@keyframes dPat{10%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}@keyframes dBuyu{from{transform:scale(.1);opacity:0}}
 #f27Sure{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:998;background:#190c0a;border:1px solid #f59e0b;border-radius:999px;padding:4px 12px;font-weight:700;color:#fef08a;white-space:nowrap;pointer-events:none}
 @keyframes s2ak{to{background-position:-300% 0}}
 .s2-deco{position:absolute;bottom:40px;left:6px;right:6px;z-index:20;display:flex;flex-wrap:wrap;gap:4px;font-size:11px;color:#fef08a}
@@ -2637,6 +2644,12 @@ currentUser.stamina=Math.max(0,prevStam-15);
   function mehterYaz(){byId('mehterBtn').textContent='🥁 Mehter müziği: '+(mehterAcik()?'Açık':'Kapalı');}
   window.fetihMehter=function(){localStorage.setItem('f27_mehter',mehterAcik()?'0':'1');mehterYaz();};mehterYaz();
 
+  /* DÂHÎ rütbesine geçiş töreni (yıldızlar için değil, yalnız ilk DÂHÎ) */
+  function dahiToren(){var d=document.createElement('div');d.className='dahi-toren';var h='<div class="dahi-isin"></div>';for(var i=0;i<70;i++){var a=Math.random()*6.283,u=120+Math.random()*320;h+='<i style="--x:'+Math.round(Math.cos(a)*u)+'px;--y:'+Math.round(Math.sin(a)*u)+'px;animation-delay:'+(Math.random()*2.4).toFixed(2)+'s">'+['✦','★','✨'][i%3]+'</i>';}
+    d.innerHTML=h+'<div class="dahi-orta"><div class="dahi-tac">👑</div><small>RÜTBE YÜKSELDİ</small><h1>DÂHÎ</h1><p>'+esc(currentUser.ruler)+'</p><p class="dahi-alt">Cihan aklınızın önünde eğiliyor!</p><button class="btn" type="button">Tahta otur</button></div>';
+    document.body.appendChild(d);d.querySelector('button').onclick=function(){d.remove();};sfxFanfare();setTimeout(sfxFanfare,900);}
+  setInterval(function(){if(currentUser.dahiToren===2||byId('qOv').classList.contains('active')||document.querySelector('.dahi-toren'))return;if(getRankInfoBySp(currentUser.sp||0).rank.idx<8)return;currentUser.dahiToren=2;saveAccount(currentUser);dahiToren();},1000);
+
   countdownTimer=setInterval(function(){countdownValue++;updateSeasonAndCrateTimers();if(byId('lbView').classList.contains('active')&&countdownValue%15===0)syncGlobal(function(db){renderLBTable(db);});},1000);
   syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();syncModDoveFromCloud();
 })();
@@ -3922,6 +3935,8 @@ currentUser.stamina=Math.max(0,prevStam-15);
       var sub = btn.querySelector('.hub-btn-sub'); if (sub) sub.textContent = '99 Seviye Saray • Ziyafet & Muhabbet';
       var icon = btn.querySelector('span:last-child'); if (icon) icon.textContent = '✦';
       btn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openSaray(); };
+      var dr = document.getElementById('drawerPalaceBtn');
+      if (dr) { dr.disabled = false; dr.removeAttribute('style'); dr.textContent = '✦ Yıldız Sarayı'; dr.onclick = function () { document.getElementById('menuDrawer').classList.remove('open', 'active', 'show'); openSaray(); }; }
     }
     if (!document.getElementById('yildizSarayiV8Modal')) {
       var m = document.createElement('div'); m.id = 'yildizSarayiV8Modal'; m.className = 'ys8-modal';
