@@ -567,6 +567,8 @@ button[onclick="fetihBeylikAc()"]{background:linear-gradient(90deg,#3b0a0a,#7f1d
 #beyDetay .panel{border:2px solid #d4af37;background:linear-gradient(180deg,#3b0a0a,#14090a 45%);color:#fef3c7}
 #beyDetay h2{text-align:center;color:#fde047;letter-spacing:3px;border-bottom:1px solid #d4af37;padding-bottom:10px}#beyDetay h3{color:#fbbf24;border-left:4px solid #d4af37;padding-left:8px}
 #beylikView .lb-table tbody tr:first-child{background:linear-gradient(90deg,rgba(212,175,55,.35),transparent)}
+#doveDot{display:none!important}#doveDot.f27yeni{display:block!important}
+#fetihFermanModal{display:none!important}
 #f27Sure{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:998;background:#190c0a;border:1px solid #f59e0b;border-radius:999px;padding:4px 12px;font-weight:700;color:#fef08a;white-space:nowrap;pointer-events:none}
 @keyframes s2ak{to{background-position:-300% 0}}
 .s2-deco{position:absolute;bottom:40px;left:6px;right:6px;z-index:20;display:flex;flex-wrap:wrap;gap:4px;font-size:11px;color:#fef08a}
@@ -1229,7 +1231,7 @@ button[onclick="fetihBeylikAc()"]{background:linear-gradient(90deg,#3b0a0a,#7f1d
   };
   var COMBO_OVER_JOKES=['İnsan mısın divan bilgisayarı mı?!','Çarpım tablosu senden özür diledi!','Galaksi çapında akıl fırtınası!','Padişah mührünü senin eline bıraktı!'];
 
-  var PATCH_NOTES=['2. Sezon Yıldızların Gölgesi 10 Ocak Pazar 23:59’da biter','Zülfikar Sandığı açıldı','Beylik görevleri her gece yenilenir','Halk Meydanı: iyilik yap, vergini topla'];
+  var PATCH_NOTES=['Çok oyunculu mod açık: her sıra 22 saniye','Hediye: 10 adet Zülfikar Sandığı','Beylik, Ahbab, İlanlar ve Halk Meydanı yayında','2. Sezon 10 Ocak Pazar 23:59’da biter'];
 
   var RANKS=[
     {idx:0,reqSp:0,tier:'green',icon:'chev1',name:'Nefer',isDeha:false,penalizeWrong:false,quote:'“İlk sancak yere düşmez; niyet halis, kılıç keskin olsun.”'},
@@ -2512,7 +2514,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
   function ortak(){var k=beyKey();if(k){beyReq('/dahi_s1/'+encodeURIComponent(k)).then(function(v){var o=currentUser.titlesOwned=currentUser.titlesOwned||[];if(v&&o.indexOf('dahi_s1')<0){o.push('dahi_s1');saveAccount(currentUser);f27Posta('Şeref Ünvanı','1. Sezon DÂHÎSİ ünvanınız verildi.');}}).catch(function(){});}
     fetch(getCloudUrl()+'/duyuru_v1.json?orderBy=%22%24key%22&limitToLast=12').then(function(r){return r.ok?r.json():null;}).then(function(x){if(!x)return;memFeed=Object.keys(x).sort().reverse().map(function(i){return x[i];});applyTicker(memFeed);}).catch(function(){});}
   setTimeout(ortak,3000);setInterval(ortak,30000);
-  setInterval(function(){if(currentUser.zhak>1){currentUser.zhak=1;saveAccount(currentUser);}if(!beyKey()||!byId('hubView').classList.contains('active'))return;var bayrak='f27_hediye_'+beyKey();if(currentUser.guncel2){localStorage.setItem(bayrak,'1');return;}if(localStorage.getItem(bayrak)){currentUser.guncel2=true;saveAccount(currentUser);return;}localStorage.setItem(bayrak,'1');currentUser.guncel2=true;currentUser.zhak=(currentUser.zhak||0)+1;saveAccount(currentUser);f27Posta('2. Sezon Başladı: Yıldızların Gölgesi','Bu divanda bizimle olduğunuz için minnettarız. Yeni sezonda 100 kademe, Zülfikar Sandığı, Beylik görevleri, Halk Meydanı, Saray Deposu, Ahbab Divanı ve İlanlar sizi bekliyor. Hediyeniz: 10 adet ücretsiz Zülfikar Sandığı (sandık ekranından tek seferde açın). Yolunuz açık, seferiniz mübarek olsun!');showPromotionToast('DİVAN KUŞU GELDİ','Güncelleme postanız ve hediyeniz kuşta.');},2500);
+  setInterval(function(){if(currentUser.zhak>1){currentUser.zhak=1;saveAccount(currentUser);}if(!beyKey()||!byId('hubView').classList.contains('active'))return;var bayrak='f27_hediye_'+beyKey();if(currentUser.guncel2){localStorage.setItem(bayrak,'1');return;}if(localStorage.getItem(bayrak)){currentUser.guncel2=true;saveAccount(currentUser);return;}localStorage.setItem(bayrak,'1');currentUser.guncel2=true;currentUser.zhak=(currentUser.zhak||0)+1;saveAccount(currentUser);showPromotionToast('DİVAN KUŞU GELDİ','Güncelleme postanız ve hediyeniz kuşta.');},2500);
   /* === BEYLİK EK === */
   var beyDetayTemel=window.fetihBeyDetay;
   window.fetihBeyDetay=function(id){beyDetayTemel(id);var b=beyData[id],el=byId('beyDetay').firstChild;if(!b||!el)return;var k=beyKey(),sira=beyRank(beyLb),i=sira.map(function(x){return x.id;}).indexOf(id),uye=b.members[k];
@@ -2520,17 +2522,23 @@ currentUser.stamina=Math.max(0,prevStam-15);
   window.fetihBeyFerman=function(){var id=beyAcik,t=prompt('Beyliğe fermanınız:');if(!t)return;beyReq(BEY_PATH+'/'+id+'/duyuru','PUT',t.slice(0,200)).then(beySync).catch(beyFail);};
   window.fetihBeyBagis=function(){var id=beyMine(),k=beyKey();if(!id)return;if((currentUser.gold||0)<10000){alert('Yetersiz Akçe!');return;}var b=beyData[id];beyReq(BEY_PATH+'/'+id,'PATCH',{hazine:(b.hazine||0)+10000}).then(function(){return beyReq(BEY_PATH+'/'+id+'/members/'+encodeURIComponent(k)+'/xp','PUT',(b.members[k].xp||0)+20);}).then(function(){if(!isModAccount(currentUser))currentUser.gold-=10000;saveAccount(currentUser);updateHub();beySync();}).catch(beyFail);};
 
-  /* güvercin: kutu açılınca hepsi okunur, tek seferlik mesaj bir kez durur */
-  var TEK=/Sezon Başladı|Saray Fermanı|Sezon Bildirimi|Hoş Geldiniz|Şeref Ünvanı/;
-  function kutuDuzenle(){var key=getMailStorageKey(),st=ensureWelcomeDove(currentUser),sk='f27_okundu_'+key,gor=JSON.parse(localStorage.getItem(sk)||'{}'),acik=byId('doveView').classList.contains('active'),var_={},deg=false,altin=false;
-    st.mails=st.mails.filter(function(m){if(!TEK.test(m.title))return true;if(var_[m.title]){deg=true;return false;}var_[m.title]=1;return true;});
-    st.mails.forEach(function(m){var iz=TEK.test(m.title)?m.title:(m.id||m.title+m.ts);
+  /* güvercin: nokta yalnız hiç görülmemiş mesajda yanar */
+  var TEK=/Güncelleme Notu|Sezon Bildirimi|Hoş Geldiniz|Şeref Ünvanı/,gorBellek={},NOT_BASLIK='📜 Güncelleme Notu: 2. Sezon';
+  var NOT_METNI=['<strong>Yıldızların Gölgesi sezonu başladı!</strong> Bizimle olduğunuz için minnettarız. Sezon 10 Ocak Pazar günü biter.','🎁 <strong>HEDİYENİZ: 10 adet ücretsiz Zülfikar Sandığı!</strong> Sandık ekranındaki “Hediye 10’lu Aç” düğmesiyle açın (hesap başına bir kez).','⚔️ <strong>Çok oyunculu mod açık!</strong> Her sıra 22 saniye; kuşatma ve sıra geçişi hataları giderildi.','🏆 100 kademeli sezon, mitik ünvan, saray süsleri ve hayvanları, büyük Akçe ödülleri.','🗡️ Zülfikar Sandığı, ünvanı, profil çerçevesi, sancak ve cevap efektleri.','🏹 Beylik: görevler, katkı sıralaması, Bey fermanı, hazine ve günlük ödül.','🕌 Saray: Halk Meydanı, vergi, sofra rezervasyonu ve Saray Deposu.','🤝 Ahbab isteği, Akçe gönderme, İlanlar ve takas.','🏅 Başarım ünvanları, Zenginlik etkinliği, 1. Sezon DÂHÎSİ.','🏛️ Market üstte; dayanıklılık 20’nin altında sefer yok, dinlenince dolar.','📱 Cihazlar arası kayıt, yeni rütbe yolu, 4 bayrak ve hata düzeltmeleri.'].join('<br><br>');
+  function kutuDuzenle(){var key=getMailStorageKey(),st=ensureWelcomeDove(currentUser),sk='f27_okundu_'+key,gor=gorBellek[sk];if(!gor){try{gor=JSON.parse(localStorage.getItem(sk)||'{}');}catch(e){gor={};}gorBellek[sk]=gor;}
+    var acik=byId('doveView').classList.contains('active'),var_={},deg=false,altin=false,once=st.mails.length;
+    st.mails=st.mails.filter(function(m){if(/Saray Fermanı|2\. Sezon Başladı/.test(m.title))return false;if(!TEK.test(m.title))return true;if(var_[m.title])return false;var_[m.title]=1;return true;});
+    if(!var_[NOT_BASLIK]){st.mails.unshift({id:'not_s2_v3',from:'Divan Güvercini',title:NOT_BASLIK,body:NOT_METNI,reward:0,read:!!gor[NOT_BASLIK],ts:Date.now()});deg=true;}
+    if(st.mails.length!==once)deg=true;
+    st.mails.forEach(function(m){var iz=TEK.test(m.title)?m.title:m.title+'|'+m.body;
       if(gor[iz]){if(!m.read){m.read=true;deg=true;}return;}
-      if(!acik&&!m.read)return;
-      if(!m.read&&m.reward&&!/season_welcome/.test(m.id)){if(!isModAccount(currentUser))currentUser.gold=(currentUser.gold||0)+m.reward;if(m.id==='welcome_10k')currentUser.welcomeClaimed=true;altin=true;}
-      if(!m.read){m.read=true;deg=true;}gor[iz]=1;localStorage.setItem(sk,JSON.stringify(gor));});
-    if(deg)localStorage.setItem(key,JSON.stringify(st));if(altin){saveAccount(currentUser);updateHub();}
-    byId('doveDot').classList.toggle('show',st.mails.some(function(m){return !m.read;}));if(deg&&acik)renderDoveList();}
+      if(m.read){gor[iz]=1;return;}if(!acik)return;
+      if(m.reward&&!/season_welcome/.test(m.id)){if(!isModAccount(currentUser))currentUser.gold=(currentUser.gold||0)+m.reward;if(m.id==='welcome_10k')currentUser.welcomeClaimed=true;altin=true;}
+      m.read=true;gor[iz]=1;deg=true;});
+    try{localStorage.setItem(sk,JSON.stringify(gor));if(deg)localStorage.setItem(key,JSON.stringify(st));}catch(e){}
+    if(altin){saveAccount(currentUser);updateHub();}
+    var dot=byId('doveDot');dot.classList.toggle('f27yeni',st.mails.some(function(m){return !m.read&&!gor[TEK.test(m.title)?m.title:m.title+'|'+m.body];}));if(deg&&acik)renderDoveList();}
+  byId('doveNavBtn').addEventListener('click',function(){setTimeout(kutuDuzenle,50);});
   setInterval(kutuDuzenle,700);
   /* cihazlar arası kayıt */
   var esSon='',esMesgul=false,MK='fetih_2027_market_sync_v1';
@@ -3146,7 +3154,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
     return { verildi: true, onceAlindi: false, yeniAkce: yeniAkce };
   }
 
-  window.fetihFermanAc = function (hediyeVer) {
+  window.fetihFermanAc = function (hediyeVer) { return;
     var durum = hediyeVer ? hediye10kIsle() : { verildi: false, onceAlindi: localStorage.getItem(HEDIYE_KEY) === '1' };
 
     var tEl = document.getElementById('fetihFermanTarih');
@@ -3187,7 +3195,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
     if (!hedef || hedef.closest('#fetihFermanModal')) return;
     var meta = ((hedef.getAttribute('aria-label') || '') + ' ' + (hedef.getAttribute('title') || '') + ' ' + (hedef.id || '') + ' ' + (hedef.className || '')).toLowerCase();
     var metin = (hedef.textContent || '').trim();
-    var kusMu = metin === '🕊️' || metin === '🐦' ||  meta.includes('kus') || meta.includes('kuş') || meta.includes('guvercin') || meta.includes('güvercin');
+    var kusMu = false; /* güvercin artık yalnız posta kutusunu açar */
     if (kusMu && hedef.getBoundingClientRect().height < 80) {
       ev.preventDefault();
       ev.stopPropagation();
@@ -3223,7 +3231,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
     if (fermanTetiklendi) return;
     if (!anaEkranaGecildiMi()) return;
     fermanTetiklendi = true;
-    setTimeout(function () { hediye10kIsle(); if (window.f27Posta && !localStorage.getItem('f27_ferman_posta')) { localStorage.setItem('f27_ferman_posta', '1'); window.f27Posta('Saray Fermanı', FERMAN.maddeler.join('<br>').replace(/<\/?strong>/g, '') + '<br>Güncelleme armağanı: 10.000 Akçe hazinenize işlendi.'); } }, 350);
+    setTimeout(function () { hediye10kIsle(); }, 350);
   }
 
   document.addEventListener('click', function () {
