@@ -509,6 +509,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   <button class="btn ghost sm" id="drawerFeedbackBtn" type="button">Görüş &amp; Öneri</button>
   <button class="btn ghost sm" id="drawerPalaceBtn" type="button" disabled style="opacity:.55;cursor:not-allowed;">Yıldız Sarayı (İnşaat sürüyor)</button>
   <button class="btn ghost sm" id="drawerInvBtn" type="button">Profil, Rütbe &amp; Ünvan</button>
+  <button class="btn ghost sm" id="mehterBtn" type="button" onclick="fetihMehter()">🥁 Mehter müziği</button>
   <button class="btn ghost sm" id="drawerLbBtn" type="button">En İyi Padişahlar</button>
   <button class="btn ghost sm" type="button" onclick="fetihBeylikAc()">Beylikler</button>
 </aside>
@@ -568,6 +569,16 @@ svg#riskSvg{width:100%;height:100%;display:block}
 #beylikView .lb-table tbody tr:first-child{background:linear-gradient(90deg,rgba(212,175,55,.35),transparent)}
 #doveDot{display:none!important}#doveDot.f27yeni{display:block!important}
 #fetihFermanModal{display:none!important}
+.hub-btn[onclick="fetihBeylikAc()"]{background:linear-gradient(160deg,#6b7b3a,#4b5320 55%,#2f3514)!important;border-color:#a3b56b!important;color:#f4f7e0!important}
+.z-soz{position:absolute;top:28%;left:16px;right:16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font-family:Georgia,'Times New Roman',serif;animation:zPop 2.3s both}
+.z-soz strong,.z-soz span{position:static;animation:none;background:rgba(15,8,4,.85);border:2px solid #fde047;border-radius:14px;padding:8px 14px;color:#fff7d6;text-shadow:none;font-size:24px;line-height:1.3}
+.z-soz span{font-size:16px;font-style:italic}.z-yuh .z-soz strong,.z-yuh .z-soz span{border-color:#fca5a5;color:#fee2e2}
+.f27-hazine{display:inline-block;padding:4px 12px;border-radius:999px;border:2px solid #fff;font-weight:800;color:#3b2500;text-shadow:0 1px 0 #fff;background:linear-gradient(110deg,#b8860b,#fff6b0,#7df9ff,#fff,#ffd700,#b8860b);background-size:300% 100%;animation:s2ak 2s linear infinite;box-shadow:0 0 14px #ffd700,0 0 26px #7df9ff}
+.f27-odul{text-align:center;border:2px solid #fde047;border-radius:14px;padding:12px;margin:10px 0;background:linear-gradient(180deg,#5c4306,#1c1203);color:#fef3c7}.f27-odul b{font-size:22px;color:#fde047}
+#odaEk input{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#ys8Stage{box-shadow:inset 0 0 0 3px #d4af37,inset 0 0 0 7px #3b0a0a,inset 0 0 60px rgba(0,0,0,.6)}
+.f27-gok{position:absolute;inset:0;pointer-events:none;overflow:hidden}.f27-gok i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fde68a;animation:f27yil 2s ease-in-out infinite alternate}@keyframes f27yil{to{opacity:.15}}.f27-gok b{position:absolute;left:12px;top:48px;font-size:34px;filter:drop-shadow(0 0 12px #fde68a)}
+.f27-kart{position:absolute;right:8px;top:52px;z-index:19;display:flex;flex-direction:column;gap:4px;align-items:flex-end;background:rgba(25,10,8,.9);border:1px solid #d4af37;border-radius:12px;padding:6px 9px;color:#fef3c7;font-size:18px;max-width:130px}.f27-kart span{display:flex;flex-direction:column;text-align:right}.f27-kart small{font-size:9px;color:#fbbf24}.f27-kart strong{font-size:12px}
 #f27Sure{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:998;background:#190c0a;border:1px solid #f59e0b;border-radius:999px;padding:4px 12px;font-weight:700;color:#fef08a;white-space:nowrap;pointer-events:none}
 @keyframes s2ak{to{background-position:-300% 0}}
 .s2-deco{position:absolute;bottom:40px;left:6px;right:6px;z-index:20;display:flex;flex-wrap:wrap;gap:4px;font-size:11px;color:#fef08a}
@@ -579,6 +590,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
 @keyframes s2yuru{from{left:2%}to{left:88%}}
 </style>
 <div id="f27Sure"></div>
+<div id="davetOv" class="overlay" style="z-index:100002"><div class="modal"><h2 id="davetMetin"></h2><button class="btn" type="button" onclick="fetihDavetKabul()">Kabul et ve katıl</button> <button class="btn ghost" type="button" onclick="this.closest('.overlay').classList.remove('active')">Reddet</button></div></div>
 <div id="depoOv" class="overlay" style="z-index:100001"><div class="modal" style="max-height:80vh;overflow:auto"><div id="depoIc"></div><button class="btn ghost sm" type="button" onclick="this.closest('.overlay').classList.remove('active')">Kapat</button></div></div>
 <div id="f27Uyari" class="overlay" style="z-index:100003"><div class="modal"><p></p><button class="btn" type="button" onclick="this.closest('.overlay').classList.remove('active')">Tamam</button></div></div>
 <div id="halkOv" class="overlay" style="z-index:100001"><div class="modal"><div id="halkIc"></div><button class="btn ghost sm" type="button" onclick="this.closest('.overlay').classList.remove('active')">Kapat</button></div></div>
@@ -734,6 +746,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     </div>
 
     <div class="panel" id="onlineRoomPanel" style="display:none;flex-direction:column;gap:14px;border-color:#38bdf8;">
+<div id="odaEk"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div>
           <div class="code-chip-box">
@@ -1049,6 +1062,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
     </div>
     <p class="warn-txt">Birinci beylik her gün 21:00'den sonra 1.000.000 Akçe kazanır, üyeler eşit paylaşır. Puan: üyelerin toplam fethi.</p>
     <p class="muted" id="beylikMsg"></p>
+    <div id="beyOdul"></div>
     <div id="beyDetay"></div>
     <div class="panel" style="display:flex;gap:8px;flex-wrap:wrap;">
       <input id="beylikName" maxlength="24" placeholder="Yeni beylik adı" style="flex:1;min-width:160px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);" />
@@ -1179,7 +1193,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   var COMBO_ANSWER_PS=10;
   var WRONG_PENALTY_PS=2;
   var CAMPAIGN_FINISH_SP=50;
-  var ROOM_TTL_MS=2*60*60*1000;
+  var ROOM_TTL_MS=3*60*1000;
   var SEASON_1_END_TS=Date.parse('2027-01-10T23:59:59+03:00');
   var SEASON_CYCLE_MS=14*24*60*60*1000;
   var MANUAL_RESET_COOLDOWN_MS=14*24*60*60*1000;
@@ -1444,7 +1458,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
       var modeLabel=getModeObj(r.mode).name;
       var statusLabel=r.status==='playing'?'Maçta':'Bekliyor';
       var cnt=r.players.length+'/4';
-      return '<div class="kulis-row"><div><strong style="color:#fef08a;">'+esc(r.code)+'</strong> • <span>'+esc(hostName)+'</span> <span class="badge">'+esc(statusLabel)+'</span><div class="muted" style="font-size:12px;">'+esc(mapLabel)+' • '+esc(modeLabel)+' • '+cnt+'</div></div><button class="btn sm" type="button" data-kjoin="'+esc(r.code)+'">Bağlan</button></div>';
+      return '<div class="kulis-row"><div><strong style="color:#fef08a;">'+esc(r.name?r.name+' ('+r.code+')':r.code)+'</strong> • <span>'+esc(hostName)+'</span> <span class="badge">'+esc(statusLabel)+'</span><div class="muted" style="font-size:12px;">'+esc(mapLabel)+' • '+esc(modeLabel)+' • '+cnt+'</div></div><button class="btn sm" type="button" data-kjoin="'+esc(r.code)+'">Bağlan</button></div>';
     }).join(''):'<div class="warn-txt">Mevcut savaş veya fetih yok.</div>';
     var el=byId('kulisStandaloneList');
     if(el){
@@ -1747,7 +1761,7 @@ svg#riskSvg{width:100%;height:100%;display:block}
   function iconSvg(kind){if(kind==='calc')return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 13h3M13 13h3M8 17h8"/></svg>';if(kind==='crown')return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18l2-10 5 4 2-6 2 6 5-4 2 10H3zm0 2h18v2H3v-2z"/></svg>';if(kind==='book')return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6a3 3 0 0 1 3-3h5v18H7a3 3 0 0 0-3 3V6zm16 0a3 3 0 0 0-3-3h-5v18h5a3 3 0 0 1 3 3V6z"/></svg>';if(kind==='glasses')return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 14H2M22 14h-1.5"/></svg>';if(kind==='shield')return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4z"/></svg>';return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 1.5-5 3-7 .5 2 2 2.5 3 2-1-2-1-4 0-6z"/></svg>';}
   function renderDestekkarTitle(){return '<span class="title-ribbon tr-destekkar">'+iconSvg('crown')+'<span>✦ Destekkâr ✦</span></span>';}
   function getTitleLabel(id){if(/^(karun|b\d+)$/.test(id||''))return ozelAd(id);if(id==='dahi_s1')return '1. Sezon DÂHÎSİ';if(id==='zulfikar')return 'Zülfikar';var m=/^sr_(\d+)$/.exec(id||'');if(m)return s2Name(+m[1]);if(!id||isRemovedTitleId(id))return '';if(id==='destekkar_unique')return 'Destekkâr';if(id==='season_top_1')return 'Sezon Birincisi (1)';if(id==='season_top_2')return 'Sezon İkincisi (2)';if(id==='season_top_3')return 'Sezon Üçüncüsü (3)';if(id==='crate_fire_mythic')return 'Âteş-i Revan Hünkârı';if(id==='sr_100')return 'Fatih Sultan Mehmet';for(var a=0;a<ACHIEVEMENT_TITLES.length;a++)if(ACHIEVEMENT_TITLES[a].id===id)return ACHIEVEMENT_TITLES[a].name;for(var i=0;i<SEASON_REWARDS.length;i++)if(SEASON_REWARDS[i].id===id)return SEASON_REWARDS[i].name;return '';}
-  function renderTitle(id){if(/^(karun|b\d+)$/.test(id||''))return '<span class="s2-unvan" style="border-color:#fbbf24;color:#fde68a">🏅 '+ozelAd(id)+'</span>';if(id==='dahi_s1')return '<span class="s2-unvan" style="border-color:#fde047;color:#fef08a">★ 1. Sezon DÂHÎSİ</span>';if(id==='zulfikar')return ZULF;var m=/^sr_(\d+)$/.exec(id||'');if(m)return s2Title(+m[1]);if(!id||isRemovedTitleId(id))return '<span class="muted">Ünvansız</span>';if(id==='destekkar_unique')return renderDestekkarTitle();if(id==='season_top_1')return '<span class="title-ribbon tr-fatih">'+iconSvg('crown')+'<span>Sezon Birincisi (1)</span></span>';if(id==='season_top_2')return '<span class="title-ribbon tr-elite">'+iconSvg('crown')+'Sezon İkincisi (2)</span>';if(id==='season_top_3')return '<span class="title-ribbon tr-vip">'+iconSvg('crown')+'Sezon Üçüncüsü (3)</span>';if(id==='crate_fire_mythic')return '<span class="title-ribbon tr-mythic-revan">'+iconSvg('flame')+'Âteş-i Revan Hünkârı</span>';if(id==='sr_100')return '<span class="title-ribbon tr-fatih">'+iconSvg('crown')+'<span>Fatih Sultan Mehmet</span></span>';for(var a=0;a<ACHIEVEMENT_TITLES.length;a++){var at=ACHIEVEMENT_TITLES[a];if(at.id===id)return '<span class="'+at.cls+'">'+iconSvg(at.icon)+esc(at.name)+'</span>';}for(var i=0;i<SEASON_REWARDS.length;i++){var sr=SEASON_REWARDS[i];if(sr.id===id){var ic=sr.tier===100?'crown':sr.tier>=85?'flame':sr.tier>=45?'shield':'book';return '<span class="'+sr.cls+'">'+(sr.tier===100?iconSvg(ic)+'<span>'+esc(sr.name)+'</span>':iconSvg(ic)+esc(sr.name))+'</span>';}}return '<span class="muted">Ünvansız</span>';}
+  function renderTitle(id){if(id==='karun')return '<span class="f27-hazine">💎 Hazine-i Âlem Sultanı 👑</span>';if(/^(karun|b\d+)$/.test(id||''))return '<span class="s2-unvan" style="border-color:#fbbf24;color:#fde68a">🏅 '+ozelAd(id)+'</span>';if(id==='dahi_s1')return '<span class="s2-unvan" style="border-color:#fde047;color:#fef08a">★ 1. Sezon DÂHÎSİ</span>';if(id==='zulfikar')return ZULF;var m=/^sr_(\d+)$/.exec(id||'');if(m)return s2Title(+m[1]);if(!id||isRemovedTitleId(id))return '<span class="muted">Ünvansız</span>';if(id==='destekkar_unique')return renderDestekkarTitle();if(id==='season_top_1')return '<span class="title-ribbon tr-fatih">'+iconSvg('crown')+'<span>Sezon Birincisi (1)</span></span>';if(id==='season_top_2')return '<span class="title-ribbon tr-elite">'+iconSvg('crown')+'Sezon İkincisi (2)</span>';if(id==='season_top_3')return '<span class="title-ribbon tr-vip">'+iconSvg('crown')+'Sezon Üçüncüsü (3)</span>';if(id==='crate_fire_mythic')return '<span class="title-ribbon tr-mythic-revan">'+iconSvg('flame')+'Âteş-i Revan Hünkârı</span>';if(id==='sr_100')return '<span class="title-ribbon tr-fatih">'+iconSvg('crown')+'<span>Fatih Sultan Mehmet</span></span>';for(var a=0;a<ACHIEVEMENT_TITLES.length;a++){var at=ACHIEVEMENT_TITLES[a];if(at.id===id)return '<span class="'+at.cls+'">'+iconSvg(at.icon)+esc(at.name)+'</span>';}for(var i=0;i<SEASON_REWARDS.length;i++){var sr=SEASON_REWARDS[i];if(sr.id===id){var ic=sr.tier===100?'crown':sr.tier>=85?'flame':sr.tier>=45?'shield':'book';return '<span class="'+sr.cls+'">'+(sr.tier===100?iconSvg(ic)+'<span>'+esc(sr.name)+'</span>':iconSvg(ic)+esc(sr.name))+'</span>';}}return '<span class="muted">Ünvansız</span>';}
   function syncAchievements(u){
     ensureShipObj(u);
     u.titlesOwned=dedupeTitleIds((u.titlesOwned||[]).filter(function(id){return !isRemovedTitleId(id);}));
@@ -2398,7 +2412,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
   function beyMine(){var k=beyKey();for(var id in beyData)if(beyData[id].members&&beyData[id].members[k])return id;return '';}
   function beyRank(lb){return Object.keys(beyData).map(function(id){var b=beyData[id],score=0,keys=Object.keys(b.members||{}).filter(function(k){return k!==MOD_KEY;});keys.forEach(function(k){var u=lb[b.members[k].lbKey];if(u)score+=Number(s2Fresh(u).conquests)||0;score+=Math.floor((b.members[k].xp||0)/10);});return {id:id,b:b,keys:keys,score:score};}).filter(function(x){return x.b.members;}).sort(function(a,b){return b.score-a.score||(a.b.created||0)-(b.b.created||0);});}
   function beyDay(){var d=new Date(Date.now()+3*3600000-21*3600000);return d.toISOString().slice(0,10);}
-  function beyDraw(list){var mine=beyMine();byId('beylikBody').innerHTML=list.length?list.map(function(x,i){var names=Object.keys(x.b.members).map(function(k){return esc(x.b.members[k].ruler);}).join(', ');var btn=x.id===mine?'<button class="btn ghost sm" type="button" onclick="fetihBeylikAyril()">Ayrıl</button>':(mine?'':'<button class="btn sm" type="button" data-bey="'+esc(x.id)+'">Katıl</button>');btn='<button class="btn ghost sm" type="button" onclick="fetihBeyDetay(\''+esc(x.id)+'\')">İncele</button> '+btn;return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.b.name)+'</strong><div class="muted">'+Object.keys(x.b.members).length+'/'+BEY_MAX+' • '+names+'</div></td><td>'+x.score+'</td><td>'+btn+'</td></tr>';}).join(''):'<tr><td colspan="4">Henüz beylik yok. İlk beyliği sen kur!</td></tr>';[].forEach.call(byId('beylikBody').querySelectorAll('[data-bey]'),function(b){b.onclick=function(){beyJoin(b.getAttribute('data-bey'));};});}
+  function beyDraw(list){var t=list[0];byId('beyOdul').innerHTML=t&&t.score&&t.keys.length?'<div class="f27-odul">👑 Birinci: <strong>'+esc(t.b.name)+'</strong><br>Günlük ödül <b>1.000.000 Akçe</b><br>'+t.keys.length+' üye × <strong>'+fmtNum(Math.floor(1000000/t.keys.length))+' Akçe</strong><div>'+t.keys.map(function(k){return esc(t.b.members[k].ruler)+': '+fmtNum(Math.floor(1000000/t.keys.length));}).join('<br>')+'</div></div>':'';var mine=beyMine();byId('beylikBody').innerHTML=list.length?list.map(function(x,i){var names=Object.keys(x.b.members).map(function(k){return esc(x.b.members[k].ruler);}).join(', ');var btn=x.id===mine?'<button class="btn ghost sm" type="button" onclick="fetihBeylikAyril()">Ayrıl</button>':(mine?'':'<button class="btn sm" type="button" data-bey="'+esc(x.id)+'">Katıl</button>');btn='<button class="btn ghost sm" type="button" onclick="fetihBeyDetay(\''+esc(x.id)+'\')">İncele</button> '+btn;return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.b.name)+'</strong><div class="muted">'+Object.keys(x.b.members).length+'/'+BEY_MAX+' • '+names+'</div></td><td>'+x.score+'</td><td>'+btn+'</td></tr>';}).join(''):'<tr><td colspan="4">Henüz beylik yok. İlk beyliği sen kur!</td></tr>';[].forEach.call(byId('beylikBody').querySelectorAll('[data-bey]'),function(b){b.onclick=function(){beyJoin(b.getAttribute('data-bey'));};});}
   function beySync(){
     if(beyBusy)return;beyBusy=true;
     Promise.all([beyReq(BEY_PATH),beyReq(GLOBAL_LB_PATH)]).then(function(res){
@@ -2476,9 +2490,9 @@ currentUser.stamina=Math.max(0,prevStam-15);
   var countdownValue=0;
   /* === ZÜLFİKAR === */
   var ZULF='<span class="z-unvan"><svg viewBox="0 0 64 20"><path d="M2 10l5-3v6zM7 8h8v4H7z" fill="#b45309"/><path d="M15 2h4v16h-4z" fill="#fde047"/><path d="M19 7h28l15-6-9 8H33l-2 1 2 1h20l9 8-15-6H19z" fill="#f8fafc" stroke="#f59e0b" stroke-width=".8"/><circle cx="17" cy="10" r="2" fill="#dc2626"/></svg><b>ZÜLFİKAR</b></span>';
-  function zfx(ok){var d=document.createElement('div');d.className='z-fx '+(ok?'z-ates':'z-yuh');var h='',soz=ok?['ÇOK YAŞA SULTANIM!','HELAL OLSUN HÜNKÂRIM!','CİHAN SİZİNDİR!']:['YUUUH!','OLMADI BE SULTANIM!','YUH YUH!'];
-    if(!ok) for(var j=0;j<14;j++)h+='<em style="left:'+Math.random()*80+'%;top:'+Math.random()*90+'%;animation-delay:'+Math.random()*.8+'s">'+['👎 YUH!','😤 Yuh!','🍅'][j%3]+'</em>';
-    d.innerHTML=h+'<strong>'+soz[Math.random()*soz.length|0]+'</strong>';document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
+  var OVGU=['ÇOK YAŞA SULTANIM!','HELAL OLSUN HÜNKÂRIM!','CİHAN SİZİNDİR!','KILICINIZ KESKİN OLSUN!','BU NE ZEKÂ PADİŞAHIM!','DEVLETİNLE BİN YAŞA!','ORDU AYAKTA ALKIŞLIYOR!','MAŞALLAH, SU GİBİ HESAP!','TARİH BUNU YAZACAK!','VEZİRLER ŞAŞKIN KALDI!'],
+      YUH=['YUUUH!','OLMADI BE SULTANIM!','ÇARPIM TABLOSU AĞLIYOR!','VEZİR GÜLMEMEK İÇİN ZOR DURUYOR!','PARMAKLA SAYSAYDIN BARİ!','SARAY KEDİSİ BİLE BİLDİ!','LALA NEREDE, LALA!','AT BİLE BAŞINI ÇEVİRDİ!','HAZİNEDAR FENALIK GEÇİRDİ!','BU HESAP SİZE YAKIŞMADI!'];
+  function zfx(ok){var d=document.createElement('div'),l=(ok?OVGU:YUH).slice().sort(function(){return Math.random()-.5;}).slice(0,3);d.className='z-fx '+(ok?'z-ates':'z-yuh');d.innerHTML='<div class="z-soz"><strong>'+(ok?'👏 ':'🍅 ')+l[0]+'</strong><span>'+l[1]+'</span><span>'+l[2]+'</span></div>';document.body.appendChild(d);setTimeout(function(){d.remove();},2400);}
   function sancak(){return districts.map(function(x){var p=x.owner!==null&&players[x.owner];if(!p||p.activeTitle!=='zulfikar')return '';return '<g pointer-events="none" transform="translate('+(x.cx+34)+','+(x.cy-66)+')"><path d="M0 0V58" stroke="#fde047" stroke-width="5"/><path class="z-bayrak" d="M2 2Q22 -6 44 6L34 16 44 28Q22 20 2 30Z" fill="#b91c1c" stroke="#fde047" stroke-width="2"/><path d="M8 16h8m-4-4v8m4-4h10l12-5-7 6 7 5-12-5" stroke="#fff" stroke-width="2.5" fill="none"/></g>';}).join('');}
   window.fetihSandik=function(n,hediye){var u=currentUser,cost=hediye?0:n*10000,mod=isModAccount(u);if(!mod&&(u.gold||0)<cost){alert('Yetersiz Akçe!');return;}if(hediye){if(!(u.zhak>0))return;u.zhak--;}if(!mod)u.gold-=cost;var el=['🦁 Saray Aslanı','🔥 Anka Kuşu','🦅 Altın Şahin','🐎 Ak Küheylan','🏛️ Mermer Revak','💠 Zümrüt Havuz','🕯️ Billur Avize','🏵️ Altın Taç Kapı'],son=[],elit=false;u.elit=u.elit||[];u.titlesOwned=u.titlesOwned||[];
     function elitVer(){elit=true;var k=el.filter(function(x){return u.elit.indexOf(x)<0;});if(k.length){var x=k[Math.random()*k.length|0];u.elit.push(x);son.push(x);}else{u.gold=(u.gold||0)+20000;son.push('20.000 Akçe');}}
@@ -2513,7 +2527,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
   window.fetihDahiVer=function(){var a=prompt('1. Sezonda DÂHÎ olan oyuncunun adı:');if(!a||!isModAccount(currentUser))return;var k=normKey(a).replace(/[.$#\[\]\/%]/g,'_');beyReq('/dahi_s1/'+encodeURIComponent(k),'PUT',true).then(function(){alert(a+' için ünvan tanımlandı.');}).catch(beyFail);};
   function ortak(){var k=beyKey();if(k){beyReq('/dahi_s1/'+encodeURIComponent(k)).then(function(v){var o=currentUser.titlesOwned=currentUser.titlesOwned||[];if(v&&o.indexOf('dahi_s1')<0){o.push('dahi_s1');saveAccount(currentUser);f27Posta('Şeref Ünvanı','1. Sezon DÂHÎSİ ünvanınız verildi.');}}).catch(function(){});}
     fetch(getCloudUrl()+'/duyuru_v1.json?orderBy=%22%24key%22&limitToLast=12').then(function(r){return r.ok?r.json():null;}).then(function(x){if(!x)return;memFeed=Object.keys(x).sort().reverse().map(function(i){return x[i];});applyTicker(memFeed);}).catch(function(){});}
-  setTimeout(ortak,3000);setInterval(ortak,30000);
+  setTimeout(ortak,3000);setInterval(ortak,12000);
   setInterval(function(){if(currentUser.zhak>1){currentUser.zhak=1;saveAccount(currentUser);}if(!beyKey()||!byId('hubView').classList.contains('active'))return;var bayrak='f27_hediye_'+beyKey();if(currentUser.guncel2){localStorage.setItem(bayrak,'1');return;}if(localStorage.getItem(bayrak)){currentUser.guncel2=true;saveAccount(currentUser);return;}localStorage.setItem(bayrak,'1');currentUser.guncel2=true;currentUser.zhak=(currentUser.zhak||0)+1;saveAccount(currentUser);showPromotionToast('DİVAN KUŞU GELDİ','Güncelleme postanız ve hediyeniz kuşta.');},2500);
   /* === BEYLİK EK === */
   var beyDetayTemel=window.fetihBeyDetay;
@@ -2543,21 +2557,21 @@ currentUser.stamina=Math.max(0,prevStam-15);
   /* cihazlar arası kayıt */
   var esSon='',esMesgul=false,MK='fetih_2027_market_sync_v1';
   function esle(){var k=beyKey();if(!k||esMesgul||byId('gameView').classList.contains('active'))return;esMesgul=true;var gk='f27_es_'+k;
-    beyReq('/kayit_v1/'+encodeURIComponent(k)).then(function(c){if(c&&String(c.rev)!==localStorage.getItem(gk)){var ph=currentUser.passHash;currentUser=Object.assign({},currentUser,c.data);currentUser.passHash=ph;if(c.market)localStorage.setItem(MK,c.market);localStorage.setItem(gk,c.rev);saveAccount(currentUser);updateHub();esSon=yaz();return;}
-      var y=yaz();if(c&&y===esSon)return;var rev=Date.now();return beyReq('/kayit_v1/'+encodeURIComponent(k),'PUT',{rev:rev,data:JSON.parse(y),market:localStorage.getItem(MK)||''}).then(function(){localStorage.setItem(gk,rev);esSon=y;});}).catch(function(){}).then(function(){esMesgul=false;});}
+    beyReq('/kayit_v1/'+encodeURIComponent(k)).then(function(c){if(c&&String(c.rev)!==localStorage.getItem(gk)){var ph=currentUser.passHash;currentUser=Object.assign({},currentUser,c.data);currentUser.passHash=ph;if(c.market)localStorage.setItem(MK,c.market);if(c.saray)localStorage.setItem(YS+k,c.saray);localStorage.setItem(gk,c.rev);saveAccount(currentUser);updateHub();esSon=yaz();return;}
+      var y=yaz();if(c&&y===esSon)return;var rev=Date.now();return beyReq('/kayit_v1/'+encodeURIComponent(k),'PUT',{rev:rev,data:JSON.parse(y),market:localStorage.getItem(MK)||'',saray:localStorage.getItem(YS+k)||''}).then(function(){localStorage.setItem(gk,rev);esSon=y;});}).catch(function(){}).then(function(){esMesgul=false;});}
   function yaz(){var o=Object.assign({},currentUser);delete o.passHash;delete o.updated;return JSON.stringify(o);}
   setTimeout(esle,1500);setInterval(esle,6000);
   /* başarım ünvanları */
   var BASARIM=[['b1','Kapı Gibi Fatih',function(u){return u.totalConquests>=10;}],['b2','Harita Canavarı',function(u){return u.totalConquests>=100;}],['b3','Yorulmaz Seferci',function(u){return u.campaigns>=100;}],['b4','Çorbacı Sultan',function(u){return u.halk&&u.halk.say>=50;}],['b5','Gönüller Beyi',function(u){return u.halk&&u.halk.say>=10;}],['b6','Akçe Babası',function(u){return u.gold>=1000000;}],['b7','Cebi Delik Olmayan',function(u){return u.gold>=10000000;}],['b8','Sandık Delisi',function(u){return u.zpity>=50;}],['b9','Beylik Emekçisi',function(u){return u.bg&&u.bg.a.length>=3;}],['b10','Elit Koleksiyoncu',function(u){return u.elit&&u.elit.length>=5;}],['b11','Kırk Yıllık Asker',function(u){return u.level>=40;}],['b12','Hesap Makinesi Paşa',function(u){return u.bg&&u.bg.c>=50;}]];
-  function ozelAd(id){if(id==='karun')return 'Karun’un Vârisi';var b=BASARIM.filter(function(x){return x[0]===id;})[0];return b?b[1]:'';}
+  function ozelAd(id){if(id==='karun')return 'Hazine-i Âlem Sultanı';var b=BASARIM.filter(function(x){return x[0]===id;})[0];return b?b[1]:'';}
   setInterval(function(){if(!beyKey())return;var o=currentUser.titlesOwned=currentUser.titlesOwned||[];BASARIM.forEach(function(b){if(o.indexOf(b[0])<0&&b[2](currentUser)){o.push(b[0]);saveAccount(currentUser);f27Posta('Yeni Başarım Ünvanı',b[1]+' ünvanını kazandınız!');}});},5000);
   /* zenginlik etkinliği + altın isimli birinci beylik */
   var altin={};
   function siralar(){Promise.all([beyReq(BEY_PATH),beyReq(GLOBAL_LB_PATH)]).then(function(r){beyData=r[0]||{};beyLb=r[1]||{};var top=beyRank(beyLb)[0];altin={};if(top&&top.score)top.keys.forEach(function(k){var m=top.b.members[k];altin[m.ruler]=1;});
-    var z=zengin(),o=currentUser.titlesOwned=currentUser.titlesOwned||[],ben=!!(z[0]&&z[0].ruler===currentUser.ruler),var_=o.indexOf('karun')>=0;if(ben!==var_){if(ben)o.push('karun');else{o.splice(o.indexOf('karun'),1);if(currentUser.activeTitle==='karun')currentUser.activeTitle='';}saveAccount(currentUser);}}).catch(function(){});}
+    zenginVer();}).catch(function(){});}
   function zengin(){return Object.keys(beyLb).filter(function(k){return k!==MOD_KEY&&beyLb[k];}).map(function(k){return beyLb[k];}).sort(function(a,b){return (b.gold||0)-(a.gold||0);});}
   setTimeout(siralar,5000);setInterval(siralar,60000);
-  window.fetihZengin=function(){beyReq(GLOBAL_LB_PATH).then(function(d){beyLb=d||{};alert('💰 ZENGİNLİK ETKİNLİĞİ\nBirinci, birinci kaldıkça “Karun’un Vârisi” ünvanını taşır.\n\n'+zengin().slice(0,10).map(function(u,i){return (i+1)+'. '+u.ruler+' — '+fmtNum(u.gold||0);}).join('\n'));}).catch(beyFail);};
+  window.fetihZengin=function(){beyReq(GLOBAL_LB_PATH).then(function(d){beyLb=d||{};alert('💰 ZENGİNLİK ETKİNLİĞİ\nBirinci, birinci kaldıkça “Hazine-i Âlem Sultanı” ünvanını taşır.\n\n'+zengin().slice(0,10).map(function(u,i){return (i+1)+'. '+u.ruler+' — '+fmtNum(u.gold||0);}).join('\n'));}).catch(beyFail);};
   setInterval(function(){document.querySelectorAll('.lb-table strong,#beyDetay strong,#lbView td,#hubView h1,#hubView h2').forEach(function(e){if(!e.children.length)e.classList.toggle('f27-altin',!!altin[e.textContent.trim()]);});},1500);
 
   function yol(sp){return '<div class="yol">'+RANKS.map(function(r,i){var s=RANKS[i+1],ok=sp>=r.reqSp,su=ok&&(!s||sp<s.reqSp),pay=s?Math.max(0,Math.min(100,(sp-r.reqSp)/(s.reqSp-r.reqSp)*100)):0;
@@ -2587,6 +2601,40 @@ currentUser.stamina=Math.max(0,prevStam-15);
   function ilanAl(i){var a=ilan[i],k=beyKey(),benim=a.sat===k,iste='';if(!benim){if(esyalar().indexOf(a.esya)>=0){alert('Bu eşya sende zaten var.');return;}if((currentUser.gold||0)<a.fiyat){alert('Yetersiz Akçe!');return;}if(a.iste){iste=esyalar().filter(function(x){return x.toLocaleLowerCase('tr').indexOf(a.iste.toLocaleLowerCase('tr'))>=0;})[0];if(!iste){alert('Takas için "'+a.iste+'" gerekli.');return;}}if(!confirm(a.esya+' alınsın mı?'))return;}
     beyReq('/ilan_v1/'+i+'/alan','PUT',k,true).then(function(ok){if(!ok){alert('Bu ilan kapanmış.');return;}if(!benim){currentUser.gold-=a.fiyat;if(iste)esyaAl(iste);postala(a.sat,{akce:a.fiyat,esya:iste});}esyaVer(a.esya);kaydet();sosyal();}).catch(beyFail);}
   setTimeout(sosyal,3500);setInterval(sosyal,10000);
+
+  var YS='fetih_2027_yildiz_sarayi_v8_';
+  window.fetihHesap=function(){return beyKey()||'misafir';};
+  var CAGRI=['%s meydana çadır kurdu, haddini bildirecek yiğit aranıyor!','%s kılıcını çekti: “Hesabına güvenen gelsin!”','%s buralarda geziyor; kaleni koru, ya da git haddini bildir!','%s davul çaldırdı: er meydanı açıldı!'],gorulen=0,davetKod='';
+  function odaYolu(){return getOnlineBase()+'/'+encodeURIComponent(onlineRoomCode)+'.json';}
+  function sor(metin,kod){davetKod=kod;byId('davetMetin').textContent=metin;byId('davetOv').classList.add('active');}
+  window.fetihDavetKabul=function(){byId('davetOv').classList.remove('active');showView('onlineView');joinOnlineRoom(davetKod);};
+  window.fetihOdaAdi=function(){var a=byId('odaAd').value.trim().slice(0,24);if(!a||!onlineRoomCode)return;fetch(odaYolu(),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:a,rev:(onlineLastRev||1)+1,updated:Date.now()})}).then(function(){alert('Oda adı: '+a);}).catch(beyFail);};
+  window.fetihDavet=function(f){var k=beyKey();if(!k||!onlineRoomCode)return;beyReq('/davet_v1/'+encodeURIComponent(f),'PUT',{kimden:currentUser.ruler,kod:onlineRoomCode,ts:Date.now()}).then(function(){alert('Davet gönderildi.');}).catch(beyFail);};
+  setInterval(function(){var e=byId('odaEk'),r=onlineCurrentRoom;if(!onlineRoomCode||!r){e.innerHTML='';e.dataset.k='';return;}
+    if(r.status!=='lobby')return;if(r.updated&&Date.now()-r.updated>ROOM_TTL_MS){fetch(odaYolu(),{method:'DELETE'}).catch(function(){});return;}
+    if(onlineIsHost&&localStorage.getItem('f27_cagri')!==onlineRoomCode){localStorage.setItem('f27_cagri',onlineRoomCode);var m=CAGRI[Math.random()*CAGRI.length|0].replace('%s',currentUser.ruler);pushGlobalFeed(m+' Oda: '+onlineRoomCode,true);beyReq('/cagri_v1','PUT',{kimden:currentUser.ruler,metin:m,kod:onlineRoomCode,ts:Date.now()}).catch(function(){});}
+    var anahtar=onlineRoomCode+onlineIsHost+Object.keys(ahb).join();if(e.dataset.k===anahtar)return;e.dataset.k=anahtar;
+    e.innerHTML=(onlineIsHost?'<div><input id="odaAd" maxlength="24" placeholder="Oda adı"> <button class="btn sm" type="button" onclick="fetihOdaAdi()">Adı değiştir</button></div>':'')+Object.keys(ahb).map(function(f){return '<button class="btn ghost sm" type="button" data-f="'+esc(f)+'">📨 '+esc(ahb[f])+' davet et</button> ';}).join('');
+    e.onclick=function(ev){var f=ev.target.dataset.f;if(f)fetihDavet(f);};},1000);
+  setInterval(function(){if(byId('gameView').classList.contains('active')||onlineRoomCode||byId('davetOv').classList.contains('active'))return;var k=beyKey();
+    (k?beyReq('/davet_v1/'+encodeURIComponent(k)):Promise.resolve(null)).then(function(d){if(d&&Date.now()-d.ts<ROOM_TTL_MS){beyReq('/davet_v1/'+encodeURIComponent(k),'DELETE').catch(function(){});sor('📨 '+d.kimden+' seni odasına davet ediyor!',d.kod);return;}
+      return beyReq('/cagri_v1').then(function(c){if(!c||c.ts===gorulen||c.kimden===currentUser.ruler||Date.now()-c.ts>ROOM_TTL_MS)return;gorulen=c.ts;sor('⚔️ '+c.metin,c.kod);});}).catch(function(){});},4000);
+  /* saray manzarası */
+  setInterval(function(){var st=byId('ys8Stage');if(!st)return;var k=st.querySelector('.f27-kart');if(!k){var g=document.createElement('div'),y='';g.className='f27-gok';for(var i=0;i<28;i++)y+='<i style="left:'+Math.random()*98+'%;top:'+Math.random()*45+'%;animation-delay:'+Math.random()*3+'s"></i>';g.innerHTML=y+'<b>🌙</b>';st.appendChild(g);k=document.createElement('button');k.type='button';k.className='f27-kart';k.onclick=function(){k.classList.toggle('acik');};st.appendChild(k);}
+    var h=halk(),n=window.fetihNufus?window.fetihNufus():0;k.innerHTML=!k.classList.contains('acik')?'📊':[['👥 Nüfus',fmtNum(n)],['😊 Memnuniyet','%'+Math.round(h.m)],['📜 Günlük vergi',fmtNum(Math.floor(n*h.m*10))],['🪙 Avluda',fmtNum(Math.floor(h.k))]].map(function(x){return '<span><small>'+x[0]+'</small><strong>'+x[1]+'</strong></span>';}).join('');},1500);
+
+  function zenginVer(){var k=beyKey();if(!k||isModAccount(currentUser))return;beyReq(GLOBAL_LB_PATH).then(function(d){if(!d)d={};var ben=normKey(currentUser.ruler),altin=Number(currentUser.gold)||0,enCok=0;Object.keys(d).forEach(function(x){var r=d[x];if(!r||isModAccount(r)||normKey(x)===ben||normKey(r.ruler)===ben)return;enCok=Math.max(enCok,Number(r.gold)||0);});
+    var o=currentUser.titlesOwned=currentUser.titlesOwned||[],var_=o.indexOf('karun')>=0,birinci=altin>0&&altin>=enCok;if(birinci===var_)return;
+    if(birinci){o.push('karun');currentUser.activeTitle='karun';f27Posta('Zenginlik Birincisi','💎 Hazine-i Âlem Sultanı ünvanı sizin oldu ve kuşanıldı. Birinci kaldıkça sizde kalır.');showPromotionToast('ZENGİNLİK BİRİNCİSİ','Hazine-i Âlem Sultanı');}else{o.splice(o.indexOf('karun'),1);if(currentUser.activeTitle==='karun')currentUser.activeTitle='';}saveAccount(currentUser);updateHub();}).catch(function(){});}
+  setTimeout(zenginVer,6000);setInterval(zenginVer,20000);
+  /* mehter (özgün ezgi, tarayıcıda üretilir) */
+  var mAc=null,mSira=0,mZaman=0,EZGI=[293.7,293.7,311.1,370,392,370,311.1,293.7,440,440,466.2,440,392,370,311.1,0,392,440,466.2,523.3,466.2,440,392,370,440,392,370,311.1,293.7,293.7,293.7,0];
+  function mehterAcik(){return localStorage.getItem('f27_mehter')!=='0';}
+  function nota(f,t,sure,tip,ses){var o=mAc.createOscillator(),g=mAc.createGain(),l=mAc.createBiquadFilter();o.type=tip;o.frequency.setValueAtTime(f,t);if(tip==='sine')o.frequency.exponentialRampToValueAtTime(45,t+sure);l.type='lowpass';l.frequency.value=1800;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(ses,t+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+sure);o.connect(l);l.connect(g);g.connect(mAc.destination);o.start(t);o.stop(t+sure+.05);}
+  function mehterCal(){if(!mAc||!mehterAcik()||document.hidden||byId('gameView').classList.contains('active')||byId('qOv').classList.contains('active')){mZaman=0;return;}if(mZaman<mAc.currentTime)mZaman=mAc.currentTime+.05;while(mZaman<mAc.currentTime+.4){var i=mSira%EZGI.length;if(EZGI[i])nota(EZGI[i],mZaman,.28,'sawtooth',.022);if(i%2===0)nota(i%8===6?110:130,mZaman,.22,'sine',i%4===0?.11:.06);mSira++;mZaman+=.3;}}
+  document.addEventListener('pointerdown',function(){var C=window.AudioContext||window.webkitAudioContext;if(!C||!mehterAcik())return;if(!mAc){mAc=new C();setInterval(mehterCal,150);}if(mAc.state!=='running')mAc.resume();});
+  function mehterYaz(){byId('mehterBtn').textContent='🥁 Mehter müziği: '+(mehterAcik()?'Açık':'Kapalı');}
+  window.fetihMehter=function(){localStorage.setItem('f27_mehter',mehterAcik()?'0':'1');mehterYaz();};mehterYaz();
 
   countdownTimer=setInterval(function(){countdownValue++;updateSeasonAndCrateTimers();if(byId('lbView').classList.contains('active')&&countdownValue%15===0)syncGlobal(function(db){renderLBTable(db);});},1000);
   syncGlobal(function(db){renderLBTable(db);});syncChatFromCloud();syncModDoveFromCloud();
@@ -2922,7 +2970,7 @@ currentUser.stamina=Math.max(0,prevStam-15);
       if (k && k.seferBaslangic) {
         var gecenMs = Math.max(0, Date.now() - k.seferBaslangic);
         var dk = Math.floor(gecenMs / 60000);
-        var dusus = dk * 2;
+        var dusus = dk * 5;
         var yeniD = Math.max(0, k.stamina - dusus);
         kayitYaz(k.akce, yeniD, null);
         if (dusus > 0) {
@@ -3508,11 +3556,12 @@ currentUser.stamina=Math.max(0,prevStam-15);
 
   var rafId = null, lastTs = 0, npcs = [], bubbleTimer = 0, activeWish = '', selectedNpcIndex = 0;
 
-  function readJson(k, fb) {
+  function readJson(k, fb) { if (k === KEY) k = ysKey();
     try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fb : v; }
     catch (e) { return fb; }
   }
-  function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function writeJson(k, v) { try { localStorage.setItem(k === KEY ? ysKey() : k, JSON.stringify(v)); } catch (e) {} }
+  function ysKey() { var h = window.fetihHesap ? window.fetihHesap() : 'misafir', a = KEY + '_' + h; try { if (h !== 'misafir' && !localStorage.getItem(a) && !localStorage.getItem('f27_saray_tasindi') && localStorage.getItem(KEY)) { localStorage.setItem(a, localStorage.getItem(KEY)); localStorage.setItem('f27_saray_tasindi', h); } } catch (e) {} return a; }
   function parseNum(v) {
     if (typeof v === 'number' && isFinite(v)) return Math.max(0, Math.floor(v));
     var n = parseInt(String(v || '').replace(/[^\d-]/g, ''), 10);
