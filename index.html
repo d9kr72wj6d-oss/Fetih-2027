@@ -562,7 +562,8 @@ button[onclick="fetihBeylikAc()"]{background:linear-gradient(90deg,#3b0a0a,#7f1d
 .f27-satir{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .yol{display:flex;flex-direction:column}.yol-adim{display:flex;gap:12px;align-items:center;position:relative;padding:8px 0;opacity:.55}.yol-adim.ok{opacity:1}
 .yol-adim i{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;border:2px solid #7c6a46;background:#1b1210;color:#fde68a;z-index:1}
-.yol-adim:not(:last-child):after{content:'';position:absolute;left:14px;top:50%;width:2px;height:100%;background:#7c6a46}.yol-adim.ok i{border-color:#fde047;background:#7f1d1d}.yol-adim.su i{box-shadow:0 0 12px #fde047}.yol-adim div{display:flex;flex-direction:column}
+.yol-adim:not(:last-child):after{content:'';position:absolute;left:13px;top:50%;width:4px;height:100%;border-radius:2px;background:linear-gradient(to bottom,#fde047 var(--p),#5b4d35 var(--p))}
+.yol-adim .yol-sembol{width:34px;flex:0 0 34px;display:flex;justify-content:center}.yol-sembol svg{width:28px;height:28px}.yol-durum{color:#fbbf24;font-size:12px;font-weight:700}.yol-adim.ok i{border-color:#fde047;background:#7f1d1d}.yol-adim.su i{box-shadow:0 0 12px #fde047}.yol-adim div{display:flex;flex-direction:column}
 #beyDetay .panel{border:2px solid #d4af37;background:linear-gradient(180deg,#3b0a0a,#14090a 45%);color:#fef3c7}
 #beyDetay h2{text-align:center;color:#fde047;letter-spacing:3px;border-bottom:1px solid #d4af37;padding-bottom:10px}#beyDetay h3{color:#fbbf24;border-left:4px solid #d4af37;padding-left:8px}
 #beylikView .lb-table tbody tr:first-child{background:linear-gradient(90deg,rgba(212,175,55,.35),transparent)}
@@ -2551,7 +2552,8 @@ currentUser.stamina=Math.max(0,prevStam-15);
   window.fetihZengin=function(){beyReq(GLOBAL_LB_PATH).then(function(d){beyLb=d||{};alert('💰 ZENGİNLİK ETKİNLİĞİ\nBirinci, birinci kaldıkça “Karun’un Vârisi” ünvanını taşır.\n\n'+zengin().slice(0,10).map(function(u,i){return (i+1)+'. '+u.ruler+' — '+fmtNum(u.gold||0);}).join('\n'));}).catch(beyFail);};
   setInterval(function(){document.querySelectorAll('.lb-table strong,#beyDetay strong,#lbView td,#hubView h1,#hubView h2').forEach(function(e){if(!e.children.length)e.classList.toggle('f27-altin',!!altin[e.textContent.trim()]);});},1500);
 
-  function yol(sp){return '<div class="yol">'+RANKS.map(function(r,i){var ok=sp>=r.reqSp,su=ok&&(!RANKS[i+1]||sp<RANKS[i+1].reqSp);return '<div class="yol-adim'+(ok?' ok':'')+(su?' su':'')+'"><i>'+(ok?'✓':i+1)+'</i><div><strong>'+r.name+'</strong><span class="muted">'+fmtNum(r.reqSp)+' PS'+(su?' • Buradasınız':'')+'</span></div></div>';}).join('')+'</div>';}
+  function yol(sp){return '<div class="yol">'+RANKS.map(function(r,i){var s=RANKS[i+1],ok=sp>=r.reqSp,su=ok&&(!s||sp<s.reqSp),pay=s?Math.max(0,Math.min(100,(sp-r.reqSp)/(s.reqSp-r.reqSp)*100)):0;
+    return '<div class="yol-adim'+(ok?' ok':'')+(su?' su':'')+'" style="--p:'+pay+'%"><i>'+(ok?'✓':i+1)+'</i><span class="yol-sembol">'+(rankMiniIcon(r.icon)||'<b style="font-size:24px;color:#fde047">★</b>')+'</span><div><strong>'+r.name+'</strong><span class="muted">'+fmtNum(r.reqSp)+' PS</span>'+(su?'<span class="yol-durum">'+(s?fmtNum(sp)+' / '+fmtNum(s.reqSp)+' PS • '+s.name+' için '+fmtNum(s.reqSp-sp)+' PS kaldı':fmtNum(sp)+' PS • Son rütbedesiniz')+'</span>':'')+'</div></div>';}).join('')+'</div>';}
   /* === AHBAB + İLANLAR === */
   function yolu(p){return encodeURIComponent(p);}
   function adKey(a){return (normKey(a)||'').replace(/[.$#\[\]\/%]/g,'_');}
